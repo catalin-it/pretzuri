@@ -43,6 +43,7 @@ DBPORT=\$(grep '^POSTGRES_PORT=' "\$SENV" | cut -d= -f2- || true); DBPORT=\${DBP
 # Storage uploads (image cache): service_role key, read here on the NAS, written only to worker.secret.env (600).
 SRK=\$(grep '^SERVICE_ROLE_KEY=' "\$SENV" | cut -d= -f2- || true)
 
+OLD=\$(docker images -q "pretzuri-worker:$ENV")
 nice -n 10 docker build -q -t "pretzuri-worker:$ENV" src
 
 VERIFIER=\$(printf '%s' "\$PW" | docker run --rm -i --network none "pretzuri-worker:$ENV" node dist/tools/scram-verifier.js)
@@ -60,4 +61,10 @@ docker compose -p '$PROJECT' --env-file worker.env up -d --force-recreate
 sleep 5
 docker compose -p '$PROJECT' --env-file worker.env ps
 docker compose -p '$PROJECT' --env-file worker.env logs --tail 20 worker
+# The previous image is now untagged: remove it (no -f, so Docker keeps it if anything still uses it).
+NEW=\$(docker images -q "pretzuri-worker:$ENV")
+if [ -n "\$OLD" ] && [ "\$OLD" != "\$NEW" ]; then docker rmi "\$OLD" >/dev/null 2>&1 || true; fi
 REMOTE_SCRIPT
+
+echo "==> removing Pretzuri build leftovers on the NAS"
+bash "$HERE/cleanup.sh" --yes

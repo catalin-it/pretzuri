@@ -58,6 +58,10 @@ Solo founder + AI agents.
    `pretzuri-prod` and their `-web` / `-worker` projects under `/volume1/docker/pretzuri-*`. Never prune, never
    stop/rm containers without a project filter. The worker always runs with CPU/RAM limits. No unnecessary
    containers: HTTP→HTTPS redirect is done by Cloudflare ("Always Use HTTPS"), not by a container.
+   Disk: Pretzuri keeps only its 4 images (`pretzuri-web:dev|prod`, `pretzuri-worker:dev|prod`). Every build stage
+   carries `LABEL org.pretzuri.project="pretzuri"`; deploy scripts remove the replaced image and run
+   `infra/nas/cleanup.sh --yes`. Run `bash infra/nas/cleanup.sh` (dry run) at the start and end of every NAS task.
+   Anything not Pretzuri's (other projects' `<none>` images included) is never removed without the user's consent.
 10. DEV first. PROD only when the user explicitly says so in the current task.
 11. Before finishing a task: typecheck, lint, tests green; tick the `docs/ROADMAP.md` checkbox.
 12. Check `docs/DECISIONS.md` before product/DB work (grep the relevant `##` section). Add new decisions there.

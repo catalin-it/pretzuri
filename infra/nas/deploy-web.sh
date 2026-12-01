@@ -25,7 +25,8 @@ nas_ssh "mkdir -p '$REMOTE/src' && rm -rf '$REMOTE/src/'* '$REMOTE/src/.'[!.]* 2
 tar -C "$ROOT" -czf - \
   --exclude='./node_modules' --exclude='./.next' --exclude='./.git' --exclude='./infra' \
   --exclude='./supabase' --exclude='./tests' --exclude='./docs' --exclude='./.claude' \
-  --exclude='./.cursor' --exclude='./worker' --exclude='.env*' --exclude='*.tsbuildinfo' . \
+  --exclude='./.cursor' --exclude='./worker' --exclude='.env*' --exclude='*.tsbuildinfo' \
+  --exclude='./playwright-report' --exclude='./test-results' --exclude='./coverage' . \
   | nas_ssh "tar -C '$REMOTE/src' -xzf -"
 nas_ssh "cat > '$REMOTE/web.env'" < "$HERE/env/web-$ENV.env"
 nas_ssh "cat > '$REMOTE/docker-compose.yml'" < "$ROOT/infra/web/docker-compose.yml"
@@ -39,6 +40,7 @@ set -a; . ./web.env; set +a
 ANON=\$(grep '^ANON_KEY=' '$BASE/supabase/.env' | cut -d= -f2-)
 [ -n "\$ANON" ] || { echo "ANON_KEY not found (run deploy-supabase.sh first)" >&2; exit 1; }
 VAPID=\$(grep '^VAPID_PUBLIC_KEY=' '$BASE/supabase/.env' | cut -d= -f2- || true)
+OLD=\$(docker images -q "pretzuri-web:$ENV")
 nice -n 10 docker build -q -t "pretzuri-web:$ENV" \
   --build-arg NEXT_PUBLIC_SUPABASE_URL="\$NEXT_PUBLIC_SUPABASE_URL" \
   --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="\$ANON" \
@@ -51,4 +53,10 @@ nice -n 10 docker build -q -t "pretzuri-web:$ENV" \
 unset ANON VAPID
 docker compose -p '$PROJECT' --env-file web.env up -d --wait
 docker compose -p '$PROJECT' --env-file web.env ps
+# The previous image is now untagged: remove it (no -f, so Docker keeps it if anything still uses it).
+NEW=\$(docker images -q "pretzuri-web:$ENV")
+if [ -n "\$OLD" ] && [ "\$OLD" != "\$NEW" ]; then docker rmi "\$OLD" >/dev/null 2>&1 || true; fi
 REMOTE_SCRIPT
+
+echo "==> removing Pretzuri build leftovers on the NAS"
+bash "$HERE/cleanup.sh" --yes

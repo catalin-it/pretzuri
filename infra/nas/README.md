@@ -19,6 +19,7 @@ compose projects `pretzuri-dev`, `pretzuri-dev-web`, `pretzuri-dev-worker` (and 
 | `bash infra/nas/e2e.sh dev [spec ...]` | run the Playwright suite in a throw-away container on the NAS |
 | `bash infra/nas/gen-types.sh dev` | regenerate `src/lib/database.types.ts` (+ worker copy) |
 | `echo "select 1;" \| bash infra/nas/psql.sh dev -tA` | ad-hoc SQL |
+| `bash infra/nas/cleanup.sh [--yes]` | list (or, with `--yes`, remove) Pretzuri's unused images and test leftovers |
 
 DEV runs only while we work; PROD (when deployed) runs permanently with `restart: unless-stopped`.
 
@@ -133,6 +134,18 @@ these hosts, so nobody can forge that header by hitting the origin directly.
 ### Check
 `curl -sI https://dev-pretzuri.it-ist.ro/ro` → 200; `curl -s https://dev-pretzuri.it-ist.ro/api/health`;
 `curl -sI http://dev-pretzuri.it-ist.ro/` → 301 to https (Cloudflare).
+
+## Disk space (images and leftovers)
+Pretzuri keeps exactly 4 images: `pretzuri-web:dev`, `pretzuri-web:prod`, `pretzuri-worker:dev`,
+`pretzuri-worker:prod`. The Supabase / Envoy / Mailpit images are shared with other projects and are never removed.
+- Every Dockerfile stage has `LABEL org.pretzuri.project="pretzuri"`, so our untagged build stages and replaced
+  images can be found with `docker images -f dangling=true -f label=org.pretzuri.project=pretzuri`.
+- `deploy-web.sh` / `deploy-worker.sh` remove the image they replaced and then run `cleanup.sh --yes`.
+- `cleanup.sh` without `--yes` only lists what it would remove (with sizes). Run it at the start and end of every
+  NAS task. It uses `docker rmi` without `-f` and never prunes.
+- Untagged images built before the label existed (2026-11) carry no label: identify the owner with
+  `docker run --rm --network none --entrypoint sh <id> -c 'grep -m1 "\"name\"" /app/package.json'`.
+- Other projects' leftovers (licitatzii, kissorslap) are reported to the user, never removed without consent.
 
 ## Backups (PROD, when deployed)
 `backup-prod.sh` runs on the NAS (DSM Task Scheduler, daily) → `/volume1/docker/pretzuri-prod/backups/<ts>/`
