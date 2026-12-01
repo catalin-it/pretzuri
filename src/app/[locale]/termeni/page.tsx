@@ -8,5 +8,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  return <TextPage locale={(await params).locale} ns="TermsPage" draft />;
+  return <TextPage locale={(await params).locale} ns="TermsPage" />;
 }

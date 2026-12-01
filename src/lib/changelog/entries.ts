@@ -8,6 +8,24 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.4.0",
+    date: "2026-12-01",
+    items: {
+      en: [
+        "New pages: \"Cookies\" (every cookie and browser storage item we use) and \"Legal information and contact\" (who runs Pretzuri, how to report illegal content, consumer protection links).",
+        "The privacy policy and terms were rewritten: Pretzuri is a free service run by a private individual; they now cover transfers outside the EU, the minimum age (16), security, complaints and users from other countries.",
+        "The footer links the new pages and ANPC.",
+        "Sign-in security logs are now deleted automatically after 90 days.",
+      ],
+      ro: [
+        "Pagini noi: „Cookie-uri” (fiecare cookie și element salvat în browser) și „Informații legale și contact” (cine administrează Pretzuri, cum semnalezi conținut ilegal, linkuri pentru protecția consumatorilor).",
+        "Politica de confidențialitate și termenii au fost rescriși: Pretzuri este un serviciu gratuit oferit de o persoană fizică; acoperă acum transferurile în afara UE, vârsta minimă (16 ani), securitatea, reclamațiile și utilizatorii din alte țări.",
+        "Subsolul paginii are linkuri către paginile noi și către ANPC.",
+        "Jurnalele de securitate ale autentificării se șterg acum automat după 90 de zile.",
+      ],
+    },
+  },
+  {
     version: "0.3.3",
     date: "2026-11-25",
     items: {

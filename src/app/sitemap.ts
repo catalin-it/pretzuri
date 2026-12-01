@@ -6,7 +6,15 @@ import { catalogClient, getCategoryTree } from "@/lib/catalog/queries";
 
 // One sitemap (static pages + categories + products with offers, both locales, with hreflang alternates).
 // Split with generateSitemaps once products approach 20k (2 locales x 25k URL limit margin).
-const STATIC_PATHS = ["", "/cum-ordonam", "/despre-afiliere", "/confidentialitate", "/termeni"];
+const STATIC_PATHS = [
+  "",
+  "/cum-ordonam",
+  "/despre-afiliere",
+  "/confidentialitate",
+  "/termeni",
+  "/cookie-uri",
+  "/informatii-legale",
+];
 const MAX_PRODUCTS = 20_000;
 
 function entry(path: string, lastModified?: string, priority?: number): MetadataRoute.Sitemap {

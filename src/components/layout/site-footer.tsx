@@ -7,6 +7,8 @@ const LINKS = [
   ["/despre-afiliere", "affiliate"],
   ["/confidentialitate", "privacy"],
   ["/termeni", "terms"],
+  ["/cookie-uri", "cookies"],
+  ["/informatii-legale", "legal"],
 ] as const;
 
 export async function SiteFooter() {
@@ -23,6 +25,11 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a href="https://anpc.ro" className="underline hover:text-text" target="_blank" rel="noopener noreferrer">
+                {t("anpc")}
+              </a>
+            </li>
           </ul>
         </nav>
         <p>{t("disclosure")}</p>

@@ -34,7 +34,10 @@
     "ranking": "Cum ordonăm ofertele",
     "affiliate": "Despre linkurile afiliate",
     "privacy": "Confidențialitate",
-    "terms": "Termeni și condiții"
+    "terms": "Termeni și condiții",
+    "cookies": "Cookie-uri",
+    "legal": "Informații legale și contact",
+    "anpc": "ANPC"
   },
   "Offline": {
     "title": "Ești offline",
@@ -48,7 +51,8 @@
   "Common": {
     "home": "Acasă",
     "breadcrumb": "Navigare",
-    "legalDraft": "Ciornă – în așteptarea revizuirii juridice. Acest text nu este încă final și nu are valoare juridică."
+    "legalDraft": "Ciornă – în așteptarea revizuirii juridice. Acest text nu este încă final și nu are valoare juridică.",
+    "lastUpdated": "Ultima actualizare: {date}"
   },
   "Listing": {
     "fromPrice": "de la {price}",
@@ -247,34 +251,45 @@
   },
   "PrivacyPage": {
     "title": "Politica de confidențialitate",
-    "intro": "Această pagină descrie ce date prelucrăm atunci când folosești Pretzuri, de ce, cât timp le păstrăm și ce drepturi ai.",
+    "updated": "2026-12-01",
+    "intro": "Această pagină descrie ce date personale prelucrăm atunci când folosești Pretzuri, de ce, cât timp le păstrăm, cui le dăm și ce drepturi ai (Regulamentul (UE) 2016/679 – GDPR).",
     "sections": [
       {
-        "h": "Operatorul de date",
+        "h": "Cine este operatorul",
         "p": [
-          "Operatorul datelor este:"
+          "Pretzuri este un proiect gratuit administrat de o persoană fizică, nu de o firmă. Operatorul datelor tale este:"
         ],
         "operator": true
       },
       {
+        "h": "Responsabil cu protecția datelor",
+        "p": [
+          "Nu am numit un responsabil cu protecția datelor (DPO), deoarece activitatea nu presupune monitorizarea sistematică pe scară largă a persoanelor. Pentru orice întrebare despre datele tale scrie la adresa de email de mai sus."
+        ]
+      },
+      {
         "h": "Ce date prelucrăm",
         "p": [
+          "Poți folosi căutarea, listările, paginile de produs și compararea fără cont și fără să ne dai date personale.",
           "Cont: adresa de email, opțional o parolă (stocată doar ca hash) și opțional un nume afișat.",
           "Favorite: produsele pe care le salvezi în cont.",
           "Alerte de preț: prețul țintă, canalele alese (email și/sau notificări web push) și, pentru web push, adresa (endpoint) și cheile abonării din browserul tău.",
           "Istoricul vizualizărilor: produsele vizualizate, cât ești autentificat.",
           "Recenzii despre magazine: textul și nota, pre-moderate; păstrăm un jurnal de moderare și raportările primite (DSA).",
-          "Jurnale de securitate ale serverului de autentificare.",
+          "Mesajele pe care ni le trimiți prin email (de exemplu cereri GDPR sau semnalări de conținut ilegal).",
+          "Jurnale tehnice de securitate ale serverului de autentificare și ale serverului web (de exemplu adresa IP, data și ora, pagina cerută).",
           "Clicuri către magazine (/go): se stochează doar oferta, tipul paginii de pe care s-a dat clicul și un indicator de bot. Nu stocăm IP, identificator de utilizator sau user agent complet.",
-          "Istoricul prețurilor nu conține date personale."
+          "Istoricul prețurilor nu conține date personale.",
+          "Nu folosim instrumente de analiză, publicitate sau profilare și nu vindem date personale."
         ]
       },
       {
-        "h": "Temeiul juridic",
+        "h": "Scopuri și temei juridic",
         "p": [
-          "Contract (art. 6 alin. 1 lit. b GDPR): contul, favoritele și alertele de preț.",
-          "Interes legitim (art. 6 alin. 1 lit. f GDPR): securitatea serviciului și prevenirea abuzurilor.",
-          "Consimțământ (art. 6 alin. 1 lit. a GDPR): notificările web push. Îl poți retrage oricând din setările browserului sau din cont."
+          "Executarea contractului (art. 6 alin. 1 lit. b GDPR): contul, favoritele, alertele de preț și istoricul vizualizărilor, adică funcțiile pe care le ceri.",
+          "Consimțământ (art. 6 alin. 1 lit. a GDPR): notificările web push. Îl poți retrage oricând din setările browserului sau din cont.",
+          "Interes legitim (art. 6 alin. 1 lit. f GDPR): securitatea serviciului, prevenirea abuzurilor și jurnalele tehnice; moderarea recenziilor.",
+          "Obligație legală (art. 6 alin. 1 lit. c GDPR): tratarea semnalărilor de conținut ilegal și a cererilor autorităților (Regulamentul (UE) 2022/2065 – DSA), răspunsul la cererile tale GDPR."
         ]
       },
       {
@@ -284,56 +299,128 @@
           "Istoricul vizualizărilor: 90 de zile, apoi este șters automat.",
           "Clicurile către magazine: rândurile brute se șterg după 30 de zile; rămân doar totaluri zilnice agregate, fără date personale.",
           "Recenziile, jurnalul de moderare și raportările: cât este necesar pentru moderare și obligațiile DSA.",
-          "Jurnalele de securitate: pe durata limitată stabilită de serverul de autentificare."
+          "Mesajele primite prin email: cât este necesar pentru a le rezolva și pentru a putea dovedi că am răspuns.",
+          "Jurnalul de securitate al serverului de autentificare (adresa IP, email, acțiune): 90 de zile, apoi este șters automat.",
+          "Jurnalele tehnice ale aplicației: rotite automat, păstrate pe termen scurt.",
+          "Coada de trimitere a alertelor de preț: 30 de zile."
         ]
       },
       {
-        "h": "Cookie-uri",
+        "h": "Cookie-uri și stocare în browser",
         "p": [
-          "Folosim doar cookie-uri strict necesare: sesiunea de autentificare și limba aleasă. Nu folosim instrumente de analiză sau de urmărire ale terților."
+          "Folosim doar cookie-uri și stocare locală strict necesare (sesiunea de autentificare, limba aleasă, lista de comparare). Pentru acestea legea nu cere consimțământ. Lista completă este pe pagina „Cookie-uri”."
         ]
       },
       {
-        "h": "Destinatari și persoane împuternicite",
+        "h": "Cui transmitem datele",
         "p": [
           "Serverele proprii, găzduite în România (self-hosted).",
-          "Furnizorul SMTP Brevo (Sendinblue SAS, UE), pentru trimiterea emailurilor (cod de autentificare, alerte de preț).",
-          "Serviciile de push ale browserelor (Google, Mozilla, Apple), doar dacă activezi notificările web push."
+          "Furnizorul SMTP Brevo (Sendinblue SAS, Franța, UE), ca persoană împuternicită, pentru trimiterea emailurilor (cod de autentificare, alerte de preț).",
+          "Serviciile de push ale browserelor (Google, Mozilla, Apple, Microsoft), doar dacă activezi notificările web push.",
+          "Autorităților, doar când legea ne obligă.",
+          "Magazinele către care te trimitem nu primesc de la noi date despre tine. După ce deschizi site-ul unui magazin se aplică politica acelui magazin și, pentru linkurile afiliate, a rețelei de afiliere (de exemplu 2Performant sau Profitshare), care pot folosi propriile cookie-uri.",
+          "Nu vindem, nu închiriem și nu transmitem date personale în scop de marketing."
+        ]
+      },
+      {
+        "h": "Transferuri în afara Spațiului Economic European",
+        "p": [
+          "Serverele noastre și Brevo se află în UE. Serviciile de push ale browserelor (de exemplu Google sau Apple) pot prelucra adresa abonării în afara SEE, inclusiv în SUA, pe baza propriilor garanții (EU-US Data Privacy Framework sau clauze contractuale standard). Acest lucru se întâmplă doar dacă activezi web push."
+        ]
+      },
+      {
+        "h": "Vârsta minimă",
+        "p": [
+          "Contul este destinat persoanelor de cel puțin 16 ani. Dacă afli că o persoană sub 16 ani ne-a dat date personale, scrie-ne și le ștergem."
+        ]
+      },
+      {
+        "h": "Decizii automate",
+        "p": [
+          "Nu luăm decizii bazate exclusiv pe prelucrare automată care să producă efecte juridice și nu facem profilare."
+        ]
+      },
+      {
+        "h": "Securitate",
+        "p": [
+          "Folosim HTTPS, parolele sunt stocate doar ca hash, accesul de administrare cere autentificare în doi pași, iar fiecare tabel din baza de date are reguli de acces pe rânduri (Row Level Security).",
+          "Dacă are loc o încălcare a securității datelor, o notificăm la ANSPDCP în 72 de ore și te anunțăm direct atunci când există un risc ridicat pentru tine."
         ]
       },
       {
         "h": "Drepturile tale",
         "p": [
-          "Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție, precum și dreptul de a retrage consimțământul.",
-          "Ștergerea contului și exportul datelor tale sunt disponibile direct în pagina contului (/cont).",
-          "Ai dreptul de a depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP): dataprivacy.ro."
+          "Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție, precum și dreptul de a retrage consimțământul oricând.",
+          "Ștergerea contului și exportul datelor tale (JSON) sunt disponibile direct în pagina contului (/cont). Pentru celelalte drepturi scrie-ne la adresa de email de mai sus; răspundem în cel mult o lună.",
+          "Poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP) sau la autoritatea de protecție a datelor din statul UE/SEE în care locuiești sau muncești. Utilizatorii din Regatul Unit se pot adresa și ICO."
+        ],
+        "links": [
+          {
+            "label": "ANSPDCP (dataprivacy.ro)",
+            "href": "https://www.dataprivacy.ro"
+          },
+          {
+            "label": "Autoritățile de protecție a datelor din UE/SEE (EDPB)",
+            "href": "https://www.edpb.europa.eu/about-edpb/about-edpb/members_en"
+          },
+          {
+            "label": "ICO (Regatul Unit)",
+            "href": "https://ico.org.uk"
+          }
+        ]
+      },
+      {
+        "h": "Utilizatori din alte țări",
+        "p": [
+          "Pretzuri compară oferte ale magazinelor din România, în lei, dar poate fi folosit din orice țară. Aplicăm aceleași reguli de protecție a datelor tuturor utilizatorilor, indiferent unde se află."
+        ]
+      },
+      {
+        "h": "Modificări ale politicii",
+        "p": [
+          "Când modificăm această politică actualizăm data de mai sus. Modificările importante le anunțăm din timp prin email titularilor de cont."
         ]
       }
     ]
   },
   "TermsPage": {
     "title": "Termeni și condiții",
-    "intro": "Termenii de utilizare a serviciului Pretzuri de comparare a prețurilor.",
+    "updated": "2026-12-01",
+    "intro": "Termenii de utilizare a serviciului gratuit Pretzuri de comparare a prețurilor.",
     "sections": [
       {
         "h": "Furnizorul serviciului",
         "p": [
-          "Serviciul este furnizat de:"
+          "Pretzuri este oferit gratuit de o persoană fizică:"
         ],
         "operator": true
       },
       {
-        "h": "Ce oferim",
+        "h": "Acceptarea termenilor",
         "p": [
-          "Pretzuri afișează oferte ale magazinelor online, pe baza feedurilor primite de la acestea sau de la rețele de afiliere. Nu vindem produse și nu suntem parte la contractul dintre tine și magazin.",
-          "Prețurile provin din feedurile magazinelor și pot fi neactualizate; stocul și costurile de livrare se pot schimba. Informația valabilă este cea de pe site-ul magazinului la momentul comenzii."
+          "Folosind site-ul accepți acești termeni. Contul poate fi creat doar de persoane care au cel puțin 16 ani."
         ]
       },
       {
-        "h": "Link-uri afiliate",
+        "h": "Serviciul este gratuit",
         "p": [
-          "Putem câștiga un comision dacă faci o achiziție după ce ai accesat o ofertă din Pretzuri. Prețul tău nu crește din acest motiv.",
-          "Aceste oferte sunt marcate „Link afiliat”, iar linkurile au atributul rel=\"sponsored nofollow\". Ofertele plătite sunt marcate „Promovat”."
+          "Utilizarea Pretzuri este gratuită. Nu vindem produse sau servicii, nu încasăm bani de la utilizatori și nu prelucrăm plăți.",
+          "Nu suntem parte la contractul dintre tine și magazin. Comanda, plata, livrarea, garanția și dreptul de retragere sunt între tine și magazin, conform condițiilor acestuia."
+        ]
+      },
+      {
+        "h": "Ce oferim și cât de exacte sunt datele",
+        "p": [
+          "Pretzuri afișează oferte ale magazinelor online, pe baza feedurilor primite de la acestea sau de la rețele de afiliere.",
+          "Prețurile provin din feedurile magazinelor și pot fi neactualizate; stocul și costurile de livrare se pot schimba. Informația valabilă este cea de pe site-ul magazinului la momentul comenzii.",
+          "Pentru ofertele reduse afișăm cel mai mic preț din ultimele 30 de zile, din istoricul nostru."
+        ]
+      },
+      {
+        "h": "Linkuri afiliate",
+        "p": [
+          "Unele linkuri către magazine pot fi linkuri afiliate: dacă faci o cumpărătură, magazinul sau rețeaua de afiliere ne poate plăti un comision. Prețul tău nu crește din acest motiv.",
+          "Aceste oferte sunt marcate „Link afiliat”, iar linkurile au atributul rel=\"sponsored nofollow\". Eventualele poziții plătite vor fi marcate „Promovat”."
         ]
       },
       {
@@ -343,31 +430,76 @@
         ]
       },
       {
+        "h": "Contul tău",
+        "p": [
+          "Ești responsabil pentru accesul la adresa ta de email și pentru parola contului. Poți șterge contul oricând din pagina contului (/cont).",
+          "Putem suspenda sau închide un cont folosit abuziv (spam, recenzii false, încercări de atac). Îți comunicăm motivele, cu excepția cazurilor în care legea ne interzice."
+        ]
+      },
+      {
+        "h": "Reguli de utilizare",
+        "p": [
+          "Nu este permis: accesul automatizat în masă (roboți, scraping) care încarcă serviciul, încercările de a ocoli măsurile de securitate, publicarea de conținut ilegal, înșelător sau care încalcă drepturile altora."
+        ]
+      },
+      {
         "h": "Recenzii",
         "p": [
           "Recenziile despre magazine sunt moderate înainte de publicare. Nu sunt acceptate conținut ilegal, ofensator, înșelător sau care dezvăluie date personale ale altor persoane.",
-          "Poți raporta o recenzie cu butonul de raportare. Dacă o recenzie este eliminată sau refuzată, autorul primește o expunere de motive.",
-          "Mecanismul de raportare și expunerea de motive urmează regulile DSA privind notificarea și acțiunea."
+          "Nu putem verifica dacă autorul unei recenzii a cumpărat efectiv de la magazin, de aceea recenziile nu sunt marcate drept „verificate”.",
+          "Publicând o recenzie ne acorzi o licență gratuită, neexclusivă, de a o afișa pe Pretzuri cât timp este publicată. O poți șterge oricând.",
+          "Dacă o recenzie este eliminată sau refuzată, autorul primește o expunere de motive."
+        ]
+      },
+      {
+        "h": "Semnalarea conținutului ilegal (DSA)",
+        "p": [
+          "Oricine poate semnala conținut ilegal: din butonul de raportare de lângă recenzie (cu cont) sau, fără cont, prin email la punctul de contact din pagina „Informații legale și contact”. Analizăm fiecare semnalare cu atenție; semnalărilor trimise prin email le răspundem cu decizia.",
+          "Poți contesta o decizie de moderare scriindu-ne la adresa de contact; o reanalizăm. Ai și dreptul de a apela la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
+        ]
+      },
+      {
+        "h": "Proprietate intelectuală",
+        "p": [
+          "Denumirile produselor, mărcile, siglele și imaginile aparțin titularilor lor și sunt afișate doar pentru identificarea ofertelor. Dacă ești titularul unui drept și consideri că îți este încălcat, scrie-ne."
+        ]
+      },
+      {
+        "h": "Răspundere",
+        "p": [
+          "Serviciul este oferit gratuit, „ca atare”. În limitele permise de lege, nu răspundem pentru erori de preț, stoc sau descriere provenite din feedurile magazinelor și nici pentru produsele cumpărate de la magazine.",
+          "Nimic din acești termeni nu limitează drepturile pe care ți le acordă legislația obligatorie de protecție a consumatorilor și nici răspunderea pentru intenție sau culpă gravă."
+        ]
+      },
+      {
+        "h": "Disponibilitate și modificări",
+        "p": [
+          "Putem modifica, întrerupe sau opri serviciul. Modificările acestor termeni le publicăm aici, cu data actualizării; pe cele importante le anunțăm din timp prin email titularilor de cont."
+        ]
+      },
+      {
+        "h": "Legea aplicabilă și reclamații",
+        "p": [
+          "Acești termeni sunt guvernați de legea română. Dacă ești consumator în alt stat, păstrezi protecția oferită de normele obligatorii din țara în care locuiești.",
+          "Pentru o reclamație despre Pretzuri scrie-ne la adresa de email de contact. Pentru o problemă cu o comandă adresează-te mai întâi magazinului, apoi, dacă este cazul, ANPC sau autorității de protecție a consumatorilor din țara ta."
+        ],
+        "links": [
+          {
+            "label": "ANPC – Autoritatea Națională pentru Protecția Consumatorilor",
+            "href": "https://anpc.ro"
+          },
+          {
+            "label": "Centrul European al Consumatorilor România",
+            "href": "https://eccromania.ro"
+          }
         ]
       }
     ]
   },
-  "LegalOperator": {
-    "labels": {
-      "company": "Denumire",
-      "cui": "CUI",
-      "address": "Sediu",
-      "email": "E-mail de contact"
-    },
-    "company": "[DE COMPLETAT: denumirea societății]",
-    "cui": "[DE COMPLETAT: CUI]",
-    "address": "[DE COMPLETAT: adresa sediului]",
-    "email": "[DE COMPLETAT: e-mail de contact]"
-  },
   "Auth": {
     "title": "Autentificare",
     "intro": "Intră în cont cu un cod primit pe email. Dacă nu ai cont, îl creăm automat la prima autentificare.",
-    "privacyNote": "Folosim adresa de email doar pentru autentificare și pentru alertele de preț pe care le ceri. Detalii în politica de confidențialitate.",
+    "privacyNote": "Folosim adresa de email doar pentru autentificare și pentru alertele de preț pe care le ceri. Prin crearea contului confirmi că ai cel puțin 16 ani și accepți termenii și condițiile. Detalii în politica de confidențialitate.",
     "methods": "Metoda de autentificare",
     "tabCode": "Cod pe email",
     "tabPassword": "Parolă",
@@ -792,5 +924,140 @@
       "d_offer_stale_hours": "Ofertele nevăzute de atâtea ore sunt dezactivate.",
       "thresholdNote": "Schimbarea unui prag necesită măsurători de precizie și o intrare în DECISIONS (skill product-matching)."
     }
+  },
+  "LegalOperator": {
+    "labels": {
+      "name": "Nume",
+      "status": "Statut",
+      "address": "Adresă de corespondență",
+      "email": "E-mail de contact"
+    },
+    "status": "Persoană fizică (nu este o societate comercială)",
+    "missing": "[în curs de completare]"
+  },
+  "CookiesPage": {
+    "title": "Cookie-uri și stocare în browser",
+    "updated": "2026-12-01",
+    "intro": "Ce cookie-uri și ce date salvăm în browserul tău. Folosim doar elemente strict necesare funcțiilor pe care le ceri, așa că nu îți cerem consimțământul și nu afișăm un banner de cookie-uri (Legea nr. 506/2004, art. 4 alin. 5; Directiva 2002/58/CE, art. 5 alin. 3).",
+    "sections": [
+      {
+        "h": "Cookie-uri",
+        "p": [
+          "NEXT_LOCALE – limba aleasă (română sau engleză). Cookie propriu, se șterge la închiderea browserului.",
+          "sb-…-auth-token (uneori împărțit în mai multe părți) – sesiunea de autentificare, doar dacă intri în cont. Cookie propriu, șters la deconectare; altfel expiră după cel mult 400 de zile.",
+          "sb-…-auth-token-code-verifier – temporar, doar pe durata autentificării cu cod pe email (protecție PKCE)."
+        ]
+      },
+      {
+        "h": "Stocare locală (localStorage)",
+        "p": [
+          "pretzuri.compare – lista produselor alese pentru comparare (cel mult 4). Rămâne doar în browserul tău, nu ne este trimisă."
+        ]
+      },
+      {
+        "h": "Aplicația instalabilă (PWA)",
+        "p": [
+          "Service workerul salvează în browser fișierele site-ului și pagina offline, ca site-ul să se încarce mai repede. Aceste fișiere nu conțin date personale.",
+          "Notificările web push funcționează doar dacă le activezi; atunci browserul creează o abonare pe care o salvăm în contul tău."
+        ]
+      },
+      {
+        "h": "Ce nu folosim",
+        "p": [
+          "Nu folosim cookie-uri de analiză, publicitate, profilare sau rețele sociale și nu încărcăm scripturi, fonturi sau imagini de la terți în paginile noastre.",
+          "Când deschizi oferta unui magazin, magazinul și, pentru linkurile afiliate, rețeaua de afiliere pot seta propriile cookie-uri pe site-urile lor. Acestea sunt sub controlul lor; vezi politicile lor de cookie-uri."
+        ]
+      },
+      {
+        "h": "Cum le ștergi",
+        "p": [
+          "Poți șterge oricând cookie-urile și datele site-ului din setările browserului. Dacă ștergi cookie-ul de sesiune, vei fi deconectat."
+        ]
+      },
+      {
+        "h": "Dacă se schimbă ceva",
+        "p": [
+          "Dacă vom adăuga vreodată cookie-uri care nu sunt strict necesare (de exemplu pentru statistici), îți vom cere consimțământul înainte de a le folosi și vom actualiza această pagină."
+        ]
+      }
+    ]
+  },
+  "LegalInfoPage": {
+    "title": "Informații legale și contact",
+    "updated": "2026-12-01",
+    "intro": "Cine oferă Pretzuri, cum ne contactezi și cum semnalezi o problemă.",
+    "sections": [
+      {
+        "h": "Furnizorul serviciului",
+        "p": [
+          "Pretzuri este un serviciu gratuit de comparare a prețurilor, oferit de o persoană fizică (informații conform Legii nr. 365/2002 privind comerțul electronic):"
+        ],
+        "operator": true
+      },
+      {
+        "h": "Ce este și ce nu este Pretzuri",
+        "p": [
+          "Pretzuri nu vinde produse, nu încasează bani de la utilizatori și nu prelucrează plăți. Afișăm ofertele magazinelor online și te trimitem pe site-ul magazinului.",
+          "Unele linkuri pot fi linkuri afiliate (detalii în pagina „Despre linkurile afiliate”)."
+        ]
+      },
+      {
+        "h": "Punct unic de contact (DSA, art. 11 și 12)",
+        "p": [
+          "Pentru autoritățile statelor membre (inclusiv ANCOM, coordonatorul serviciilor digitale din România), Comisia Europeană, Comitetul european pentru servicii digitale și pentru utilizatori, punctul unic de contact este adresa de email de mai sus.",
+          "Limbi acceptate: română și engleză."
+        ],
+        "links": [
+          {
+            "label": "ANCOM – coordonatorul serviciilor digitale",
+            "href": "https://www.ancom.ro"
+          }
+        ]
+      },
+      {
+        "h": "Cum semnalezi conținut ilegal (DSA, art. 16)",
+        "p": [
+          "Poți semnala o recenzie cu butonul de raportare sau, fără cont, prin email la adresa de mai sus. Pentru a putea acționa, semnalarea trebuie să conțină:",
+          "1. motivele pentru care consideri conținutul ilegal;",
+          "2. adresa exactă (URL) a paginii și, dacă este cazul, recenzia vizată;",
+          "3. numele și adresa ta de email (nu sunt necesare pentru anumite infracțiuni privind abuzul sexual asupra copiilor);",
+          "4. o declarație că informațiile sunt, după știința ta, corecte și complete.",
+          "Pentru semnalările primite prin email confirmăm primirea și îți comunicăm decizia prin email. Toate semnalările sunt analizate cu diligență și obiectivitate. Dacă eliminăm conținut, autorul primește o expunere de motive.",
+          "Dacă nu ești de acord cu o decizie de moderare (ca autor sau ca persoană care a semnalat), scrie-ne și o reanalizăm. Poți apela și la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
+        ]
+      },
+      {
+        "h": "Protecția consumatorilor",
+        "p": [
+          "Pentru comenzi, livrări, garanții sau retururi adresează-te magazinului de la care ai cumpărat. Dacă nu rezolvi problema, te poți adresa ANPC (inclusiv pentru soluționarea alternativă a litigiilor) sau, pentru cumpărături din alt stat UE, Centrului European al Consumatorilor."
+        ],
+        "links": [
+          {
+            "label": "ANPC – Autoritatea Națională pentru Protecția Consumatorilor",
+            "href": "https://anpc.ro"
+          },
+          {
+            "label": "Centrul European al Consumatorilor România",
+            "href": "https://eccromania.ro"
+          },
+          {
+            "label": "Your Europe – drepturile consumatorilor în UE",
+            "href": "https://europa.eu/youreurope/citizens/consumers/index_en.htm"
+          }
+        ]
+      },
+      {
+        "h": "Date personale",
+        "p": [
+          "Detaliile despre datele prelucrate și drepturile tale sunt în „Politica de confidențialitate” și în pagina „Cookie-uri”."
+        ]
+      },
+      {
+        "h": "Securitate",
+        "p": [
+          "Dacă ai găsit o vulnerabilitate, scrie-ne la adresa de email de mai sus (vezi și /.well-known/security.txt). Te rugăm să nu accesezi datele altor persoane și să ne lași timp să o remediem înainte de a o face publică."
+        ]
+      }
+    ]
   }
 }

@@ -181,3 +181,17 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 
 ## Versioning
 - Semver in `package.json`, starting at 0.1.0. Changelog in code (`src/lib/changelog/entries.ts`, en + ro).
+
+## Legal & compliance (2026-12-01; agent decisions on the founder's request, review welcome)
+- Operator: a private individual (persoană fizică), free service, no payments. Name/address/email are personal data:
+  only in the NAS `<env>/web/operator.env` (`infra/nas/set-operator.sh`) → `LEGAL_OPERATOR_*` env → legal pages and
+  `/.well-known/security.txt`. Never in git or messages.
+- No cookie banner: only strictly necessary cookies/storage (inventory on `/cookie-uri`). Any analytics needs a consent
+  mechanism first (no ANSPDCP exemption for audience measurement).
+- New public pages: `/cookie-uri`, `/informatii-legale` (Law 365/2002 identification, DSA art. 11/12 contact point,
+  art. 16 notice by email without an account, consumer-protection links). Footer links them plus ANPC.
+- The "draft" banner is removed from privacy/terms; legal pages show "last updated" from the `updated` message key.
+- Accounts are 16+ (stated at sign-in, in terms and privacy); no age verification.
+- No paid affiliate account is activated before the operator form/taxation question (LEGAL-QUESTIONS #13) is answered.
+- Analysis and PROD checklist: `docs/legal/COMPLIANCE.md`; art. 30 register and breach/DSR/DSA procedures:
+  `docs/legal/GDPR-RECORDS.md`.

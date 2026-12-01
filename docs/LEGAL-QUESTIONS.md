@@ -30,3 +30,25 @@ For the founder and a lawyer. Agents add questions here instead of assuming. Mar
     Please review: retention wording for security logs (auth server default) and for reviews / moderation log /
     DSA reports ("as long as needed", no fixed period yet), Brevo as processor (DPA signed?), and whether
     browser push services (Google/Apple, possibly outside the EU) need extra transfer wording.
+13. **Operator form and affiliate income (2026-12-01):** the founder runs Pretzuri as a private individual (no
+    company) and the service takes no money from users. Affiliate commissions (2Performant, Profitshare) would be
+    income: how is it taxed for a private individual, is a PFA/II/SRL required for recurring affiliate income
+    (OUG 44/2008), do the networks pay private individuals, and does it make the operator a "trader" under consumer
+    law? Until answered, no paid affiliate account is activated. See `docs/legal/COMPLIANCE.md` §1.
+14. **ANPC pictograms:** Ordin ANPC 449/2022 (SAL/SOL pictograms) targets traders selling online. Pretzuri sells
+    nothing and the EU ODR platform closed on 2025-07-20. Is the footer/legal-page link to ANPC, ECC Romania and
+    Your Europe enough, or must the SAL pictogram be shown anyway?
+15. **Publishing the operator's address:** Law 365/2002 art. 5 and the DSA contact points require identification.
+    May a private individual publish a correspondence address (or a mailbox service) instead of the home address?
+    For DE/AT targeting the Impressum needs a deliverable postal address.
+
+Status update 2026-12-01: #1 operator is a private individual, data set on the NAS via `infra/nas/set-operator.sh`
+(see #15). #9 answered by design: only strictly necessary cookies/storage, no banner, `/cookie-uri` page (lawyer to
+confirm). #11 notices are now also accepted by email without an account (`/informatii-legale`, art. 16(2) elements
+listed); lawyer to confirm this is enough. #12 legal texts rewritten for a private individual; the draft banner was
+removed (the texts are the operator's current version, pending lawyer review).
+16. **Pre-PROD review 2026-12-01:** (a) legal basis for view history: contract (current text) or legitimate interest
+    with opt-out? (b) Is the operator still a micro/small "enterprise" exempt from DSA art. 20 (internal complaint
+    system) once affiliate commissions are earned (linked to #13)? Meanwhile the terms offer re-review by email,
+    art. 21 out-of-court bodies and courts. (c) If Cloudflare proxying is enabled later, add Cloudflare as a processor
+    with US transfer wording.

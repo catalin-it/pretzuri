@@ -61,6 +61,14 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Review moderation (statement of reasons)
 - [x] Users and roles
 
+## Phase 6 — Legal & compliance (see docs/legal/COMPLIANCE.md)
+- [x] Legal texts for a private-individual operator (privacy, terms, cookies, legal info + DSA contact point)
+- [x] Operator identity from NAS-only env, security.txt, 16+ notice, footer links (ANPC)
+- [x] GDPR register, breach / DSR / DSA procedures
+- [x] Auth audit log purged after 90 days (0033), web container log rotation
+- [ ] DSA art. 16(4)-(5): email the reporter on receipt and on decision for in-app review reports (texts now promise it only for email notices)
+- [ ] Founder: operator form + affiliate income (LEGAL-QUESTIONS #13), operator data on PROD, Brevo DPA, lawyer review
+
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)
 - [ ] Monetization: CPC per merchant/category, promoted positions ("Promovat"), affiliate commissions

@@ -1,0 +1,124 @@
+# Legal & compliance analysis (2026-12-01)
+
+Scope: what Pretzuri needs legally as a **free** price comparison website run by a **private individual** (persoană
+fizică, no company), first in Romania, then in other countries. Pretzuri sells nothing, takes no money from users and
+processes no payments. This is an engineering analysis to prepare the site and the questions for a lawyer. It is
+**not legal advice**; open points are in `docs/LEGAL-QUESTIONS.md`.
+
+Status legend: ✅ done in code · 🟡 done, needs founder/lawyer input · ⬜ founder action outside the code · ➖ not applicable
+
+## 1. Who the operator is (the biggest open point)
+
+| Topic | Analysis | Status |
+|---|---|---|
+| Running the site as a private individual | Allowed. A free website/blog run by a person does not need a company. GDPR, DSA, e-commerce and consumer rules still apply to the person as controller/provider. | ✅ texts say "persoană fizică" |
+| **Affiliate commissions = income** | The current product design has affiliate links (2Performant, Profitshare). The moment a commission is paid, the person has income: it must be declared (Declarația unică, Codul fiscal) and recurring, organised income-earning activity may require a legal form (PFA / II / SRL, OUG 44/2008, Legea 265/2022). It can also turn the operator into a "trader" under consumer law (UCPD), with more obligations. The affiliate networks' own terms may also require a company/PFA to receive payouts. **Decide with an accountant before activating any paid affiliate account.** While no commission is earned, the "nothing related to money" premise holds. | ⬜ LEGAL-QUESTIONS #13 |
+| Publishing name and address | Law 365/2002 art. 5 (and the DSA contact points) require identification and a contact address of the information-society service provider. A natural person can publish a correspondence address (not necessarily the home address, to be confirmed). In Germany/Austria (Impressum, DDG §5) a full name and a deliverable postal address are required if those countries are targeted. | 🟡 `set-operator.sh`; LEGAL-QUESTIONS #1 |
+| Personal data stays out of git | Name, address and email live only in the NAS `operator.env` → container env `LEGAL_OPERATOR_*` → `src/lib/legal/operator.ts`. | ✅ |
+
+## 2. Romania / EU obligations
+
+### GDPR (Reg. 2016/679) + Law 190/2018
+| Requirement | Implementation | Status |
+|---|---|---|
+| Information notice (art. 13) | `/confidentialitate`: controller, no DPO and why, data categories, purposes + legal bases, retention, recipients/processors, transfers outside the EEA (browser push services), minimum age 16, no automated decisions, security, rights, complaint to ANSPDCP or the local EU DPA / ICO, changes. | ✅ |
+| Rights of the data subject (art. 15–22) | Self-service export (JSON) and account deletion in `/cont`; other rights by email within one month (procedure in `GDPR-RECORDS.md`). | ✅ |
+| Records of processing (art. 30) | The <250-employee exemption does not apply to regular processing, so a register is kept: `GDPR-RECORDS.md`. | ✅ |
+| Processor contract (art. 28) | Brevo (SMTP): accept Brevo's DPA in the Brevo account. Self-hosting means no other processor. | ⬜ |
+| Breach notification (art. 33–34) | 72-hour procedure in `GDPR-RECORDS.md`. | ✅ |
+| DPO (art. 37) | Not required (no large-scale systematic monitoring, no special categories). Stated in the policy. | ✅ |
+| DPIA (art. 35) | Not required (no profiling, no tracking, no sensitive data). Re-assess if analytics, CPC per user or recommendations are added. | ✅ |
+| Children | Accounts 16+ (Romania kept the default age of art. 8). Stated in terms, privacy and the sign-in note. | ✅ |
+| Data minimisation | Click tracking without IP/user id/UA (rule 8), view history 90 days, raw clicks 30 days. | ✅ |
+| EU representative (art. 27) | Not needed: the operator is established in the EU. | ➖ |
+
+### ePrivacy / cookies (Law 506/2004 art. 4(5), Directive 2002/58 art. 5(3))
+Inventory: `NEXT_LOCALE` (session), `sb-*-auth-token` (sign-in, ≤400 days), localStorage `pretzuri.compare`, the service
+worker cache, the push subscription (opt-in, with browser permission). All are strictly necessary for a service the
+user asked for, so **no consent banner is required** and none is shown (a banner without a choice would only add
+friction). The cookie page `/cookie-uri` lists each item. CSP blocks third-party scripts, fonts and images, so no
+third party receives the visitor's IP from our pages. **Any future analytics (even cookieless) needs consent first**:
+ANSPDCP has no audience-measurement exemption like the French CNIL's. ✅
+
+### Consumer protection (ANPC, Law 363/2007 / UCPD, OG 21/1992, Omnibus Directive 2019/2161)
+| Requirement | Status |
+|---|---|
+| Ranking parameters of a comparison tool (UCPD art. 7(4a), P2B art. 5) — public "Cum ordonăm" page | ✅ |
+| Paid placements and affiliate links clearly marked ("Promovat", "Link afiliat", `rel="sponsored nofollow"`) | ✅ |
+| Omnibus reductions: 30-day lowest price shown with reductions | ✅ (LEGAL-QUESTIONS #2 open) |
+| Consumer reviews: say whether/how authenticity is checked — terms state reviews are not verified purchases | ✅ |
+| ANPC SAL/SOL pictograms (Ordin ANPC 449/2022) target traders selling online; Pretzuri sells nothing. The EU ODR platform (SOL) closed on 20 July 2025 (Reg. 2024/3228), so it is not linked. The footer links ANPC and the legal page links ANPC, ECC Romania and Your Europe. | 🟡 LEGAL-QUESTIONS #14 |
+| Not a party to the sale; prices from feeds may be out of date — in terms | ✅ |
+
+### E-commerce law (Law 365/2002)
+Provider identification and contact (art. 5): `/informatii-legale` + operator block on privacy and terms. 🟡 (needs operator data)
+
+### DSA (Reg. 2022/2065), coordinator in Romania: ANCOM
+Pretzuri hosts user content (shop reviews), so it is a hosting service and an online platform. As a micro provider it is
+exempt from art. 15 transparency reports and the art. 20–28 platform duties (art. 19), but keeps:
+| Article | Implementation | Status |
+|---|---|---|
+| 11–12 single points of contact (authorities + users), languages | `/informatii-legale` (email from env, ro/en) | 🟡 needs email |
+| 14 terms with content moderation rules | `/termeni` (reviews, acceptable use, account suspension) | ✅ |
+| 16 notice & action for anyone | Report button (signed in) **and** email without an account, with the art. 16(2) elements listed | ✅ (closes LEGAL #11 pending lawyer OK) |
+| 17 statement of reasons | Admin moderation already sends it | ✅ |
+| 18 report suspected crimes threatening life/safety | Procedure in `GDPR-RECORDS.md` §4 | ✅ |
+
+### P2B (Reg. 2019/1150)
+Ranking criteria public (`/cum-ordonam`). If merchants ever get contracts/accounts (merchant portal), P2B terms for
+business users (notice periods, complaint handling) apply then. ✅ / ➖ for now
+
+### Accessibility (EAA, Directive 2019/882, Law 232/2022)
+Applies to e-commerce services from 28 June 2025, with an exemption for micro-enterprises providing services, and
+Pretzuri concludes no consumer contracts. Not mandatory; keep WCAG 2.1 AA as good practice. ➖
+
+### Other
+- Intellectual property: brands/images only to identify offers (terms); feed image/text rights → LEGAL-QUESTIONS #3. 🟡
+- Security contact: `/.well-known/security.txt` (RFC 9116) from the operator email. ✅
+- Emails: sign-in codes and alerts are transactional (no marketing), each alert email has a link to manage/stop alerts. Marketing emails would need separate opt-in consent. ✅
+- AI Act, NIS2, VAT, invoicing, payments (PSD2), age verification: not applicable (no AI system, below size thresholds, no sales, no payments). ➖
+
+## 3. International launch
+
+Today the catalog has Romanian shops and prices in lei; the site is open worldwide in ro/en. Being *accessible* from
+abroad is not *targeting* a country. The texts already apply GDPR rights to everyone and keep foreign consumers'
+mandatory protections (Rome I art. 6).
+
+| Market | What applies when targeted (local shops, local language/currency, marketing) | What to do |
+|---|---|---|
+| Other EU/EEA countries | Same GDPR, DSA, UCPD/Omnibus, ePrivacy. Plus national rules: **DE/AT** Impressum (full name, deliverable address, email; fines for missing data); **FR** LCEN legal notices incl. hosting provider identity, and Décret 2017-1434 on comparison sites' information duties; **IT/ES** similar e-commerce identification. Local DPA in the privacy text. | Translate legal pages, add country-specific notices, local affiliate networks (e.g. Awin, Tradedoubler), local consumer authority links. |
+| United Kingdom | UK GDPR + DPA 2018 + PECR (cookie rules like the EU). If UK users are targeted: UK representative (art. 27 UK GDPR) unless processing is occasional and low risk; CMA/ASA rules on affiliate disclosure. | ICO link already in privacy. Assess the representative before targeting the UK. |
+| Switzerland | nFADP (close to GDPR); a Swiss representative only for large-scale processing. | Nothing now. |
+| USA | No federal privacy law; state laws (CCPA etc.) have thresholds Pretzuri does not reach; COPPA (under 13, covered by 16+); FTC Endorsement Guides (affiliate disclosure, already clear); CAN-SPAM only for commercial email. | Nothing now. |
+| Rest of the world | LGPD (Brazil), PIPEDA (Canada) etc. apply only when targeting. | Decide per market. |
+
+Recommended order: stay Romania-first, open to the world in ro/en (current state); add EU countries one by one,
+each with local shops, translated legal pages and that country's notices. Do not target non-EU markets before the
+operator form (section 1) is settled.
+
+## 4. PROD readiness checklist
+
+1. ⬜ Decide the operator form (private individual vs PFA/SRL) with an accountant, before any affiliate payout (§1).
+2. ⬜ `bash infra/nas/set-operator.sh prod` (name, correspondence address, contact email), then deploy web.
+3. ⬜ Create the contact mailbox (it becomes the GDPR, DSA and security contact; check it at least weekly).
+4. ⬜ Accept Brevo's DPA in the Brevo account.
+5. ⬜ Lawyer review of `/confidentialitate`, `/termeni`, `/cookie-uri`, `/informatii-legale` and LEGAL-QUESTIONS.
+6. ⬜ Affiliate networks: confirm in their terms that a price comparator, `/go/` redirects and a private individual (or the chosen form) are accepted.
+7. ✅ Turn indexing on (`NEXT_PUBLIC_NOINDEX=false`) only after 1–5.
+8. ✅ After a legal text change: bump `updated` in messages (both languages) and the version/changelog.
+
+### PROD release 0.4.0 (prepared 2026-12-01; run only on the founder's explicit go)
+PROD runs 0.3.2 and is stopped. One DB migration since then (0033: 90-day purge of the auth audit log); the web app changes, the worker only got a Dockerfile label.
+```bash
+bash infra/nas/cleanup.sh                          # dry run
+bash infra/nas/set-operator.sh prod                # interactive, founder only
+bash infra/nas/deploy-supabase.sh prod up --yes    # start the PROD Supabase stack
+ssh pretzuri-nas 'sh /volume1/docker/pretzuri-prod/backup/backup-prod.sh'   # backup before the release
+bash infra/nas/db-migrate.sh prod --dry-run        # expect: 0033_purge_auth_audit_log.sql only
+bash infra/nas/db-migrate.sh prod --yes
+bash infra/nas/deploy-web.sh prod --yes
+bash infra/nas/deploy-worker.sh prod --yes
+curl -s https://pretzuri.it-ist.ro/api/health      # version 0.4.0, env prod
+bash infra/nas/cleanup.sh                          # dry run, expect 0
+```
+Keep `NEXT_PUBLIC_NOINDEX=true` in `infra/nas/env/web-prod.env` until items 1–5 are done.

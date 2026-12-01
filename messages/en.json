@@ -34,7 +34,10 @@
     "ranking": "How we rank offers",
     "affiliate": "About affiliate links",
     "privacy": "Privacy",
-    "terms": "Terms and conditions"
+    "terms": "Terms and conditions",
+    "cookies": "Cookies",
+    "legal": "Legal information and contact",
+    "anpc": "ANPC (consumer authority)"
   },
   "Offline": {
     "title": "You are offline",
@@ -48,7 +51,8 @@
   "Common": {
     "home": "Home",
     "breadcrumb": "Breadcrumb",
-    "legalDraft": "Draft – pending legal review. This text is not final and has no legal effect yet."
+    "legalDraft": "Draft – pending legal review. This text is not final and has no legal effect yet.",
+    "lastUpdated": "Last updated: {date}"
   },
   "Listing": {
     "fromPrice": "from {price}",
@@ -247,127 +251,255 @@
   },
   "PrivacyPage": {
     "title": "Privacy policy",
-    "intro": "This page describes what data we process when you use Pretzuri, why, how long we keep it and what rights you have.",
+    "updated": "2026-12-01",
+    "intro": "This page describes which personal data we process when you use Pretzuri, why, how long we keep it, who receives it and what your rights are (Regulation (EU) 2016/679 – GDPR).",
     "sections": [
       {
-        "h": "Data controller",
+        "h": "Who the controller is",
         "p": [
-          "The data controller is:"
+          "Pretzuri is a free project run by a private individual, not by a company. The controller of your data is:"
         ],
         "operator": true
       },
       {
-        "h": "What data we process",
+        "h": "Data protection officer",
         "p": [
-          "Account: email address, optionally a password (stored only as a hash) and optionally a display name.",
-          "Favorites: the products you save in your account.",
-          "Price alerts: the target price, the channels you chose (email and/or web push) and, for web push, the endpoint and keys of your browser subscription.",
-          "View history: products you viewed while signed in.",
-          "Merchant reviews: text and rating, pre-moderated; we keep a moderation log and the reports received (DSA).",
-          "Security logs of the authentication server.",
-          "Clicks to shops (/go): we store only the offer, the type of page the click came from and a bot flag. We do not store IP address, user id or the full user agent.",
-          "Price history contains no personal data."
+          "We have not appointed a data protection officer (DPO), because the service does not involve large-scale systematic monitoring of people. For any question about your data, write to the email address above."
         ]
       },
       {
-        "h": "Legal basis",
+        "h": "What data we process",
         "p": [
-          "Contract (Art. 6(1)(b) GDPR): the account, favorites and price alerts.",
-          "Legitimate interest (Art. 6(1)(f) GDPR): security of the service and abuse prevention.",
-          "Consent (Art. 6(1)(a) GDPR): web push notifications. You can withdraw it at any time in your browser settings or in your account."
+          "You can use search, listings, product pages and compare without an account and without giving us personal data.",
+          "Account: your email address, optionally a password (stored only as a hash) and optionally a display name.",
+          "Favorites: the products you save to your account.",
+          "Price alerts: the target price, the chosen channels (email and/or web push) and, for web push, the subscription endpoint and keys from your browser.",
+          "View history: the products you viewed while signed in.",
+          "Shop reviews: the text and rating, moderated before publication; we keep a moderation log and the reports received (DSA).",
+          "Messages you send us by email (for example GDPR requests or notices of illegal content).",
+          "Technical security logs of the authentication server and the web server (for example IP address, date and time, requested page).",
+          "Clicks to shops (/go): only the offer, the type of page the click came from and a bot flag are stored. We do not store IP addresses, user identifiers or full user agents.",
+          "Price history contains no personal data.",
+          "We use no analytics, advertising or profiling tools and we do not sell personal data."
+        ]
+      },
+      {
+        "h": "Purposes and legal basis",
+        "p": [
+          "Performance of a contract (Art. 6(1)(b) GDPR): account, favorites, price alerts and view history, i.e. the features you ask for.",
+          "Consent (Art. 6(1)(a) GDPR): web push notifications. You can withdraw it at any time in your browser settings or in your account.",
+          "Legitimate interest (Art. 6(1)(f) GDPR): service security, abuse prevention and technical logs; review moderation.",
+          "Legal obligation (Art. 6(1)(c) GDPR): handling notices of illegal content and requests from authorities (Regulation (EU) 2022/2065 – DSA), answering your GDPR requests."
         ]
       },
       {
         "h": "How long we keep data",
         "p": [
-          "Account, favorites and alerts: as long as you have the account; deleted when you delete the account.",
+          "Account, favorites and alerts: as long as you have the account; deleted when you delete it.",
           "View history: 90 days, then deleted automatically.",
           "Clicks to shops: raw rows are deleted after 30 days; only aggregated daily totals without personal data remain.",
           "Reviews, moderation log and reports: as long as needed for moderation and DSA obligations.",
-          "Security logs: for the limited period set by the authentication server."
+          "Emails we receive: as long as needed to handle them and to show that we answered.",
+          "The authentication server's security log (IP address, email, action): 90 days, then deleted automatically.",
+          "Application technical logs: rotated automatically, kept for a short time.",
+          "The price alert sending queue: 30 days."
         ]
       },
       {
-        "h": "Cookies",
+        "h": "Cookies and browser storage",
         "p": [
-          "We use only strictly necessary cookies: the sign-in session and your chosen language. We use no third-party analytics or tracking tools."
+          "We only use strictly necessary cookies and local storage (sign-in session, chosen language, compare list). The law does not require consent for these. The full list is on the \"Cookies\" page."
         ]
       },
       {
-        "h": "Recipients and processors",
+        "h": "Who receives data",
         "p": [
           "Our own servers, hosted in Romania (self-hosted).",
-          "The SMTP provider Brevo (Sendinblue SAS, EU), to send emails (sign-in code, price alerts).",
-          "Browser push services (Google, Mozilla, Apple), only if you enable web push notifications."
+          "The SMTP provider Brevo (Sendinblue SAS, France, EU), as a processor, to send emails (sign-in codes, price alerts).",
+          "The browsers' push services (Google, Mozilla, Apple, Microsoft), only if you turn on web push.",
+          "Authorities, only when the law requires it.",
+          "The shops we send you to receive no data about you from us. Once you open a shop's site, that shop's policy applies and, for affiliate links, the affiliate network's policy (for example 2Performant or Profitshare), which may use their own cookies.",
+          "We do not sell, rent or share personal data for marketing."
+        ]
+      },
+      {
+        "h": "Transfers outside the European Economic Area",
+        "p": [
+          "Our servers and Brevo are in the EU. The browsers' push services (for example Google or Apple) may process the subscription endpoint outside the EEA, including in the US, under their own safeguards (EU-US Data Privacy Framework or standard contractual clauses). This only happens if you turn on web push."
+        ]
+      },
+      {
+        "h": "Minimum age",
+        "p": [
+          "Accounts are for people aged 16 or over. If you learn that someone under 16 gave us personal data, write to us and we will delete it."
+        ]
+      },
+      {
+        "h": "Automated decisions",
+        "p": [
+          "We make no decisions based solely on automated processing that have legal effects, and we do no profiling."
+        ]
+      },
+      {
+        "h": "Security",
+        "p": [
+          "We use HTTPS, passwords are stored only as hashes, admin access requires two-factor authentication, and every database table has row level security rules.",
+          "If a personal data breach occurs, we notify the Romanian data protection authority (ANSPDCP) within 72 hours and inform you directly when there is a high risk to you."
         ]
       },
       {
         "h": "Your rights",
         "p": [
-          "You have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent.",
-          "Account deletion and export of your data are available directly on your account page (/cont).",
-          "You have the right to lodge a complaint with the National Supervisory Authority for Personal Data Processing (ANSPDCP): dataprivacy.ro."
+          "You have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent at any time.",
+          "Account deletion and data export (JSON) are available directly on your account page (/cont). For the other rights, write to the email address above; we answer within one month.",
+          "You can lodge a complaint with the Romanian data protection authority (ANSPDCP) or with the data protection authority of the EU/EEA country where you live or work. Users in the United Kingdom can also contact the ICO."
+        ],
+        "links": [
+          {
+            "label": "ANSPDCP (dataprivacy.ro)",
+            "href": "https://www.dataprivacy.ro"
+          },
+          {
+            "label": "EU/EEA data protection authorities (EDPB)",
+            "href": "https://www.edpb.europa.eu/about-edpb/about-edpb/members_en"
+          },
+          {
+            "label": "ICO (United Kingdom)",
+            "href": "https://ico.org.uk"
+          }
+        ]
+      },
+      {
+        "h": "Users in other countries",
+        "p": [
+          "Pretzuri compares offers from shops in Romania, in lei, but it can be used from any country. We apply the same data protection rules to every user, wherever they are."
+        ]
+      },
+      {
+        "h": "Changes to this policy",
+        "p": [
+          "When we change this policy we update the date above. We announce important changes in advance by email to account holders."
         ]
       }
     ]
   },
   "TermsPage": {
     "title": "Terms and conditions",
-    "intro": "Terms of use of the Pretzuri price comparison service.",
+    "updated": "2026-12-01",
+    "intro": "Terms of use of the free Pretzuri price comparison service.",
     "sections": [
       {
         "h": "Service provider",
         "p": [
-          "The service is provided by:"
+          "Pretzuri is provided free of charge by a private individual:"
         ],
         "operator": true
       },
       {
-        "h": "What we offer",
+        "h": "Accepting the terms",
         "p": [
-          "Pretzuri shows offers from online shops, based on feeds received from them or from affiliate networks. We do not sell products and are not a party to the contract between you and the shop.",
-          "Prices come from shop feeds and may be out of date; stock and delivery costs may change. The valid information is the one on the shop's website at the time of your order."
+          "By using the site you accept these terms. Only people aged 16 or over may create an account."
+        ]
+      },
+      {
+        "h": "The service is free",
+        "p": [
+          "Using Pretzuri is free. We do not sell products or services, we do not collect money from users and we do not process payments.",
+          "We are not a party to the contract between you and the shop. Order, payment, delivery, warranty and the right of withdrawal are between you and the shop, under its conditions."
+        ]
+      },
+      {
+        "h": "What we offer and how accurate it is",
+        "p": [
+          "Pretzuri shows offers from online shops, based on feeds received from them or from affiliate networks.",
+          "Prices come from the shops' feeds and may be out of date; stock and delivery costs can change. The binding information is the one on the shop's site when you order.",
+          "For reduced offers we show the lowest price of the last 30 days, from our own history."
         ]
       },
       {
         "h": "Affiliate links",
         "p": [
-          "We may earn a commission if you buy after following an offer from Pretzuri. This does not increase your price.",
-          "These offers are marked \"Link afiliat\" (affiliate link) and the links carry rel=\"sponsored nofollow\". Paid placements are marked \"Promovat\" (promoted)."
+          "Some links to shops may be affiliate links: if you buy something, the shop or the affiliate network may pay us a commission. Your price does not go up because of it.",
+          "These offers are marked \"Affiliate link\" and the links carry rel=\"sponsored nofollow\". Any paid positions will be marked \"Promoted\"."
         ]
       },
       {
-        "h": "How offers are ranked",
+        "h": "Offer ranking",
         "p": [
           "The ranking criteria are published on the \"How we rank offers\" page (/cum-ordonam)."
         ]
       },
       {
+        "h": "Your account",
+        "p": [
+          "You are responsible for access to your email address and for your account password. You can delete your account at any time on your account page (/cont).",
+          "We may suspend or close an account used abusively (spam, fake reviews, attacks). We tell you the reasons, unless the law forbids it."
+        ]
+      },
+      {
+        "h": "Acceptable use",
+        "p": [
+          "Not allowed: bulk automated access (bots, scraping) that burdens the service, attempts to bypass security measures, publishing illegal or misleading content or content that infringes the rights of others."
+        ]
+      },
+      {
         "h": "Reviews",
         "p": [
-          "Merchant reviews are moderated before publication. Illegal, abusive or misleading content, or content revealing other people's personal data, is not accepted.",
-          "You can report a review with the report button. If a review is removed or rejected, its author receives a statement of reasons.",
-          "The reporting mechanism and statement of reasons follow the DSA notice-and-action rules."
+          "Shop reviews are moderated before publication. Illegal, offensive or misleading content, or content revealing other people's personal data, is not accepted.",
+          "We cannot check whether a reviewer actually bought from the shop, so reviews are not marked as \"verified\".",
+          "By publishing a review you grant us a free, non-exclusive licence to show it on Pretzuri while it is published. You can delete it at any time.",
+          "If a review is removed or rejected, its author receives a statement of reasons."
+        ]
+      },
+      {
+        "h": "Reporting illegal content (DSA)",
+        "p": [
+          "Anyone can report illegal content: with the report button next to a review (signed in) or, without an account, by email to the contact point on the \"Legal information and contact\" page. We review every notice carefully; notices sent by email get our decision in reply.",
+          "You can contest a moderation decision by writing to the contact address; we will review it again. You also have the right to turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
+        ]
+      },
+      {
+        "h": "Intellectual property",
+        "p": [
+          "Product names, trademarks, logos and images belong to their owners and are shown only to identify offers. If you hold a right and believe it is infringed, write to us."
+        ]
+      },
+      {
+        "h": "Liability",
+        "p": [
+          "The service is provided free of charge, \"as is\". To the extent permitted by law, we are not liable for price, stock or description errors coming from the shops' feeds, nor for products bought from shops.",
+          "Nothing in these terms limits the rights given to you by mandatory consumer protection law, nor liability for intent or gross negligence."
+        ]
+      },
+      {
+        "h": "Availability and changes",
+        "p": [
+          "We may change, interrupt or stop the service. Changes to these terms are published here with the update date; important ones are announced in advance by email to account holders."
+        ]
+      },
+      {
+        "h": "Governing law and complaints",
+        "p": [
+          "These terms are governed by Romanian law. If you are a consumer in another country, you keep the protection of the mandatory rules of the country where you live.",
+          "For a complaint about Pretzuri, write to the contact email. For a problem with an order, contact the shop first, then, if needed, ANPC (the Romanian consumer protection authority) or the consumer authority in your country."
+        ],
+        "links": [
+          {
+            "label": "ANPC – Romanian consumer protection authority",
+            "href": "https://anpc.ro"
+          },
+          {
+            "label": "European Consumer Centre Romania",
+            "href": "https://eccromania.ro"
+          }
         ]
       }
     ]
   },
-  "LegalOperator": {
-    "labels": {
-      "company": "Name",
-      "cui": "Tax ID (CUI)",
-      "address": "Registered address",
-      "email": "Contact email"
-    },
-    "company": "[TO BE FILLED: company name]",
-    "cui": "[TO BE FILLED: CUI]",
-    "address": "[TO BE FILLED: registered address]",
-    "email": "[TO BE FILLED: contact email]"
-  },
   "Auth": {
     "title": "Sign in",
     "intro": "Sign in with a code sent to your email. If you do not have an account yet, we create one the first time you sign in.",
-    "privacyNote": "We use your email address only to sign you in and for the price alerts you ask for. See the privacy policy.",
+    "privacyNote": "We use your email address only to sign you in and for the price alerts you ask for. By creating an account you confirm that you are at least 16 years old and accept the terms and conditions. See the privacy policy.",
     "methods": "Sign-in method",
     "tabCode": "Email code",
     "tabPassword": "Password",
@@ -792,5 +924,140 @@
       "d_offer_stale_hours": "Offers not seen for this many hours are deactivated.",
       "thresholdNote": "Changing a threshold needs precision numbers and a DECISIONS entry (product-matching skill)."
     }
+  },
+  "LegalOperator": {
+    "labels": {
+      "name": "Name",
+      "status": "Status",
+      "address": "Postal address",
+      "email": "Contact email"
+    },
+    "status": "Private individual (not a company)",
+    "missing": "[being completed]"
+  },
+  "CookiesPage": {
+    "title": "Cookies and browser storage",
+    "updated": "2026-12-01",
+    "intro": "Which cookies and which data we store in your browser. We only use items that are strictly necessary for the features you ask for, so we do not ask for consent and show no cookie banner (Romanian Law 506/2004, Art. 4(5); Directive 2002/58/EC, Art. 5(3)).",
+    "sections": [
+      {
+        "h": "Cookies",
+        "p": [
+          "NEXT_LOCALE – the chosen language (Romanian or English). First-party, deleted when you close the browser.",
+          "sb-…-auth-token (sometimes split into several parts) – the sign-in session, only if you sign in. First-party, deleted when you sign out; otherwise it expires after at most 400 days.",
+          "sb-…-auth-token-code-verifier – temporary, only while you sign in with an email code (PKCE protection)."
+        ]
+      },
+      {
+        "h": "Local storage (localStorage)",
+        "p": [
+          "pretzuri.compare – the products you picked for comparison (at most 4). It stays in your browser and is not sent to us."
+        ]
+      },
+      {
+        "h": "Installable app (PWA)",
+        "p": [
+          "The service worker stores the site's files and the offline page in your browser so the site loads faster. These files contain no personal data.",
+          "Web push notifications work only if you turn them on; your browser then creates a subscription that we save in your account."
+        ]
+      },
+      {
+        "h": "What we do not use",
+        "p": [
+          "We use no analytics, advertising, profiling or social media cookies, and our pages load no third-party scripts, fonts or images.",
+          "When you open a shop's offer, the shop and, for affiliate links, the affiliate network may set their own cookies on their sites. Those are under their control; see their cookie policies."
+        ]
+      },
+      {
+        "h": "How to delete them",
+        "p": [
+          "You can delete cookies and site data at any time in your browser settings. If you delete the session cookie, you are signed out."
+        ]
+      },
+      {
+        "h": "If anything changes",
+        "p": [
+          "If we ever add cookies that are not strictly necessary (for example for statistics), we will ask for your consent before using them and update this page."
+        ]
+      }
+    ]
+  },
+  "LegalInfoPage": {
+    "title": "Legal information and contact",
+    "updated": "2026-12-01",
+    "intro": "Who provides Pretzuri, how to contact us and how to report a problem.",
+    "sections": [
+      {
+        "h": "Service provider",
+        "p": [
+          "Pretzuri is a free price comparison service provided by a private individual (information under Romanian Law 365/2002 on electronic commerce):"
+        ],
+        "operator": true
+      },
+      {
+        "h": "What Pretzuri is and is not",
+        "p": [
+          "Pretzuri does not sell products, does not collect money from users and does not process payments. We show online shops' offers and send you to the shop's site.",
+          "Some links may be affiliate links (see \"About affiliate links\")."
+        ]
+      },
+      {
+        "h": "Single point of contact (DSA, Art. 11 and 12)",
+        "p": [
+          "For Member State authorities (including ANCOM, Romania's Digital Services Coordinator), the European Commission, the European Board for Digital Services and for users, the single point of contact is the email address above.",
+          "Accepted languages: Romanian and English."
+        ],
+        "links": [
+          {
+            "label": "ANCOM – Digital Services Coordinator (Romania)",
+            "href": "https://www.ancom.ro"
+          }
+        ]
+      },
+      {
+        "h": "How to report illegal content (DSA, Art. 16)",
+        "p": [
+          "You can report a review with the report button or, without an account, by email to the address above. To let us act, a notice must contain:",
+          "1. the reasons why you consider the content illegal;",
+          "2. the exact address (URL) of the page and, if applicable, the review concerned;",
+          "3. your name and email address (not required for certain offences concerning child sexual abuse);",
+          "4. a statement that the information is, to the best of your knowledge, accurate and complete.",
+          "For notices sent by email we confirm receipt and tell you our decision by email. Every notice is assessed diligently and objectively. If we remove content, its author receives a statement of reasons.",
+          "If you disagree with a moderation decision (as the author or as the person who reported), write to us and we will review it again. You can also turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
+        ]
+      },
+      {
+        "h": "Consumer protection",
+        "p": [
+          "For orders, deliveries, warranties or returns, contact the shop you bought from. If the problem is not solved, you can contact ANPC (including for alternative dispute resolution) or, for purchases from another EU country, the European Consumer Centre."
+        ],
+        "links": [
+          {
+            "label": "ANPC – Romanian consumer protection authority",
+            "href": "https://anpc.ro"
+          },
+          {
+            "label": "European Consumer Centre Romania",
+            "href": "https://eccromania.ro"
+          },
+          {
+            "label": "Your Europe – consumer rights in the EU",
+            "href": "https://europa.eu/youreurope/citizens/consumers/index_en.htm"
+          }
+        ]
+      },
+      {
+        "h": "Personal data",
+        "p": [
+          "Details about the data we process and your rights are in the \"Privacy policy\" and on the \"Cookies\" page."
+        ]
+      },
+      {
+        "h": "Security",
+        "p": [
+          "If you found a vulnerability, write to the email address above (see also /.well-known/security.txt). Please do not access other people's data and give us time to fix it before making it public."
+        ]
+      }
+    ]
   }
 }

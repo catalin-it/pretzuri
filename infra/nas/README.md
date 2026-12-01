@@ -135,6 +135,13 @@ these hosts, so nobody can forge that header by hitting the origin directly.
 `curl -sI https://dev-pretzuri.it-ist.ro/ro` → 200; `curl -s https://dev-pretzuri.it-ist.ro/api/health`;
 `curl -sI http://dev-pretzuri.it-ist.ro/` → 301 to https (Cloudflare).
 
+## Operator identity (legal pages)
+The operator is a private individual: name, postal address and contact email are personal data and never go in
+git. `bash infra/nas/set-operator.sh <dev|prod>` (interactive) writes them to `<env>/web/operator.env` (mode 600);
+`deploy-web.sh` exports that file for compose, which passes `LEGAL_OPERATOR_*` to the container. Without it the
+legal pages show "[în curs de completare]" and `/.well-known/security.txt` is 404. PROD must not be opened to the
+public (noindex off) before this is set. See `docs/legal/COMPLIANCE.md`.
+
 ## Disk space (images and leftovers)
 Pretzuri keeps exactly 4 images: `pretzuri-web:dev`, `pretzuri-web:prod`, `pretzuri-worker:dev`,
 `pretzuri-worker:prod`. The Supabase / Envoy / Mailpit images are shared with other projects and are never removed.
