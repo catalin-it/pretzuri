@@ -181,6 +181,7 @@ describe("maintenance page", () => {
     expect(isMaintenanceExempt("/en/admin/maintenance")).toBe(true);
     expect(isMaintenanceExempt("/ro/autentificare")).toBe(true);
     expect(isMaintenanceExempt("/ro/cont/alerte")).toBe(true);
+    expect(isMaintenanceExempt("/en/alerte/dezabonare")).toBe(true);
     expect(isMaintenanceExempt("/ro")).toBe(false);
     expect(isMaintenanceExempt("/ro/administrator")).toBe(false);
     expect(isMaintenanceExempt("/ro/p/telefon")).toBe(false);

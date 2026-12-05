@@ -243,3 +243,18 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   `/admin/maintenance`. Public pages answer 503 + `Retry-After` with the message from `src/proxy.ts` (status cached
   10 s; fails open if the DB is unreachable). `/admin`, sign-in and `/cont` keep working; `/go`, `/api` and the
   worker are unaffected. The site comes back by itself at the end time (no job needed).
+
+## Rendering and payload (2026-12-05, agent)
+- The client gets only the message namespaces that client components use (`CLIENT_NAMESPACES` in
+  `src/i18n/client-messages.ts`); a unit test scans `"use client"` files and fails when one is missing. Server
+  components keep the full catalog. Effect: ~40% less HTML per page.
+- 404s from `notFound()` are served by Next 16 as an empty error shell (status 404 + `noindex`); the page is drawn on
+  the client from the inlined RSC payload. This is framework behaviour (`getErrorRSCPayload`), also with a static
+  root layout + `app/not-found.tsx` (tried, no change), so we keep the current structure.
+- One-click unsubscribe (0038, 0.8.0): every price alert has a random `unsubscribe_token` (uuid v4). Alert emails
+  carry `List-Unsubscribe: <https://<site>/api/alerts/unsubscribe?t=…>` + `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click` and a footer link to `/<locale>/alerte/dezabonare?t=…`. Opening a link never changes
+  anything (mail scanners prefetch); the POST (mail client) or the page button turns off only that alert and drops
+  its pending outbox rows. No sign-in, no new secret; the token reveals no account data. The page is exempt from
+  maintenance mode. A notification already being sent (`sending`) when
+  the alert is turned off is still delivered (at most one more message; accepted).

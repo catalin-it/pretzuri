@@ -1201,5 +1201,15 @@
     "until": "Revenim în jurul orei {time}.",
     "soon": "Revenim în curând.",
     "fallback": "Facem lucrări de întreținere. Mulțumim pentru răbdare!"
+  },
+  "Unsubscribe": {
+    "title": "Oprește alerta de preț",
+    "confirm": "Vrei să oprești alerta de preț pentru {product}? Nu vei mai primi emailuri sau notificări pentru acest produs.",
+    "button": "Oprește alerta",
+    "done": "Gata, alerta a fost oprită. Nu vei mai primi mesaje pentru acest produs.",
+    "alreadyOff": "Alerta pentru {product} este deja oprită.",
+    "invalid": "Linkul nu este valid sau alerta a fost ștearsă.",
+    "error": "Nu am putut opri alerta acum. Încearcă din nou peste câteva minute.",
+    "manage": "Gestionează toate alertele din contul tău"
   }
 }

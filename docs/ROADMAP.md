@@ -75,6 +75,12 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [ ] DSA art. 16(4)-(5): email the reporter on receipt and on decision for in-app review reports (texts now promise it only for email notices)
 - [ ] Founder: operator form + affiliate income (LEGAL-QUESTIONS #13), operator data on PROD, Brevo DPA, lawyer review
 
+## Phase 7 — Quality (continuous)
+- [x] Client i18n payload: only the namespaces client components use (`src/i18n/client-messages.ts`, unit test
+  guards it) — ~40% smaller HTML per page (0.7.1)
+- [x] One-click unsubscribe from alert emails without sign-in: per-alert token, RFC 8058 `List-Unsubscribe-Post`,
+  confirmation page `/alerte/dezabonare` (migration 0038, 0.8.0)
+
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)
 - [ ] Monetization: CPC per merchant/category, promoted positions ("Promovat"), affiliate commissions

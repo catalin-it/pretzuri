@@ -126,3 +126,48 @@ test("english profile gets the English email; no mail when it must not fire", as
   const outbox = await rest<{ product_id: number }[]>(`alert_outbox?select=product_id&user_id=eq.${en.id}`);
   expect(outbox.map((o) => o.product_id)).toEqual([pEn.id]);
 });
+
+test("one-click unsubscribe: email link -> confirm page -> alert off; RFC 8058 POST", async ({ page, request }) => {
+  test.setTimeout(180_000);
+  const u = await createUser("alert-unsub");
+  users.push(u);
+  const p = await product("unsub", {});
+  const alertId = await alertFor(u, p.id, 150);
+  await clearMail(u.email);
+  await runAlerts();
+  const mail = await waitMail(u.email, { subject: /Alertă de preț/, timeoutMs: 90_000 });
+  const link = /\/ro\/alerte\/dezabonare\?t=([0-9a-f-]{36})/.exec(mail.Text);
+  expect(link, "the email carries a turn-off link").not.toBeNull();
+  const token = link![1];
+
+  // Opening the link changes nothing.
+  await page.goto(`/ro/alerte/dezabonare?t=${token}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Oprește alerta de preț" })).toBeVisible();
+  await expect(page.getByText(`E2E Alert unsub ${RUN}`)).toBeVisible();
+  const [before] = await rest<{ is_active: boolean }[]>(`price_alerts?select=is_active&id=eq.${alertId}`);
+  expect(before.is_active).toBe(true);
+
+  await page.getByRole("button", { name: "Oprește alerta" }).click();
+  await expect(page.getByRole("status")).toContainText("alerta a fost oprită");
+  const [after] = await rest<{ is_active: boolean }[]>(`price_alerts?select=is_active&id=eq.${alertId}`);
+  expect(after.is_active).toBe(false);
+
+  await page.goto(`/en/alerte/dezabonare?t=${token}`);
+  await expect(page.getByRole("status")).toContainText("already turned off");
+  await page.goto("/ro/alerte/dezabonare?t=not-a-token");
+  await expect(page.locator("main p[role=alert]")).toContainText("Linkul nu este valid");
+
+  // RFC 8058 endpoint: wrong body -> 400, plain GET -> confirmation page, one-click POST -> 200.
+  await rest(`price_alerts?id=eq.${alertId}`, { method: "PATCH", json: { is_active: true } });
+  const bad = await request.post(`/api/alerts/unsubscribe?t=${token}`, { form: { foo: "bar" } });
+  expect(bad.status()).toBe(400);
+  const get = await request.get(`/api/alerts/unsubscribe?t=${token}`, { maxRedirects: 0 });
+  expect(get.status()).toBe(303);
+  expect(get.headers().location).toContain(`/ro/alerte/dezabonare?t=${token}`);
+  const getEn = await request.get(`/api/alerts/unsubscribe?t=${token}&l=en`, { maxRedirects: 0 });
+  expect(getEn.headers().location).toContain(`/en/alerte/dezabonare?t=${token}`);
+  const ok = await request.post(`/api/alerts/unsubscribe?t=${token}`, { form: { "List-Unsubscribe": "One-Click" } });
+  expect(ok.status()).toBe(200);
+  const [again] = await rest<{ is_active: boolean }[]>(`price_alerts?select=is_active&id=eq.${alertId}`);
+  expect(again.is_active).toBe(false);
+});

@@ -12,6 +12,8 @@ export type AlertRow = {
   merchant_name: string | null;
   price: number;
   target_price: number;
+  /** One-click unsubscribe token (migration 0038); null on an older database. */
+  unsubscribe_token?: string | null;
 };
 
 export function resolveLocale(raw: string | null | undefined): Locale {
@@ -40,6 +42,22 @@ export function alertsPath(row: Pick<AlertRow, "alert_id">, locale: Locale): str
   return `/${locale}/cont/alerte?alert=${row.alert_id}`;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** RFC 8058 one-click endpoint (POST) for the List-Unsubscribe header; null without a valid token. */
+export function oneClickUnsubscribeUrl(row: Pick<AlertRow, "unsubscribe_token">, locale: Locale, siteUrl: string): string | null {
+  const t = row.unsubscribe_token;
+  if (!t || !UUID.test(t)) return null;
+  return `${siteUrl.replace(/\/$/, "")}/api/alerts/unsubscribe?t=${t}&l=${locale}`;
+}
+
+/** Confirmation page that turns this alert off without signing in; null without a valid token. */
+export function unsubscribePageUrl(row: Pick<AlertRow, "unsubscribe_token">, locale: Locale, siteUrl: string): string | null {
+  const t = row.unsubscribe_token;
+  if (!t || !UUID.test(t)) return null;
+  return `${siteUrl.replace(/\/$/, "")}/${locale}/alerte/dezabonare?t=${t}`;
+}
+
 export function pushPayload(row: AlertRow): string {
   const l = resolveLocale(row.locale);
   const price = formatLei(row.price, l);
@@ -56,11 +74,18 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-export function emailMessage(row: AlertRow, siteUrl: string): { subject: string; text: string; html: string; unsubscribeUrl: string } {
+export function emailMessage(
+  row: AlertRow,
+  siteUrl: string,
+): { subject: string; text: string; html: string; unsubscribeUrl: string; oneClickUrl: string | null } {
   const l = resolveLocale(row.locale);
   const base = siteUrl.replace(/\/$/, "");
   const productUrl = `${base}${productPath(row, l)}`;
-  const unsubscribeUrl = `${base}${alertsPath(row, l)}`;
+  const manageUrl = `${base}${alertsPath(row, l)}`;
+  const stopUrl = unsubscribePageUrl(row, l, base);
+  const oneClickUrl = oneClickUnsubscribeUrl(row, l, base);
+  // Without a token (older database) the account page is the way to turn alerts off.
+  const unsubscribeUrl = stopUrl ?? manageUrl;
   const price = formatLei(row.price, l);
   const target = formatLei(row.target_price, l);
   const shop = row.merchant_name ?? "";
@@ -73,7 +98,8 @@ export function emailMessage(row: AlertRow, siteUrl: string): { subject: string;
           target: `Your target: ${target}`,
           cta: "See the offers",
           note: "Prices change often; check the offer in the shop before you buy.",
-          manage: "Manage or turn off your price alerts",
+          manage: "Manage your price alerts",
+          stop: "Turn off this alert",
         }
       : {
           subject: `Alertă de preț: ${row.product_title} costă acum ${price}`,
@@ -82,9 +108,10 @@ export function emailMessage(row: AlertRow, siteUrl: string): { subject: string;
           target: `Ținta ta: ${target}`,
           cta: "Vezi ofertele",
           note: "Prețurile se schimbă des; verifică oferta în magazin înainte să cumperi.",
-          manage: "Gestionează sau oprește alertele de preț",
+          manage: "Gestionează alertele de preț",
+          stop: "Oprește această alertă",
         };
-  const text = [t.intro, "", t.now, t.target, "", `${t.cta}: ${productUrl}`, "", t.note, "", `${t.manage}: ${unsubscribeUrl}`].join("\n");
+  const text = [t.intro, "", t.now, t.target, "", `${t.cta}: ${productUrl}`, "", t.note, "", ...(stopUrl ? [`${t.stop}: ${stopUrl}`] : []), `${t.manage}: ${manageUrl}`].join("\n");
   const e = escapeHtml;
   const html = `<!doctype html>
 <html lang="${l}"><body style="margin:0;padding:24px;background:#f4f6f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17202a">
@@ -95,9 +122,9 @@ export function emailMessage(row: AlertRow, siteUrl: string): { subject: string;
 <p>${e(t.target)}</p>
 <p><a href="${e(productUrl)}" style="display:inline-block;background:#0b6e4f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none">${e(t.cta)}</a></p>
 <p style="font-size:13px;color:#5d6d7e">${e(t.note)}</p>
-<p style="font-size:12px;color:#5d6d7e"><a href="${e(unsubscribeUrl)}">${e(t.manage)}</a></p>
+<p style="font-size:12px;color:#5d6d7e">${stopUrl ? `<a href="${e(stopUrl)}">${e(t.stop)}</a> · ` : ""}<a href="${e(manageUrl)}">${e(t.manage)}</a></p>
 </div></body></html>`;
-  return { subject: t.subject, text, html, unsubscribeUrl };
+  return { subject: t.subject, text, html, unsubscribeUrl, oneClickUrl };
 }
 
 const PUSH_HOST_SUFFIXES = ["fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com", "push.apple.com"];

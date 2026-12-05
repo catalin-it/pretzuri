@@ -53,6 +53,7 @@ const Row = z.object({
   price: z.union([z.number(), z.string()]).transform(Number),
   target_price: z.union([z.number(), z.string()]).transform(Number),
   subscriptions: z.array(Sub).nullable().transform((v) => v ?? []),
+  unsubscribe_token: z.string().nullable().optional(),
 });
 type Row = z.infer<typeof Row>;
 
@@ -119,7 +120,10 @@ async function sendEmail(transport: Transport, row: Row) {
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
-      headers: { "List-Unsubscribe": `<${mail.unsubscribeUrl}>` },
+      // RFC 8058: mail clients POST "List-Unsubscribe=One-Click" to the HTTPS URL.
+      headers: mail.oneClickUrl
+        ? { "List-Unsubscribe": `<${mail.oneClickUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+        : { "List-Unsubscribe": `<${mail.unsubscribeUrl}>` },
     });
     return { ok: true, errors: [] as string[] };
   } catch (e) {

@@ -963,6 +963,7 @@ export type Database = {
           notify_push: boolean
           product_id: number
           target_price: number
+          unsubscribe_token: string
           updated_at: string
           user_id: string
         }
@@ -977,6 +978,7 @@ export type Database = {
           notify_push?: boolean
           product_id: number
           target_price: number
+          unsubscribe_token?: string
           updated_at?: string
           user_id: string
         }
@@ -990,6 +992,7 @@ export type Database = {
           notify_push?: boolean
           product_id?: number
           target_price?: number
+          unsubscribe_token?: string
           updated_at?: string
           user_id?: string
         }
@@ -1659,6 +1662,14 @@ export type Database = {
         }[]
       }
       admin_update_settings: { Args: { p_values: Json }; Returns: number }
+      alert_unsubscribe: { Args: { p_token: string }; Returns: boolean }
+      alert_unsubscribe_preview: {
+        Args: { p_token: string }
+        Returns: {
+          is_active: boolean
+          product_title: string
+        }[]
+      }
       category_subtree: { Args: { p_path: string }; Returns: number[] }
       category_tree: {
         Args: Record<PropertyKey, never>
@@ -1689,6 +1700,7 @@ export type Database = {
           send_push: boolean
           subscriptions: Json
           target_price: number
+          unsubscribe_token: string
         }[]
       }
       complete_alert_outbox: {

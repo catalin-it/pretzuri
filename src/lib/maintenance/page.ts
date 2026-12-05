@@ -9,7 +9,7 @@ const TEXT: Record<Locale, typeof ro.Maintenance> = { ro: ro.Maintenance, en: en
 
 /** Paths that keep working during maintenance: the admin area (to turn it off), sign-in and the account. */
 export function isMaintenanceExempt(pathname: string): boolean {
-  return /^\/(ro|en)\/(admin|autentificare|cont)(\/|$)/.test(pathname);
+  return /^\/(ro|en)\/(admin|autentificare|cont|alerte)(\/|$)/.test(pathname);
 }
 
 export function localeOfPath(pathname: string): Locale {

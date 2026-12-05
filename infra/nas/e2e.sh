@@ -36,5 +36,8 @@ docker run --rm --memory 1500m --ipc=host --network '$NAS_PROJECT'_default \
   -e E2E_BASE_URL=http://web:3000 -e E2E_API_URL=http://api-gw:8000 -e E2E_MAILPIT_URL=http://mailpit:8025 \
   -e E2E_MAILPIT_PASS -e E2E_MAILPIT_USER -e E2E_ANON_KEY -e E2E_SERVICE_KEY -e CI=1 \
   -v '$REMOTE':/work -w /work/tests/e2e "$IMAGE" \
-  sh -c "cd /work && { [ -d node_modules/@playwright/test ] || npm install --no-audit --no-fund >/dev/null; } && cd tests/e2e && npx playwright test -c playwright.config.ts --reporter=list $ARGS"
+  sh -c "cd /work && { [ -d node_modules/@playwright/test ] || npm install --no-audit --no-fund >/dev/null; } && cd tests/e2e && npx playwright test -c playwright.config.ts --reporter=list $ARGS"   && RC=0 || RC=\$?
+# Rule 9: Pretzuri keeps only its 4 images; the test image (2.5 GB) goes after every run (exact tag only).
+docker rmi "$IMAGE" >/dev/null 2>&1 || true
+exit \$RC
 REMOTE_SCRIPT

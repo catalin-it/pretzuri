@@ -8,6 +8,26 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.8.0",
+    date: "2026-12-05",
+    items: {
+      en: [
+        "Price alert emails have a \"Turn off this alert\" link that works without signing in, and mail apps can show a one-click unsubscribe button.",
+      ],
+      ro: [
+        "Emailurile cu alerte de preț au un link „Oprește această alertă” care funcționează fără să intri în cont, iar aplicațiile de email pot afișa un buton de dezabonare dintr-un clic.",
+      ],
+    },
+  },
+  {
+    version: "0.7.1",
+    date: "2026-12-05",
+    items: {
+      en: ["Pages load faster: each page now sends only the texts its interactive parts need (about 40% less HTML)."],
+      ro: ["Paginile se încarcă mai repede: fiecare pagină trimite acum doar textele de care au nevoie părțile interactive (cu aproximativ 40% mai puțin HTML)."],
+    },
+  },
+  {
     version: "0.7.0",
     date: "2026-12-05",
     items: {

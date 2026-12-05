@@ -18,7 +18,8 @@ export const test = base.extend<Fixtures>({
         const response = await route.fetch({ url });
         await route.fulfill({ response });
       } catch {
-        await route.abort();
+        // The page may have navigated away and the route was already settled: nothing left to do.
+        await route.abort().catch(() => undefined);
       }
     });
     await provide(context);

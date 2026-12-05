@@ -1201,5 +1201,15 @@
     "until": "We expect to be back around {time}.",
     "soon": "We will be back soon.",
     "fallback": "We are doing some maintenance. Thank you for your patience!"
+  },
+  "Unsubscribe": {
+    "title": "Turn off price alert",
+    "confirm": "Turn off the price alert for {product}? You will no longer get emails or notifications for this product.",
+    "button": "Turn off the alert",
+    "done": "Done, the alert is turned off. You will no longer get messages for this product.",
+    "alreadyOff": "The alert for {product} is already turned off.",
+    "invalid": "This link is not valid or the alert was deleted.",
+    "error": "We could not turn off the alert right now. Please try again in a few minutes.",
+    "manage": "Manage all alerts in your account"
   }
 }

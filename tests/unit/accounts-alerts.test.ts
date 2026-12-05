@@ -1,3 +1,4 @@
+import { isOneClickBody, parseUnsubscribeToken } from "@/lib/alerts/unsubscribe";
 import { describe, expect, it } from "vitest";
 import { alertPrice, alertStatus, shouldNotify, suggestedTarget } from "@/lib/alerts/rules";
 import { formatPrice } from "@/lib/format";
@@ -224,6 +225,28 @@ describe("alerts-dispatch texts", () => {
     expect(m.html).toContain("Telefon &lt;X&gt;");
     expect(m.html).not.toContain("Telefon <X>");
     expect(emailMessage(row, "https://x.test").subject).toMatch(/^Alertă de preț/);
+  });
+
+  it("email: one-click unsubscribe with a token (RFC 8058), account link as fallback", () => {
+    const tok = "0b9f6a52-1c3d-4e5f-8a9b-0c1d2e3f4a5b";
+    const m = emailMessage({ ...row, unsubscribe_token: tok }, "https://dev.pretzuri.ro/");
+    expect(m.oneClickUrl).toBe(`https://dev.pretzuri.ro/api/alerts/unsubscribe?t=${tok}&l=ro`);
+    expect(m.unsubscribeUrl).toBe(`https://dev.pretzuri.ro/ro/alerte/dezabonare?t=${tok}`);
+    expect(m.text).toContain("Oprește această alertă: https://dev.pretzuri.ro/ro/alerte/dezabonare?t=");
+    expect(m.text).toContain("https://dev.pretzuri.ro/ro/cont/alerte?alert=42");
+    expect(m.html).toContain(`/ro/alerte/dezabonare?t=${tok}`);
+    // Bad or missing token: no one-click header, the account page stays the way out.
+    expect(emailMessage({ ...row, unsubscribe_token: "x'><script>" }, "https://x.test").oneClickUrl).toBeNull();
+    expect(emailMessage(row, "https://x.test").unsubscribeUrl).toBe("https://x.test/ro/cont/alerte?alert=42");
+  });
+
+  it("unsubscribe token and one-click body parsing", () => {
+    expect(parseUnsubscribeToken(" 0B9F6A52-1C3D-4E5F-8A9B-0C1D2E3F4A5B ")).toBe("0b9f6a52-1c3d-4e5f-8a9b-0c1d2e3f4a5b");
+    expect(parseUnsubscribeToken("42")).toBeNull();
+    expect(parseUnsubscribeToken(undefined)).toBeNull();
+    expect(isOneClickBody("List-Unsubscribe=One-Click")).toBe(true);
+    expect(isOneClickBody("")).toBe(false);
+    expect(isOneClickBody("List-Unsubscribe=Other")).toBe(false);
   });
 
   it("guards", () => {
