@@ -107,18 +107,18 @@ operator form (section 1) is settled.
 7. ✅ Turn indexing on (`NEXT_PUBLIC_NOINDEX=false`) only after 1–5.
 8. ✅ After a legal text change: bump `updated` in messages (both languages) and the version/changelog.
 
-### PROD release 0.8.0 (prepared 2026-12-01, updated 2026-12-05; run only on the founder's explicit go)
-PROD runs 0.3.2 and is stopped. Six DB migrations since then (0033: 90-day purge of the auth audit log; 0034–0035: contact requests; 0036: contact notification email; 0037: staff roles + maintenance mode; 0038: one-click alert unsubscribe token); the web app and the alerts-dispatch edge function change, the worker only got a Dockerfile label.
+### PROD release 0.9.0 (prepared 2026-12-01, updated 2026-12-05; run only on the founder's explicit go)
+PROD runs 0.3.2 and is stopped. Seven DB migrations since then (0033: 90-day purge of the auth audit log; 0034–0035: contact requests; 0036: contact notification email; 0037: staff roles + maintenance mode; 0038: one-click alert unsubscribe token; 0039: search prefixes + typo fallback); the web app and the alerts-dispatch edge function change, the worker only got a Dockerfile label.
 Before the release, put the operator's inbox in the PROD stack env by hand (never in the repo): `CONTACT_NOTIFY_EMAIL=...` in `/volume1/docker/pretzuri-prod/supabase/.env`; without it no notification is sent.
 ```bash
 bash infra/nas/cleanup.sh                          # dry run
 bash infra/nas/deploy-supabase.sh prod up --yes    # start the PROD Supabase stack (also syncs alerts-dispatch)
 ssh pretzuri-nas 'sh /volume1/docker/pretzuri-prod/backup/backup-prod.sh'   # backup before the release
-bash infra/nas/db-migrate.sh prod --dry-run        # expect: 0033 … 0038 only
+bash infra/nas/db-migrate.sh prod --dry-run        # expect: 0033 … 0039 only
 bash infra/nas/db-migrate.sh prod --yes
 bash infra/nas/deploy-web.sh prod --yes
 bash infra/nas/deploy-worker.sh prod --yes
-curl -s https://pretzuri.ro/api/health      # version 0.8.0, env prod
+curl -s https://pretzuri.ro/api/health      # version 0.9.0, env prod
 bash infra/nas/cleanup.sh                          # dry run, expect 0
 ```
 Keep `NEXT_PUBLIC_NOINDEX=true` in `infra/nas/env/web-prod.env` until items 1–5 are done.
