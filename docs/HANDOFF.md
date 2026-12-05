@@ -5,54 +5,109 @@ Paste the block below as the first message of a new session in `c:\AI\pretzuri`,
 
 ---
 
-Continue Pretzuri development without stopping, on DEV only. Reply to me in Romanian; code, commits and docs in English.
-Read `AGENTS.md`, `CLAUDE.md`, `docs/ROADMAP.md`, the last sections of `docs/DECISIONS.md` and this file first.
+Continue Pretzuri development without stopping, on DEV only. Do not ask me questions except the ones explicitly
+allowed below. Reply to me in Romanian; code, comments, commits and docs in English.
 
-**State (2026-12-05):** version 0.7.0, everything committed and pushed to `origin/main`. DEV runs at
-`https://dev.pretzuri.ro` (API `https://api-dev.pretzuri.ro`, Mailpit `http://192.168.0.111:8425` admin/admin).
-PROD (`pretzuri.ro`) is stopped on 0.3.2. Do not touch it without my explicit go in the current session; the release
-runbook is in `docs/legal/COMPLIANCE.md` §4 (migrations 0033-0037). DNS is at Cloudflare and every record is DNS only
-for now. One Let's Encrypt cert in DSM covers all 5 hosts, and the DSM reverse-proxy rules exist (HTTP + HTTPS).
-Done recently: Romanian always default with a RO/EN switch; password sign-in by default, sign-up and reset; staff roles
-admin/moderator (`/admin/staff`); maintenance mode (`/admin/maintenance`); clearer price-alert button; contact
-notification email; price chart periods; PWA install button.
+## 0. Read first (lean: grep, then read with offset/limit)
+- `AGENTS.md` and `CLAUDE.md` (rules 1-13 are non-negotiable), `docs/ROADMAP.md`, the last `##` sections of
+  `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
+- Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-**Work loop (repeat forever):**
-1. `bash infra/nas/dev-up.sh` if DEV is down; `bash infra/nas/cleanup.sh` (dry run) at start and end.
-2. Test like a human, not always from the start: open pages on mobile and desktop widths, wrong inputs, back button,
-   slow paths, empty states, English pages, keyboard only. Use the Playwright suite (`bash infra/nas/e2e.sh dev <spec>`)
-   plus new specs for what you find. Remove the Playwright image from the NAS afterwards (rule 9).
-3. Fix what you find (root cause), add a test, run typecheck + lint + unit tests, deploy to DEV, re-test.
-4. Every user-visible change: bump the version, add a changelog entry (en + ro), tick ROADMAP, record decisions.
-5. Commit in small logical commits and `git push origin main` after each finished item (never force-push).
-6. Every hour, give me a short status in Romanian: done / in progress / blocked / next.
-7. Before building anything non-trivial, search GitHub/npm for existing permissive (MIT/BSD/Apache-2.0/ISC)
-   solutions, say what you found and why you use it or not, and record bundled code in `THIRD_PARTY_NOTICES.md`.
-8. Cross-model review, always: before every push of a non-trivial change, get an independent review from other
-   models. Run a reviewer subagent on a different model than yours (Agent tool with `model: "sonnet"` and also
-   `model: "fable"` or `"haiku"`; for DB, auth, import or matching changes use the `code-reviewer` agent), give it the
-   diff and the relevant rules (AGENTS.md), not your conclusions. For larger changes also run `/code-review`.
-   Verify each finding yourself, fix the real ones, and say in the hourly status which findings were fixed or
-   rejected and why.
-9. Bring new ideas and features that fit a Romanian price comparator (examples: tokenized one-click unsubscribe for
-   alerts, "price dropped" badges, merchant ratings page, better search (synonyms, typo tolerance), sitemap split,
-   compare improvements, accessibility audit, performance budget). Implement them on DEV and log them in ROADMAP.
+## 1. State (2026-12-05)
+- Version **0.7.0**, working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
+  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0037 applied on DEV.
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) is stopped on 0.3.2. Do not touch it without my explicit go in the
+  current session. Release runbook: `docs/legal/COMPLIANCE.md` §4 (migrations 0033-0037, web, worker).
+- DNS at Cloudflare, every record "DNS only" for now (PROD will be switched to Proxied when it runs). One Let's
+  Encrypt cert in DSM covers all 5 hosts; DSM reverse-proxy rules exist for HTTP and HTTPS
+  (`infra/nas/dsm-reverse-proxy.mjs`). The app does HTTP->HTTPS and www->apex in `src/proxy.ts`.
+- Done recently: Romanian always default (no locale detection, no locale cookie) with a RO/EN switch; password sign-in
+  by default, sign-up with terms + 16+ checkbox, password reset, sign-in with emailed code; staff roles
+  admin/moderator (`/admin/staff`, migration 0037); maintenance mode with message, interval and automatic end
+  (`/admin/maintenance`, 503 + Retry-After, admin/login/account exempt); price alerts below a user-chosen limit with a
+  clear button; contact-form notification email (`CONTACT_NOTIFY_EMAIL`); price chart periods 7Z/30Z/3L/6L/1A/Tot with
+  min/avg/max; PWA install button; out-of-range listing pages redirect to page 1.
+- Tests: 101 unit (`node scripts/vitest.mjs` / `npm test`) and 103 E2E (`bash infra/nas/e2e.sh dev`) green on 0.7.0.
 
-**Real shop data (goal: at least 1000 real offers on DEV, spread over all categories):**
-- Legal sources only (AGENTS rule 5): affiliate feeds (2Performant, Profitshare) and direct partner feeds. **No
-  scraping** of shop websites and no use of a shop's feed without its or the network's permission. If something
-  seems to need scraping, ask me first.
+## 2. Work loop (repeat forever)
+1. **Start of each cycle:** `bash infra/nas/dev-up.sh` if DEV is down; `bash infra/nas/cleanup.sh` (dry run) at the
+   start and end of every NAS task. Only touch `pretzuri-*` projects; never prune; keep only the 4 Pretzuri images.
+2. **Test like a human, not always from the start.** Pick a different area each cycle (search, category filters,
+   product page, compare, /go, account, alerts, favorites, reviews, admin, maintenance, English pages, legal pages).
+   Use mobile (375 px) and desktop widths, wrong and edge inputs (empty, very long, diacritics, emoji, SQL-like
+   strings), back/forward buttons, reloads mid-flow, expired sessions, empty states, slow paths, keyboard only,
+   screen-reader labels, dark mode. Check console errors, network 4xx/5xx and response headers. Use the Playwright
+   suite (`bash infra/nas/e2e.sh dev <spec>`) and add specs for every bug found; remove the Playwright image from the
+   NAS afterwards (rule 9).
+3. **Fix the root cause**, add a unit and/or E2E test, then run once: `npm run typecheck`, `npm run lint`, `npm test`
+   (plus `npm --prefix worker test` / `run typecheck` when the worker changed). Deploy to DEV
+   (`deploy-web.sh dev`, `deploy-worker.sh dev`, `db-migrate.sh dev`, `gen-types.sh dev` as needed) and re-test live.
+4. **Every user-visible change:** bump the semver version in `package.json`, add a changelog entry (en + ro, newest
+   first) in `src/lib/changelog/entries.ts`, tick or add the item in `docs/ROADMAP.md`, record decisions in
+   `docs/DECISIONS.md`, new legal questions in `docs/LEGAL-QUESTIONS.md`. All UI strings through next-intl (ro + en
+   keys in sync); prices/dates only via `src/lib/format/`.
+5. **Cross-model review before every push** of a non-trivial change (see §3).
+6. **Commit in small logical commits** (English, conventional style, with the attribution trailer) and
+   `git push origin main` after each finished item. Never force-push, never commit `.env*` or secrets.
+7. **Every hour, a short status in Romanian:** done / in progress / blocked / next, plus the review findings that were
+   fixed or rejected and why, the current version and test counts.
+8. **Reuse before building:** before anything non-trivial, search GitHub/npm for existing permissive
+   (MIT/BSD/Apache-2.0/ISC) solutions; say what you found and why you use it or not; record copied/bundled code in
+   `THIRD_PARTY_NOTICES.md`. No GPL/AGPL/unlicensed code.
+9. **Bring new ideas** that fit a Romanian price comparator, implement them on DEV and log them in ROADMAP (see §5).
+
+## 3. Cross-model review (always, before every push of a non-trivial change)
+- You are one model; get at least one independent review from a **different** model before pushing:
+  - Agent tool with `model: "sonnet"` (general-purpose reviewer), and also `model: "fable"` or `model: "haiku"` for a
+    second opinion on larger changes.
+  - DB, RLS, RPC, auth, feed import or matching changes: also the `code-reviewer` agent (read-only).
+  - Security- or GDPR-relevant changes (auth, cookies, personal data, click tracking, storage) and every PROD
+    promotion: also the `security-gdpr` agent.
+  - Larger changes or a batch of commits: also run `/code-review` on the diff.
+- Give reviewers the **diff** (`git diff` or `git diff <base>..HEAD`), the exact files, and the relevant rules
+  (AGENTS.md rules, DECISIONS sections). Do **not** give them your conclusions or what you think is fine; ask for real
+  bugs, security/RLS holes, rule violations (i18n, formats, compliance, NAS rules), missing tests and edge cases,
+  ranked by severity with file:line.
+- Run independent reviewers in parallel (one message, several Agent calls). Keep each brief short and narrow.
+- **Verify every finding yourself** (read the code, reproduce, or write a failing test). Fix the real ones, reject the
+  wrong ones with a reason. Re-run tests after fixes; for a substantial fix ask for a quick re-review.
+- Trivial changes (typos, docs wording, a single CSS class) may skip the review; say so in the status.
+
+## 4. Real shop data (goal: at least 1000 real offers on DEV, spread over all categories)
+- Legal sources only (rule 5): affiliate feeds (2Performant, Profitshare) and direct partner feeds. **No scraping**
+  of shop websites and no use of a shop's feed without its or the network's permission. If something seems to need
+  scraping, ask me first.
 - The worker already imports 2Performant / Profitshare / direct XML/CSV feeds (`worker/`, `docs/FEED-FORMAT.md`,
-  admin `/admin/merchants`). What is missing is the feed URLs or API credentials from my affiliate accounts. Ask me
-  once for them (2Performant: affiliate product-feed URLs or API login; Profitshare: API user + key or feed URLs).
-  Store them only in the NAS env / DB (`feed_sources`), never in git. Check the networks' terms first: feeds for
-  price comparison, image use, link format; open questions go in `docs/LEGAL-QUESTIONS.md`.
-- With access: research the networks' APIs (programs, product feeds), add the advertisers whose terms allow it,
-  map their categories to our tree (`/admin/categories`), import on DEV, check matching quality (`/admin/matching`),
-  and report counts per category.
-- Without access: keep improving the import pipeline with the official sample formats and do not invent "real"
-  offers.
+  admin `/admin/merchants`). What is missing is the feed URLs or API credentials from my affiliate accounts.
+  **Ask me once** for them (2Performant: affiliate product-feed URLs or API login; Profitshare: API user + key or feed
+  URLs). Store them only in the NAS env / DB (`feed_sources`), never in git or logs.
+- Check the networks' terms first (feeds allowed for price comparison, image use, link format, cookie/attribution);
+  open questions go in `docs/LEGAL-QUESTIONS.md`.
+- With access: list the programs I am accepted in, add the advertisers whose terms allow it, map their categories to
+  our tree (`/admin/categories`), import on DEV with worker CPU/RAM limits, check matching quality (`/admin/matching`,
+  GTIN first, then brand + MPN, then title similarity), fix normalization issues, and report counts per category and
+  per shop.
+- Without access: keep improving the pipeline with the official sample formats (streaming, validation, category
+  mapping suggestions, matching thresholds, import reports) and do **not** invent "real" offers.
 
-**Open items:** `register_click` still takes `p_is_bot` from anon callers (fix before CPC; needs a server-only
-credential); DSA reporter emails (receipt and decision) for in-app review reports; Brevo SMTP + `CONTACT_NOTIFY_EMAIL`
-on PROD; mail sender on `pretzuri.ro` (SPF/DKIM) later.
+## 5. Idea backlog (pick, implement on DEV, log in ROADMAP)
+Tokenized one-click unsubscribe for alert emails; "price dropped" badges and a "deals today" page (Omnibus-correct:
+reductions only against the 30-day lowest price); merchant pages with ratings and delivery info; better search
+(synonyms, typo tolerance with pg_trgm, diacritics-insensitive, suggestions); sitemap split per category; compare
+improvements (spec table, highlight differences); accessibility audit (axe, keyboard, contrast); performance budget
+(Lighthouse, image sizes, caching headers); offline product page from the service worker; alert digest email;
+category landing SEO texts; JSON-LD checks; admin import dashboards.
+
+## 6. Guardrails (stop and ask me only for these)
+- Anything on PROD, anything that costs money, or any new external service.
+- A business rule that is ambiguous (ranking, paid placements, what counts as a reduction).
+- Anything that would need scraping or a data source whose permission is unclear.
+- Deleting anything on the NAS that is not Pretzuri's.
+
+## 7. Open items
+- `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
+- DSA reporter emails (receipt and decision) for in-app review reports.
+- PROD release 0.7.0 (migrations 0033-0037, web, worker): only on my explicit go.
+- Brevo SMTP and `CONTACT_NOTIFY_EMAIL` on PROD (set by hand in the NAS `.env`); mail sender on `pretzuri.ro`
+  (SPF/DKIM) later; switch `pretzuri.ro` and `www` to Proxied in Cloudflare when PROD runs.
