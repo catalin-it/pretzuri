@@ -89,12 +89,20 @@ time, image built with `nice`.
 API `api.pretzuri.ro`; DEV `dev.pretzuri.ro` and API `api-dev.pretzuri.ro`. Until then the hosts were
 `*-pretzuri.it-ist.ro`. The domains live only in `env/*.env` (and the E2E allowlist in `tests/e2e/helpers/env.ts`).
 `api-dev` (not `api.dev`) keeps every host one level under `pretzuri.ro`, so a single `*.pretzuri.ro` wildcard
-certificate covers them if we ever move to Cloudflare.
+certificate would cover them.
 
-Setup (same model as before: plain DNS, Let's Encrypt in DSM, no Cloudflare proxy, rate limit on `X-Real-IP`):
-1. DNS of `pretzuri.ro` (at its DNS provider): `@` A → home public IP; `www`, `api`, `dev`, `api-dev` CNAME →
-   `ds.it-ist.ro` (or A → home public IP). DNS only, no proxy.
-2. DSM → Control Panel → Security → Certificate → Add → Let's Encrypt: domain `pretzuri.ro`, alternative names
+Setup: the `pretzuri.ro` zone is at **Cloudflare** (free plan), same model as kissorslap.me / licitatzii.ro:
+1. Cloudflare DNS records (all CNAME → `ds.it-ist.ro`):
+   - `pretzuri.ro`, `www` → **Proxied** for PROD (orange cloud; hides nothing secret, gives CDN/DDoS protection).
+     They may stay DNS only until PROD runs.
+   - `api`, `dev`, `api-dev` → **DNS only**. The API must stay DNS only: GoTrue rate-limits on `X-Real-IP`
+     (`AUTH_RATE_LIMIT_HEADER`), which behind the Cloudflare proxy would be a Cloudflare IP shared by everyone.
+   - Cloudflare settings for the proxied hosts: SSL/TLS mode **Full (strict)** (never Flexible: the app would see
+     HTTP and redirect forever); **Always Use HTTPS = Off** (the app redirects HTTP itself, and Let's Encrypt
+     renewal in DSM needs plain HTTP for `/.well-known/acme-challenge`); **Email Address Obfuscation** and
+     **Rocket Loader = Off** (they inject scripts that the CSP nonce blocks).
+   - The web app does not use the client IP, so no code change is needed for the proxied site hosts.
+2. DSM → Control Panel → Security → Certificate → Add → Let's Encrypt (done 2026-12-05): domain `pretzuri.ro`, alternative names
    `www.pretzuri.ro;api.pretzuri.ro;dev.pretzuri.ro;api-dev.pretzuri.ro` (port 80 must reach the NAS for HTTP-01).
    Then Settings → assign it to the reverse-proxy rules below.
 3. DSM Reverse Proxy (Control Panel → Login Portal → Advanced → Reverse Proxy → Create), HTTPS 443 → HTTP:
@@ -121,9 +129,8 @@ Setup (same model as before: plain DNS, Let's Encrypt in DSM, no Cloudflare prox
    and `bash infra/nas/deploy-web.sh <env>` (the public URLs are build-time). PROD needs `--yes` and the founder's go.
 
 Plain-HTTP requests are redirected by the app (no redirect container); browsers also get HSTS after the first
-HTTPS visit. If the zone moves to Cloudflare later: proxied records, SSL Full
-(strict), "Always Use HTTPS", origin certificate for `*.pretzuri.ro, pretzuri.ro`, access profile `cloudflare-only`
-and `AUTH_RATE_LIMIT_HEADER=CF-Connecting-IP`.
+HTTPS visit. If the API is ever proxied too: access profile `cloudflare-only` on
+its DSM rule and `AUTH_RATE_LIMIT_HEADER=CF-Connecting-IP`.
 
 ### Check
 `curl -sI https://dev.pretzuri.ro/ro` → 200; `curl -s https://dev.pretzuri.ro/api/health`;

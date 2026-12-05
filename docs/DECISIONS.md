@@ -221,5 +221,9 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - PROD moves to `pretzuri.ro` (API `api.pretzuri.ro`), DEV to `dev.pretzuri.ro` (API `api-dev.pretzuri.ro`;
   agent choice: one level under the apex so one wildcard certificate covers all hosts). `www.pretzuri.ro` gets a
   301 to the apex in `src/proxy.ts` (host taken from `NEXT_PUBLIC_SITE_URL`, nothing hard-coded).
+- DNS at Cloudflare (founder): PROD site hosts `pretzuri.ro` / `www` proxied, API and DEV hosts DNS only (GoTrue
+  rate limit needs the real client IP in `X-Real-IP`). Cloudflare: Full (strict), Always Use HTTPS off (app redirects,
+  LE renewal over HTTP), Email Obfuscation and Rocket Loader off (CSP). Certificate: one Let's Encrypt cert in DSM
+  for all five hosts.
 - The mail sender stays `noreply@it-ist.ro` until `pretzuri.ro` is authenticated at the SMTP provider
   (SPF/DKIM/DMARC); then switch `SMTP_ADMIN_EMAIL` / `VAPID_SUBJECT` in `infra/nas/env/*.env`.
