@@ -32,6 +32,9 @@ export type ActionError =
   | "invalid_code"
   | "invalid_credentials"
   | "weak_password"
+  | "password_mismatch"
+  | "same_password"
+  | "terms"
   | "limit"
   | "not_found"
   | "server";
@@ -47,6 +50,7 @@ function authError(e: { status?: number; code?: string; message?: string } | nul
     return "invalid_code";
   if (code === "invalid_credentials") return "invalid_credentials";
   if (code === "weak_password") return "weak_password";
+  if (code === "same_password") return "same_password";
   if (code === "email_address_invalid" || code === "validation_failed") return "invalid";
   return "server";
 }
@@ -59,26 +63,69 @@ async function requireUser() {
 
 // --- Auth -----------------------------------------------------------------------------------------------------
 
-export async function requestCode(input: { email: string; locale: string }): Promise<ActionResult> {
+export type CodePurpose = "signin" | "signup" | "reset";
+
+/**
+ * Sends the 6-digit email code. `signup` creates the account (terms accepted, locale stored in the user metadata);
+ * `signin` and `reset` never create one and answer OK for unknown addresses too (no account enumeration).
+ */
+export async function requestCode(input: {
+  email: string;
+  locale: string;
+  purpose?: CodePurpose;
+  acceptTerms?: boolean;
+}): Promise<ActionResult> {
   const email = emailSchema.safeParse(input.email);
   const locale = localeSchema.safeParse(input.locale);
   if (!email.success || !locale.success) return fail("invalid");
+  const purpose: CodePurpose = input.purpose ?? "signin";
+  if (purpose === "signup" && input.acceptTerms !== true) return fail("terms");
   const supabase = await createClient();
-  // `data.locale` lands in the user metadata on sign-up; the email template picks ro/en from it.
+  // `data` lands in the user metadata only when the account is created; the email template picks ro/en from it.
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
-    options: { shouldCreateUser: true, data: { locale: locale.data } },
+    options:
+      purpose === "signup"
+        ? {
+            shouldCreateUser: true,
+            data: { locale: locale.data, terms_accepted_at: new Date().toISOString(), age_16_confirmed: true },
+          }
+        : { shouldCreateUser: false },
   });
-  return error ? fail(authError(error)) : OK;
+  if (!error) return OK;
+  const mapped = authError(error);
+  // Unknown address on sign-in/reset: same answer as success.
+  if (purpose !== "signup" && mapped !== "rate_limited") return OK;
+  return fail(mapped);
 }
 
-export async function verifyCode(input: { email: string; code: string }): Promise<ActionResult> {
+/**
+ * Verifies the emailed code and signs in. With `password` (sign-up, reset) it also sets the password in the same
+ * server call, so a password can only be set by someone who holds a fresh code for this address.
+ */
+export async function verifyCode(input: {
+  email: string;
+  code: string;
+  password?: string;
+  confirm?: string;
+}): Promise<ActionResult> {
   const email = emailSchema.safeParse(input.email);
   const code = otpSchema.safeParse(input.code);
   if (!email.success || !code.success) return fail("invalid_code");
+  const withPassword = input.password !== undefined;
+  if (withPassword) {
+    if (!passwordSchema.safeParse(input.password).success) return fail("weak_password");
+    if (input.password !== input.confirm) return fail("password_mismatch");
+  }
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: email.data, token: code.data, type: "email" });
-  return error ? fail(authError(error) === "server" ? "invalid_code" : authError(error)) : OK;
+  const verified = await supabase.auth.verifyOtp({ email: email.data, token: code.data, type: "email" });
+  if (verified.error) {
+    const e = authError(verified.error);
+    return fail(e === "server" ? "invalid_code" : e);
+  }
+  if (!withPassword) return OK;
+  const { error } = await supabase.auth.updateUser({ password: input.password as string, data: { pw_set: true } });
+  return error ? fail(authError(error)) : OK;
 }
 
 export async function passwordSignIn(input: { email: string; password: string }): Promise<ActionResult> {

@@ -53,6 +53,12 @@ export async function deleteUser(id: string) {
   await authAdmin(`users/${id}`, { method: "DELETE" }).catch(() => undefined);
 }
 
+/** Ids of auth users with this exact email (Auth admin API; test addresses only). */
+export async function userIdsByEmail(email: string): Promise<string[]> {
+  const res = (await authAdmin("users?page=1&per_page=1000")) as { users?: { id: string; email?: string }[] };
+  return (res.users ?? []).filter((u) => u.email?.toLowerCase() === email.toLowerCase()).map((u) => u.id);
+}
+
 export async function grantAdmin(userId: string) {
   await rest("user_roles", {
     method: "POST",

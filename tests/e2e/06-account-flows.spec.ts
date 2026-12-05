@@ -1,7 +1,7 @@
 import { expect, test } from "./helpers/fixtures";
 import { a11yBasics, noRawKeys } from "./helpers/fixtures";
-import { clearMail, createUser, deleteUser, readCode, rest, type TestUser } from "./helpers/api";
-import { signInWithCode, signInWithPassword, signOut } from "./helpers/ui";
+import { clearMail, createUser, deleteUser, mailCount, readCode, rest, userIdsByEmail, type TestUser } from "./helpers/api";
+import { signInWithCode, signInWithPassword, signOut, signUp } from "./helpers/ui";
 
 // Account: sign-in (code / password), protected pages, profile, favorites, history, price alerts, export,
 // deletion. Users are created through the Auth admin API (@example.test) and removed in afterAll.
@@ -32,7 +32,7 @@ test("signed-out visitors are sent to sign-in; export is 401; admin is 404", asy
   for (const path of ["/ro/cont", "/ro/cont/favorite", "/ro/cont/alerte", "/ro/cont/istoric"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/ro\/autentificare\?next=/);
-    await expect(page.getByRole("heading", { level: 1, name: "Autentificare" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Intră în cont" })).toBeVisible();
   }
   const exp = await request.get("/api/account/export");
   expect(exp.status()).toBe(401);
@@ -44,7 +44,7 @@ test("signed-out visitors are sent to sign-in; export is 401; admin is 404", asy
 
 test("email-code sign-in: bad input, wrong code, resend, redirect target, sign out", async ({ page }) => {
   const u = await newUser("code");
-  await page.goto("/ro/autentificare?next=/ro/cont/favorite");
+  await page.goto("/ro/autentificare?mod=cod&next=/ro/cont/favorite");
   await a11yBasics(page);
   await noRawKeys(page);
 
@@ -73,10 +73,9 @@ test("email-code sign-in: bad input, wrong code, resend, redirect target, sign o
   await page.getByRole("button", { name: "Intră în cont" }).click(); // too short: native validation blocks
   await expect(page).toHaveURL(/autentificare/);
 
-  // GoTrue allows one code per address per 60 s: an immediate resend shows the rate-limit message and the
-  // first code keeps working.
-  await page.getByRole("button", { name: "Retrimite codul" }).click();
-  await expect(page.getByText("Prea multe încercări.")).toBeVisible();
+  // GoTrue allows one code per address per 60 s: the resend button counts down (disabled), the first code keeps
+  // working.
+  await expect(page.getByRole("button", { name: /Retrimite codul \(\d+ s\)/ })).toBeDisabled();
   await code.fill(real);
   await page.getByRole("button", { name: "Intră în cont" }).click();
   await expect(page).toHaveURL(/\/ro\/cont\/favorite$/); // `next` honoured
@@ -89,7 +88,7 @@ test("email-code sign-in: bad input, wrong code, resend, redirect target, sign o
 test("sign-in never redirects to another site", async ({ page }) => {
   const u = await newUser("redir");
   await clearMail(u.email);
-  await page.goto("/ro/autentificare?next=//evil.example/x");
+  await page.goto("/ro/autentificare?mod=cod&next=//evil.example/x");
   await page.getByLabel("Adresa de email").fill(u.email);
   await page.getByRole("button", { name: "Trimite codul" }).click();
   await page.getByLabel("Codul de 6 cifre").fill(await readCode(u.email));
@@ -130,7 +129,6 @@ test("optional password: needs a code, validation, then password sign-in", async
 
   await signOut(page);
   await page.goto("/ro/autentificare");
-  await page.getByRole("tab", { name: "Parolă" }).click();
   await page.getByLabel("Adresa de email").fill(u.email);
   await page.getByLabel("Parola", { exact: true }).fill("gresita-gresita-1");
   await page.getByRole("button", { name: "Intră în cont" }).click();
@@ -345,7 +343,7 @@ test("data export content, then account deletion removes everything", async ({ p
   await page.goto("/ro/cont");
   await expect(page).toHaveURL(/autentificare/);
   // The same address can sign up again as a brand-new account.
-  await signInWithCode(page, u.email);
+  await signUp(page, u.email, "Parola-din-nou-2026");
   const again = await rest<{ id: string }[]>(`profiles?select=id&id=neq.${u.id}&order=created_at.desc&limit=1`);
   expect(again.length).toBe(1);
   await page.goto("/ro/cont");
@@ -353,4 +351,58 @@ test("data export content, then account deletion removes everything", async ({ p
   await page.getByLabel(/Scrie adresa de email/).fill(u.email);
   await page.getByRole("button", { name: "Șterge definitiv contul" }).click();
   await expect(page).toHaveURL(/\/ro$/);
+});
+
+test("sign-up and password reset: terms required, password rules, unknown address gets no account", async ({ page }) => {
+  // Sign-up: terms checkbox is required by the browser; mismatched passwords are refused by the server.
+  const email = `e2e-signup-${Date.now()}@example.test`;
+  await clearMail(email);
+  await page.goto("/ro/autentificare?mod=cont-nou");
+  await noRawKeys(page);
+  await page.getByLabel("Adresa de email").fill(email);
+  await page.getByRole("button", { name: "Trimite codul" }).click();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.getByRole("checkbox", { name: /Am cel puțin 16 ani/ }).check();
+  await page.getByRole("button", { name: "Trimite codul" }).click();
+  await expect(page.getByRole("status")).toContainText(email);
+  await page.getByLabel("Codul de 6 cifre").fill(await readCode(email));
+  await page.getByLabel("Parola nouă").fill("Parola-noua-2026");
+  await page.getByLabel("Confirmă parola").fill("Alta-parola-2026");
+  await page.getByRole("button", { name: "Creează cont" }).click();
+  await expect(page.getByText("Parolele nu coincid.")).toBeVisible();
+  await page.getByLabel("Confirmă parola").fill("Parola-noua-2026");
+  await page.getByRole("button", { name: "Creează cont" }).click();
+  await expect(page).toHaveURL(/\/ro\/cont$/);
+  await signOut(page);
+  await signInWithPassword(page, email, "Parola-noua-2026");
+  await signOut(page);
+
+  // Reset: code + new password, then sign in with the new password.
+  await clearMail(email);
+  await page.goto("/ro/autentificare");
+  await page.getByRole("button", { name: "Ai uitat parola?" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Resetează parola" })).toBeVisible();
+  await page.getByLabel("Adresa de email").fill(email);
+  await page.getByRole("button", { name: "Trimite codul" }).click();
+  await page.getByLabel("Codul de 6 cifre").fill(await readCode(email));
+  await page.getByLabel("Parola nouă").fill("Parola-resetata-2026");
+  await page.getByLabel("Confirmă parola").fill("Parola-resetata-2026");
+  await page.getByRole("button", { name: "Salvează parola și intră" }).click();
+  await expect(page).toHaveURL(/\/ro\/cont$/);
+  await signOut(page);
+  await signInWithPassword(page, email, "Parola-resetata-2026");
+  await signOut(page);
+  const ids = await userIdsByEmail(email);
+  for (const id of ids) await deleteUser(id);
+
+  // Code sign-in / reset for an unknown address: same answer, but no email and no account.
+  const ghost = `e2e-ghost-${Date.now()}@example.test`;
+  await clearMail(ghost);
+  await page.goto("/ro/autentificare?mod=cod");
+  await page.getByLabel("Adresa de email").fill(ghost);
+  await page.getByRole("button", { name: "Trimite codul" }).click();
+  await expect(page.getByRole("status")).toContainText(ghost);
+  await new Promise((r) => setTimeout(r, 3000));
+  expect(await mailCount(ghost)).toBe(0);
+  expect(await userIdsByEmail(ghost)).toEqual([]);
 });
