@@ -80,6 +80,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   guards it) — ~40% smaller HTML per page (0.7.1)
 - [x] One-click unsubscribe from alert emails without sign-in: per-alert token, RFC 8058 `List-Unsubscribe-Post`,
   confirmation page `/alerte/dezabonare` (migration 0038, 0.8.0)
+- [x] Search: word prefixes + typo fallback (pg_trgm word_similarity) when nothing matches exactly; operators keep
+  their meaning (migration 0039, 0.9.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

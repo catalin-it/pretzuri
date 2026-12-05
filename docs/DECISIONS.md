@@ -258,3 +258,12 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   its pending outbox rows. No sign-in, no new secret; the token reveals no account data. The page is exempt from
   maintenance mode. A notification already being sent (`sending`) when
   the alert is turned off is still delivered (at most one more message; accepted).
+
+## Search matching (2026-12-06, agent)
+- A product matches a query by (1) websearch full-text, or (2) every word as a prefix (letters-only words of 2+
+  characters; numbers exact; punctuation splits words), or (3) only when 1 and 2 find nothing in the category (user
+  filters ignored, so list and facets agree), pg_trgm word similarity >= 0.4 against the title (typos, indexed `<%`
+  with the threshold set on the function). Queries with operators (a quoted phrase, `-word`, `or`) use only (1).
+  Query capped at 200 characters in SQL. Relevance = full-text rank + prefix rank + word similarity; described on
+  "Cum ordonăm" (Listări și căutare). This orders SEARCH results only; offer ranking on product pages is unchanged.
+- Re-measure at 20k+ products (6-26 ms on DEV now); Meilisearch only if measurements require it (stack notes).

@@ -239,7 +239,8 @@
       {
         "h": "Listări și căutare",
         "p": [
-          "În listări și în căutare poți alege ordinea: relevanță, preț crescător sau descrescător, număr de oferte sau cele mai noi produse. Ordinea implicită nu depinde de nicio plată."
+          "În listări și în căutare poți alege ordinea: relevanță, preț crescător sau descrescător, număr de oferte sau cele mai noi produse. Ordinea implicită nu depinde de nicio plată.",
+          "Relevanța în căutare arată cât de bine se potrivesc cuvintele căutate cu titlul, marca, codul și categoria produsului (inclusiv cuvinte începute, de exemplu „iphon”). Greșelile mici de tastare sunt luate în calcul doar când niciun produs nu se potrivește exact."
         ]
       }
     ]

@@ -200,3 +200,28 @@ test("english listing uses RON and English labels", async ({ page }) => {
   const txt = await page.locator("main ul li").first().innerText();
   expect(txt).toMatch(/RON\s?[\d,]+\.\d{2}/);
 });
+
+test("search: word prefixes, typo fallback, operators keep their meaning", async ({ page }) => {
+  const titles = async (q: string) => {
+    await page.goto(`/ro/cautare?q=${encodeURIComponent(q)}`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(q);
+    return page.locator("main ul li a[href*='/ro/p/']").allInnerTexts();
+  };
+  // Prefix: "laptop" also finds laptops whose title lacks the word (category "Laptopuri"); "iphon" finds iPhones.
+  const laptops = await titles("laptop");
+  expect(laptops.some((t) => /MacBook/.test(t))).toBe(true);
+  expect((await titles("iphon")).some((t) => /iPhone/.test(t))).toBe(true);
+  // Typo fallback only when nothing matches exactly: "lapotp" finds laptops, "telefon" finds no TVs.
+  expect((await titles("lapotp")).every((t) => /Laptop/i.test(t))).toBe(true);
+  expect((await titles("lapotp")).length).toBeGreaterThan(0);
+  const phones = await titles("telefon");
+  expect(phones.length).toBeGreaterThan(0);
+  expect(phones.some((t) => /Televizor/.test(t))).toBe(false);
+  // -exclusion is not undone by the prefix match.
+  const noChanel = await titles("parfum -chanel");
+  expect(noChanel.length).toBeGreaterThan(0);
+  for (const t of noChanel) expect(t).not.toMatch(/Chanel/);
+  // Filters never trigger typo matches: an exact word with an impossible price gives no unrelated products.
+  await page.goto("/ro/cautare?q=iphone&pret_max=1");
+  await expect(page.locator("main ul li a[href*='/ro/p/']")).toHaveCount(0);
+});

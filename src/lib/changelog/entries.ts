@@ -8,6 +8,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.9.0",
+    date: "2026-12-06",
+    items: {
+      en: [
+        "Smarter search: unfinished words work (\"iphon\" finds iPhones), \"laptop\" finds every laptop, and small typos (\"samsng\") still find results when nothing matches exactly.",
+      ],
+      ro: [
+        "Căutare mai bună: merg și cuvintele neterminate („iphon” găsește iPhone-uri), „laptop” găsește toate laptopurile, iar greșelile mici de tastare („samsng”) găsesc totuși rezultate când nimic nu se potrivește exact.",
+      ],
+    },
+  },
+  {
     version: "0.8.0",
     date: "2026-12-05",
     items: {
