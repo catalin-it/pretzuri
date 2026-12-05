@@ -14,5 +14,5 @@ description: Configure or debug Pretzuri PWA features (manifest, Serwist service
   Ask for permission only after the user creates an alert and chooses push. Store the subscription per user in
   `push_subscriptions`; drop it on 404/410. Notification opens the product page, not the shop.
   On iOS, push works only for installed PWAs (16.4+).
-- HTTPS is required (LAN IPs are not secure contexts): verify on `https://dev-pretzuri.it-ist.ro`.
+- HTTPS is required (LAN IPs are not secure contexts): verify on `https://dev.pretzuri.ro`.
 - Verify with `npm run build && npm start`, a Lighthouse PWA audit, and a real Android phone + iPhone.

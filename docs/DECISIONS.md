@@ -216,3 +216,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   categories and times only; the requester's name/email/text stay in the database (/admin/contact).
 - `register_click` still accepts `p_is_bot` from any anon caller: fixing it needs a server-only credential for the
   web container (a decision on secrets). Harmless while CPC is disabled; must be done before CPC.
+
+## Domains (2026-12-05, founder)
+- PROD moves to `pretzuri.ro` (API `api.pretzuri.ro`), DEV to `dev.pretzuri.ro` (API `api-dev.pretzuri.ro`;
+  agent choice: one level under the apex so one wildcard certificate covers all hosts). `www.pretzuri.ro` gets a
+  301 to the apex in `src/proxy.ts` (host taken from `NEXT_PUBLIC_SITE_URL`, nothing hard-coded).
+- The mail sender stays `noreply@it-ist.ro` until `pretzuri.ro` is authenticated at the SMTP provider
+  (SPF/DKIM/DMARC); then switch `SMTP_ADMIN_EMAIL` / `VAPID_SUBJECT` in `infra/nas/env/*.env`.

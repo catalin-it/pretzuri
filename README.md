@@ -20,7 +20,7 @@ npm run dev        # http://localhost:3000, redirects to /ro
 
 Create `.env.local` (never committed):
 
-- `NEXT_PUBLIC_SUPABASE_URL` (DEV: `https://api-dev-pretzuri.it-ist.ro`)
+- `NEXT_PUBLIC_SUPABASE_URL` (DEV: `https://api-dev.pretzuri.ro`)
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (anon key only; never the service role key)
 
 Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`.

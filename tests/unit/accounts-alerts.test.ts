@@ -188,7 +188,7 @@ describe("GDPR export shaping", () => {
 
 describe("server auth fetch", () => {
   it("rewrites only the public Supabase origin", () => {
-    const from = "https://api-dev-pretzuri.it-ist.ro";
+    const from = "https://api-dev.pretzuri.ro";
     expect(rewriteOrigin(`${from}/auth/v1/user`, from, "http://api-gw:8000")).toBe("http://api-gw:8000/auth/v1/user");
     expect(rewriteOrigin(`${from}.evil.test/x`, from, "http://api-gw:8000")).toBe(`${from}.evil.test/x`);
     expect(rewriteOrigin("https://other.test/a", from, "http://api-gw:8000")).toBe("https://other.test/a");
@@ -217,10 +217,10 @@ describe("alerts-dispatch texts", () => {
   });
 
   it("email: product link, manage/unsubscribe link, escaped HTML", () => {
-    const m = emailMessage({ ...row, locale: "en" }, "https://dev-pretzuri.it-ist.ro/");
+    const m = emailMessage({ ...row, locale: "en" }, "https://dev.pretzuri.ro/");
     expect(m.subject).toContain("Telefon <X>");
-    expect(m.text).toContain("https://dev-pretzuri.it-ist.ro/en/p/telefon-x");
-    expect(m.unsubscribeUrl).toBe("https://dev-pretzuri.it-ist.ro/en/cont/alerte?alert=42");
+    expect(m.text).toContain("https://dev.pretzuri.ro/en/p/telefon-x");
+    expect(m.unsubscribeUrl).toBe("https://dev.pretzuri.ro/en/cont/alerte?alert=42");
     expect(m.html).toContain("Telefon &lt;X&gt;");
     expect(m.html).not.toContain("Telefon <X>");
     expect(emailMessage(row, "https://x.test").subject).toMatch(/^Alertă de preț/);

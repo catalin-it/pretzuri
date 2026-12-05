@@ -3,9 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { getSupabaseEnv, serverAuthFetch } from "./lib/supabase/env";
+import { wwwRedirect } from "./lib/security/canonical-host";
 import { buildCsp, generateNonce } from "./lib/security/csp";
 
 // Next.js 16 `proxy` (formerly middleware):
+//  0. www.<site host> -> <site host> (301),
 //  1. per-request CSP nonce,
 //  2. refresh the Supabase session cookies (only when a session cookie exists),
 //  3. next-intl locale routing.
@@ -15,6 +17,13 @@ const intlMiddleware = createMiddleware(routing);
 type CookieToSet = { name: string; value: string; options: Parameters<NextResponse["cookies"]["set"]>[2] };
 
 export default async function proxy(request: NextRequest) {
+  const canonical = wwwRedirect(
+    request.headers.get("host"),
+    process.env.NEXT_PUBLIC_SITE_URL,
+    request.nextUrl.pathname + request.nextUrl.search,
+  );
+  if (canonical) return NextResponse.redirect(canonical, 301);
+
   const nonce = generateNonce();
   const csp = buildCsp({
     nonce,

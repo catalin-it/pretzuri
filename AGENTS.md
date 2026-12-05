@@ -15,8 +15,8 @@ Solo founder + AI agents.
 - Search: Postgres FTS + pg_trgm. Meilisearch (self-hosted) only if measurements show we need it.
 - Vitest + Playwright. No paid external services (PROD: SMTP only; DEV: Mailpit).
 - Hosting: Docker on the shared Synology NAS 192.168.0.111, DEV now, PROD only on explicit request. Public access via
-  Cloudflare + DSM Reverse Proxy (`dev-pretzuri.it-ist.ro` / `api-dev-pretzuri.it-ist.ro`, PROD `pretzuri.it-ist.ro` /
-  `api-pretzuri.it-ist.ro`). Domains live in env only. Later: own domain + VPS, so everything stays portable
+  DNS + DSM Reverse Proxy + Let's Encrypt (`dev.pretzuri.ro` / `api-dev.pretzuri.ro`, PROD `pretzuri.ro` /
+  `api.pretzuri.ro`, `www` redirected to the apex by the app). Domains live in env only. Later: own domain + VPS, so everything stays portable
   (docker compose + env, nothing Synology-specific in code). See `infra/nas/README.md`.
 
 ## Folder layout

@@ -118,7 +118,7 @@ bash infra/nas/db-migrate.sh prod --dry-run        # expect: 0033, 0034, 0035, 0
 bash infra/nas/db-migrate.sh prod --yes
 bash infra/nas/deploy-web.sh prod --yes
 bash infra/nas/deploy-worker.sh prod --yes
-curl -s https://pretzuri.it-ist.ro/api/health      # version 0.6.0, env prod
+curl -s https://pretzuri.ro/api/health      # version 0.6.0, env prod
 bash infra/nas/cleanup.sh                          # dry run, expect 0
 ```
 Keep `NEXT_PUBLIC_NOINDEX=true` in `infra/nas/env/web-prod.env` until items 1–5 are done.

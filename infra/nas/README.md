@@ -84,56 +84,42 @@ time, image built with `nice`.
 
 ## Public access: DNS, HTTPS, DSM
 
-**Current state (2026-11-25):** the `it-ist.ro` zone is hosted at **ClouDNS** (ns41–44.cloudns.net), not at
-Cloudflare. Cloudflare's proxy and "Always Use HTTPS" only work for zones whose nameservers are Cloudflare's
-(partial/CNAME setup needs a paid plan). Choose one:
+**Domains (since 2026-12-05):** PROD `pretzuri.ro` (+ `www.pretzuri.ro`, redirected to the apex by the app) and
+API `api.pretzuri.ro`; DEV `dev.pretzuri.ro` and API `api-dev.pretzuri.ro`. Until then the hosts were
+`*-pretzuri.it-ist.ro`. The domains live only in `env/*.env` (and the E2E allowlist in `tests/e2e/helpers/env.ts`).
+`api-dev` (not `api.dev`) keeps every host one level under `pretzuri.ro`, so a single `*.pretzuri.ro` wildcard
+certificate covers them if we ever move to Cloudflare.
 
-**Option A (recommended): move the `it-ist.ro` zone to Cloudflare (free plan).**
-1. Cloudflare → Add a site → `it-ist.ro` → Free. Let it import the existing records and **check every record**
-   (ds., mail, MX/TXT, the kissorslap-era records) against ClouDNS before switching.
-2. At the registrar of `it-ist.ro`, replace the ClouDNS nameservers with the two Cloudflare ones shown.
-3. Then continue with "Cloudflare records" below.
+Setup (same model as before: plain DNS, Let's Encrypt in DSM, no Cloudflare proxy, rate limit on `X-Real-IP`):
+1. DNS of `pretzuri.ro` (at its DNS provider): `@` A → home public IP; `www`, `api`, `dev`, `api-dev` CNAME →
+   `ds.it-ist.ro` (or A → home public IP). DNS only, no proxy.
+2. DSM → Control Panel → Security → Certificate → Add → Let's Encrypt: domain `pretzuri.ro`, alternative names
+   `www.pretzuri.ro;api.pretzuri.ro;dev.pretzuri.ro;api-dev.pretzuri.ro` (port 80 must reach the NAS for HTTP-01).
+   Then Settings → assign it to the reverse-proxy rules below.
+3. DSM Reverse Proxy (Control Panel → Login Portal → Advanced → Reverse Proxy → Create), HTTPS 443 → HTTP:
 
-**Option B: keep ClouDNS.** Add CNAME `dev-pretzuri` and `api-dev-pretzuri` → `ds.it-ist.ro` (DNS only).
-HTTPS via a Let's Encrypt cert in DSM (needs port 80 forwarded for the HTTP-01 challenge). Plain-HTTP requests are
-not redirected (no Cloudflare, and we do not add a redirect container). Rate limiting must then use `X-Real-IP`
-(set `AUTH_RATE_LIMIT_HEADER=X-Real-IP` in `env/dev.env`).
-**DEV uses Option B since 2026-11-25** (`api-dev-pretzuri` CNAME already existed at ClouDNS; `dev.env` switched to
-`X-Real-IP`). With Option B the DSM rules use access profile **none** (or LAN + home IP for DEV), not `cloudflare-only`.
+| Name | Source (HTTPS, 443) | Destination (HTTP) | Access profile |
+|---|---|---|---|
+| pretzuri-dev | `dev.pretzuri.ro` | `localhost:3400` | LAN + home IP |
+| pretzuri-api-dev | `api-dev.pretzuri.ro` | `localhost:8400` | LAN + home IP |
+| pretzuri-prod | `pretzuri.ro` | `localhost:3500` | none |
+| pretzuri-prod-www | `www.pretzuri.ro` | `localhost:3500` | none |
+| pretzuri-api-prod | `api.pretzuri.ro` | `localhost:8500` | none |
 
-### Cloudflare records (Option A)
-- `dev-pretzuri`, `api-dev-pretzuri` (later `pretzuri`, `api-pretzuri`): A record → home public IP (or CNAME →
-  `ds.it-ist.ro`), **Proxied** (orange cloud).
-- SSL/TLS → Overview: **Full (strict)**. SSL/TLS → Edge Certificates: **Always Use HTTPS = On**, minimum TLS 1.2.
-- Network: WebSockets On (not needed now, harmless).
-- DEV only for us: Security → WAF → Custom rules → "dev-only": `(http.host in {"dev-pretzuri.it-ist.ro"
-  "api-dev-pretzuri.it-ist.ro"} and ip.src ne <home public IP>)` → Block.
-  (The DSM access profile cannot do this behind the proxy: DSM only sees Cloudflare IPs.)
-- Router: only 443 forwarded to the NAS (80 not needed with a Cloudflare origin certificate).
+   For each rule: enable HSTS; Custom Header → Create → WebSocket. The old `*-pretzuri.it-ist.ro` rules can be
+   deleted once the new hosts answer (auth links in old emails then stop working, which is fine on DEV).
+4. Apply the env change: `bash infra/nas/deploy-supabase.sh <env> up` (SITE_URL, API_EXTERNAL_URL, redirect URLs)
+   and `bash infra/nas/deploy-web.sh <env>` (the public URLs are build-time). PROD needs `--yes` and the founder's go.
 
-### Origin certificate (Option A)
-1. Cloudflare → SSL/TLS → Origin Server → Create certificate: RSA, hosts `*.it-ist.ro, it-ist.ro`, 15 years.
-2. DSM → Control Panel → Security → Certificate → Add → Import: private key + certificate (+ intermediate:
-   Cloudflare Origin CA root). Then Settings → assign it to the four pretzuri reverse-proxy hosts.
-
-### DSM Reverse Proxy (Control Panel → Login Portal → Advanced → Reverse Proxy → Create)
-| Name | Source (HTTPS, 443) | Destination (HTTP) |
-|---|---|---|
-| pretzuri-dev | `dev-pretzuri.it-ist.ro` | `localhost:3400` |
-| pretzuri-api-dev | `api-dev-pretzuri.it-ist.ro` | `localhost:8400` |
-| (later) pretzuri-prod | `pretzuri.it-ist.ro` | `localhost:3500` |
-| (later) pretzuri-api-prod | `api-pretzuri.it-ist.ro` | `localhost:8500` |
-
-For each rule: enable HSTS; Custom Header → Create → WebSocket; Access control profile **cloudflare-only**.
-
-**Access control profile `cloudflare-only`** (Login Portal → Advanced → Access Control Profile → Create): Allow
-every range from https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, Deny all.
-Why: GoTrue rate-limits on the `CF-Connecting-IP` header (`AUTH_RATE_LIMIT_HEADER`). Only Cloudflare may reach
-these hosts, so nobody can forge that header by hitting the origin directly.
+Plain-HTTP requests are not redirected by a container: browsers get HSTS after the first HTTPS visit, and DSM can
+redirect HTTP → HTTPS for the reverse-proxy hosts. If the zone moves to Cloudflare later: proxied records, SSL Full
+(strict), "Always Use HTTPS", origin certificate for `*.pretzuri.ro, pretzuri.ro`, access profile `cloudflare-only`
+and `AUTH_RATE_LIMIT_HEADER=CF-Connecting-IP`.
 
 ### Check
-`curl -sI https://dev-pretzuri.it-ist.ro/ro` → 200; `curl -s https://dev-pretzuri.it-ist.ro/api/health`;
-`curl -sI http://dev-pretzuri.it-ist.ro/` → 301 to https (Cloudflare).
+`curl -sI https://dev.pretzuri.ro/ro` → 200; `curl -s https://dev.pretzuri.ro/api/health`;
+`curl -s https://api-dev.pretzuri.ro/auth/v1/health`; PROD: `curl -sI https://www.pretzuri.ro/ro` → 301 to
+`https://pretzuri.ro/ro`.
 
 ## Disk space (images and leftovers)
 Pretzuri keeps exactly 4 images: `pretzuri-web:dev`, `pretzuri-web:prod`, `pretzuri-worker:dev`,

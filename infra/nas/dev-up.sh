@@ -25,4 +25,4 @@ for P in web worker; do
 done
 docker ps --filter 'name=^$NAS_PROJECT-' --format 'table {{.Names}}\t{{.Status}}'
 REMOTE_SCRIPT
-echo "==> DEV is up: https://dev-pretzuri.it-ist.ro (Mailpit http://192.168.0.111:8425)"
+echo "==> DEV is up: https://dev.pretzuri.ro (Mailpit http://192.168.0.111:8425)"
