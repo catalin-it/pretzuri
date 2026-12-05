@@ -194,8 +194,14 @@ test("favorites and history: product page, listing card, account pages, clear", 
 
   // From a listing card (a different product).
   await page.goto("/ro/cautare?q=samsung");
-  const card = page.locator("main ul li").first();
-  const cardHref = (await card.locator("a[href*='/ro/p/']").first().getAttribute("href"))!;
+  // The first card that is not a favorite yet (relevance order may put the product above first).
+  const candidate = page
+    .locator("main ul li")
+    .filter({ has: page.getByRole("button", { name: /la favorite$/ }) })
+    .first();
+  const cardHref = (await candidate.locator("a[href*='/ro/p/']").first().getAttribute("href"))!;
+  // Pin the card by its link: after the click it no longer matches the filter above.
+  const card = page.locator("main ul li", { has: page.locator(`a[href="${cardHref}"]`) }).first();
   await card.getByRole("button", { name: /la favorite$/ }).click();
   await expect(card.getByRole("button", { name: /din favorite$/ })).toBeVisible();
 

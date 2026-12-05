@@ -16,7 +16,8 @@
     "language": "Limba site-ului",
     "switchTo": "Vezi site-ul în {language}",
     "langRo": "română",
-    "langEn": "engleză"
+    "langEn": "engleză",
+    "accountShort": "Cont"
   },
   "Search": {
     "label": "Caută un produs",

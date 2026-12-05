@@ -15,14 +15,14 @@ export async function SiteHeader() {
   ]);
   return (
     <header className="border-b border-border-subtle bg-surface-raised">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
         <Link href="/" className="text-xl font-bold tracking-tight text-accent-text" aria-label={t("home")}>
           Pretzuri
         </Link>
         {roots.length > 0 ? (
           // <details> menu: works without JavaScript.
           <details className="relative">
-            <summary className="cursor-pointer list-none rounded-lg border border-border px-3 py-2 text-sm font-semibold">
+            <summary className="cursor-pointer list-none rounded-lg border border-border px-2 py-2 text-sm font-semibold sm:px-3">
               {t("categories")}
             </summary>
             <nav aria-label={t("categories")} className="absolute left-0 z-30 mt-2 w-64 rounded-xl border border-border-subtle bg-surface-raised p-2 shadow-lg">
@@ -38,14 +38,16 @@ export async function SiteHeader() {
             </nav>
           </details>
         ) : null}
-        <div className="order-3 w-full sm:order-none sm:w-auto sm:flex-1">
+        <div className="order-3 w-full md:order-none md:w-auto md:flex-1">
           <SearchBox />
         </div>
         <Link
           href={user ? "/cont" : "/autentificare"}
-          className="rounded-lg border border-border px-3 py-2 text-sm font-semibold"
+          className="ml-auto rounded-lg border border-border px-2 py-2 text-sm font-semibold sm:px-3 md:ml-0"
         >
-          {user ? t("account") : t("signIn")}
+          {/* Narrow phones (360 px) get the short label so the header stays on two rows. */}
+          <span className="sm:hidden">{t("accountShort")}</span>
+          <span className="hidden sm:inline">{user ? t("account") : t("signIn")}</span>
         </Link>
         <LanguageSwitcher />
       </div>

@@ -16,7 +16,8 @@
     "language": "Site language",
     "switchTo": "View the site in {language}",
     "langRo": "Romanian",
-    "langEn": "English"
+    "langEn": "English",
+    "accountShort": "Account"
   },
   "Search": {
     "label": "Search for a product",

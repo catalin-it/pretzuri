@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.9.1",
+    date: "2026-12-06",
+    items: {
+      en: ["Tidier header on phones: it now takes two rows instead of three (shorter \"Account\" label on narrow screens)."],
+      ro: ["Antet mai compact pe telefon: ocupă două rânduri în loc de trei (eticheta mai scurtă „Cont” pe ecranele înguste)."],
+    },
+  },
+  {
     version: "0.9.0",
     date: "2026-12-06",
     items: {
