@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCsp, buildStaticCsp } from "@/lib/security/csp";
 import { offlineUrlFor, shouldBypassCache } from "@/lib/pwa/cache-rules";
-import { wwwRedirect } from "@/lib/security/canonical-host";
+import { canonicalRedirect } from "@/lib/security/canonical-host";
 
 describe("CSP", () => {
   it("uses a nonce and strict-dynamic, no unsafe-inline scripts", () => {
@@ -29,16 +29,28 @@ describe("service worker cache rules", () => {
   });
 });
 
-describe("www redirect", () => {
-  it("sends www.<site host> to the site origin, keeps path and query", () => {
-    expect(wwwRedirect("www.pretzuri.ro", "https://pretzuri.ro", "/ro/p/x?a=1")).toBe("https://pretzuri.ro/ro/p/x?a=1");
-    expect(wwwRedirect("WWW.pretzuri.ro:443", "https://pretzuri.ro", "/")).toBe("https://pretzuri.ro/");
+describe("canonical redirect", () => {
+  const base = { forwardedProto: "https", viaProxy: true, siteUrl: "https://pretzuri.ro", pathAndSearch: "/ro/p/x?a=1" };
+  it("sends www to the apex, keeps path and query", () => {
+    expect(canonicalRedirect({ ...base, host: "www.pretzuri.ro" })).toBe("https://pretzuri.ro/ro/p/x?a=1");
+    expect(canonicalRedirect({ ...base, host: "WWW.pretzuri.ro:443" })).toBe("https://pretzuri.ro/ro/p/x?a=1");
   });
-  it("leaves every other host alone", () => {
-    expect(wwwRedirect("pretzuri.ro", "https://pretzuri.ro", "/")).toBeNull();
-    expect(wwwRedirect("dev.pretzuri.ro", "https://dev.pretzuri.ro", "/")).toBeNull();
-    expect(wwwRedirect("www.dev.pretzuri.ro", "https://pretzuri.ro", "/")).toBeNull();
-    expect(wwwRedirect("www.pretzuri.ro", undefined, "/")).toBeNull();
-    expect(wwwRedirect(null, "https://pretzuri.ro", "/")).toBeNull();
+  it("sends plain HTTP through the reverse proxy to HTTPS (one hop, also for www)", () => {
+    expect(canonicalRedirect({ ...base, host: "pretzuri.ro", forwardedProto: "http" })).toBe("https://pretzuri.ro/ro/p/x?a=1");
+    expect(canonicalRedirect({ ...base, host: "www.pretzuri.ro", forwardedProto: "http" })).toBe("https://pretzuri.ro/ro/p/x?a=1");
+    expect(canonicalRedirect({ ...base, host: "dev.pretzuri.ro", forwardedProto: "http", siteUrl: "https://dev.pretzuri.ro" })).toBe(
+      "https://dev.pretzuri.ro/ro/p/x?a=1",
+    );
+  });
+  it("leaves canonical, direct and foreign requests alone", () => {
+    expect(canonicalRedirect({ ...base, host: "pretzuri.ro" })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "pretzuri.ro", forwardedProto: "http", viaProxy: false })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "web:3000", forwardedProto: "http", viaProxy: false })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "dev.pretzuri.ro", siteUrl: "https://dev.pretzuri.ro" })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "www.dev.pretzuri.ro" })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "evil.example", forwardedProto: "http" })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "www.pretzuri.ro", siteUrl: undefined })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: null })).toBeNull();
+    expect(canonicalRedirect({ ...base, host: "localhost:3000", forwardedProto: "http", siteUrl: "http://localhost:3000" })).toBeNull();
   });
 });

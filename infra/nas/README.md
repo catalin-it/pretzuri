@@ -106,14 +106,22 @@ Setup (same model as before: plain DNS, Let's Encrypt in DSM, no Cloudflare prox
 | pretzuri-prod | `pretzuri.ro` | `localhost:3500` | none |
 | pretzuri-prod-www | `www.pretzuri.ro` | `localhost:3500` | none |
 | pretzuri-api-prod | `api.pretzuri.ro` | `localhost:8500` | none |
+| pretzuri-prod-http | `pretzuri.ro` (HTTP, 80) | `localhost:3500` | none |
+| pretzuri-prod-www-http | `www.pretzuri.ro` (HTTP, 80) | `localhost:3500` | none |
+| pretzuri-dev-http | `dev.pretzuri.ro` (HTTP, 80) | `localhost:3400` | LAN + home IP |
+
+   The HTTP (port 80) rules exist only for the site hosts: the app answers them with a 301 to HTTPS
+   (`src/proxy.ts`, only for requests that come through the proxy, i.e. with `X-Real-IP`), and DSM keeps serving
+   `/.well-known/acme-challenge` on them for Let's Encrypt. The API hosts get no HTTP rule (no redirect possible,
+   and API keys must not travel in clear text). `node infra/nas/dsm-reverse-proxy.mjs --yes` creates all of them.
 
    For each rule: enable HSTS; Custom Header → Create → WebSocket. The old `*-pretzuri.it-ist.ro` rules can be
    deleted once the new hosts answer (auth links in old emails then stop working, which is fine on DEV).
 4. Apply the env change: `bash infra/nas/deploy-supabase.sh <env> up` (SITE_URL, API_EXTERNAL_URL, redirect URLs)
    and `bash infra/nas/deploy-web.sh <env>` (the public URLs are build-time). PROD needs `--yes` and the founder's go.
 
-Plain-HTTP requests are not redirected by a container: browsers get HSTS after the first HTTPS visit, and DSM can
-redirect HTTP → HTTPS for the reverse-proxy hosts. If the zone moves to Cloudflare later: proxied records, SSL Full
+Plain-HTTP requests are redirected by the app (no redirect container); browsers also get HSTS after the first
+HTTPS visit. If the zone moves to Cloudflare later: proxied records, SSL Full
 (strict), "Always Use HTTPS", origin certificate for `*.pretzuri.ro, pretzuri.ro`, access profile `cloudflare-only`
 and `AUTH_RATE_LIMIT_HEADER=CF-Connecting-IP`.
 
