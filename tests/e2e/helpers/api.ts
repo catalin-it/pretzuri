@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { ANON_KEY, API_URL, MAILPIT_PASS, MAILPIT_URL, SERVICE_KEY } from "./env";
+import { ANON_KEY, API_URL, MAILPIT_PASS, MAILPIT_URL, MAILPIT_USER, SERVICE_KEY } from "./env";
 
 /** Service-role REST/RPC/Auth-admin access to DEV (tests only; the key is injected by infra/nas/e2e.sh). */
 export async function rest<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
@@ -61,7 +61,7 @@ export async function grantAdmin(userId: string) {
   });
 }
 
-const mailAuth = () => ({ Authorization: `Basic ${Buffer.from(`pretzuri:${MAILPIT_PASS}`).toString("base64")}` });
+const mailAuth = () => ({ Authorization: `Basic ${Buffer.from(`${MAILPIT_USER}:${MAILPIT_PASS}`).toString("base64")}` });
 
 export async function clearMail(email: string) {
   await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`, {

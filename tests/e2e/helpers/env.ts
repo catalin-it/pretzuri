@@ -17,5 +17,6 @@ export const API_URL = process.env.E2E_API_URL ?? "http://api-gw:8000";
 export const PUBLIC_API_URL = "https://api-dev.pretzuri.ro";
 export const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://mailpit:8025";
 export const MAILPIT_PASS = process.env.E2E_MAILPIT_PASS ?? "";
+export const MAILPIT_USER = process.env.E2E_MAILPIT_USER || "pretzuri";
 export const ANON_KEY = process.env.E2E_ANON_KEY ?? "";
 export const SERVICE_KEY = process.env.E2E_SERVICE_KEY ?? "";

@@ -28,12 +28,13 @@ set -eu
 export PATH=\$PATH:/usr/local/bin
 ENVF='$NAS_BASE/supabase/.env'
 E2E_MAILPIT_PASS=\$(grep '^MAILPIT_UI_PASS=' "\$ENVF" | cut -d= -f2-)
+E2E_MAILPIT_USER=\$(grep '^MAILPIT_UI_USER=' "\$ENVF" | cut -d= -f2-)
 E2E_ANON_KEY=\$(grep '^ANON_KEY=' "\$ENVF" | cut -d= -f2-)
 E2E_SERVICE_KEY=\$(grep '^SERVICE_ROLE_KEY=' "\$ENVF" | cut -d= -f2-)
-export E2E_MAILPIT_PASS E2E_ANON_KEY E2E_SERVICE_KEY
+export E2E_MAILPIT_PASS E2E_MAILPIT_USER E2E_ANON_KEY E2E_SERVICE_KEY
 docker run --rm --memory 1500m --ipc=host --network '$NAS_PROJECT'_default \
   -e E2E_BASE_URL=http://web:3000 -e E2E_API_URL=http://api-gw:8000 -e E2E_MAILPIT_URL=http://mailpit:8025 \
-  -e E2E_MAILPIT_PASS -e E2E_ANON_KEY -e E2E_SERVICE_KEY -e CI=1 \
+  -e E2E_MAILPIT_PASS -e E2E_MAILPIT_USER -e E2E_ANON_KEY -e E2E_SERVICE_KEY -e CI=1 \
   -v '$REMOTE':/work -w /work/tests/e2e "$IMAGE" \
   sh -c "cd /work && { [ -d node_modules/@playwright/test ] || npm install --no-audit --no-fund >/dev/null; } && cd tests/e2e && npx playwright test -c playwright.config.ts --reporter=list $ARGS"
 REMOTE_SCRIPT

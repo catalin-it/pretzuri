@@ -9,7 +9,8 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: "1"
       MP_SMTP_AUTH_ALLOW_INSECURE: "1"
       MP_MAX_MESSAGES: "500"
-      # Basic auth for the web UI + API (user "pretzuri"). Password generated on the NAS (hex, no special chars).
-      MP_UI_AUTH: "pretzuri:${MAILPIT_UI_PASS:?run remote-apply.sh to generate MAILPIT_UI_PASS}"
+      # Basic auth for the web UI + API. User from MAILPIT_UI_USER (dev.env), password MAILPIT_UI_PASS in the NAS .env
+      # (generated on first deploy; may be changed by hand there).
+      MP_UI_AUTH: "${MAILPIT_UI_USER:-pretzuri}:${MAILPIT_UI_PASS:?run remote-apply.sh to generate MAILPIT_UI_PASS}"
     ports:
       - "${MAILPIT_BIND_IP:-127.0.0.1}:${MAILPIT_UI_PORT:?set MAILPIT_UI_PORT}:8025"

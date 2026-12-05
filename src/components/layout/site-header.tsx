@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { SearchBox } from "@/components/search/search-box";
 import { getRootCategories } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
@@ -46,6 +47,7 @@ export async function SiteHeader() {
         >
           {user ? t("account") : t("signIn")}
         </Link>
+        <LanguageSwitcher />
       </div>
     </header>
   );
