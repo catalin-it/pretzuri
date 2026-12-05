@@ -229,7 +229,7 @@ test("price alerts: validation, create, edit, pause, delete, 100 cap, wrong user
   const u = await newUser("alert");
   await signInWithCode(page, u.email);
   await page.goto(`/ro/p/${sampleSlug}`);
-  await page.getByRole("button", { name: "Alertă de preț" }).click();
+  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
   const target = page.getByLabel("Preț țintă (lei)");
   const save = page.getByRole("button", { name: "Salvează alerta" });
   const dialog = page.locator("form").filter({ has: target });
@@ -252,7 +252,7 @@ test("price alerts: validation, create, edit, pause, delete, 100 cap, wrong user
   // Valid with Romanian decimal comma.
   await target.fill("1234,5");
   await save.click();
-  await expect(page.getByRole("button", { name: "Modifică alerta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Modifică alerta de preț" })).toBeVisible();
   await expect(page.getByText("Alertă activă la 1.234,50 lei")).toBeVisible();
   let rows = await rest<{ target_price: string; notify_email: boolean; is_active: boolean }[]>(
     `price_alerts?select=target_price,notify_email,is_active&user_id=eq.${u.id}`,
@@ -261,7 +261,7 @@ test("price alerts: validation, create, edit, pause, delete, 100 cap, wrong user
   expect(Number(rows[0].target_price)).toBe(1234.5);
 
   // Edit.
-  await page.getByRole("button", { name: "Modifică alerta" }).click();
+  await page.getByRole("button", { name: "Modifică alerta de preț" }).click();
   await page.getByLabel("Preț țintă (lei)").fill("999");
   await page.getByRole("button", { name: "Salvează alerta" }).click();
   await expect(page.getByText("Alertă activă la 999,00 lei")).toBeVisible();
@@ -294,12 +294,12 @@ test("price alerts: validation, create, edit, pause, delete, 100 cap, wrong user
   });
   const slugOf = async (id: number) => (await rest<{ slug: string }[]>(`products?select=slug&id=eq.${id}`))[0].slug;
   await page.goto(`/ro/p/${await slugOf(all[99])}`);
-  await page.getByRole("button", { name: "Alertă de preț" }).click();
+  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
   await page.getByLabel("Preț țintă (lei)").fill("10");
   await page.getByRole("button", { name: "Salvează alerta" }).click();
-  await expect(page.getByRole("button", { name: "Modifică alerta" })).toBeVisible(); // the 100th is fine
+  await expect(page.getByRole("button", { name: "Modifică alerta de preț" })).toBeVisible(); // the 100th is fine
   await page.goto(`/ro/p/${await slugOf(all[100])}`);
-  await page.getByRole("button", { name: "Alertă de preț" }).click();
+  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
   await page.getByLabel("Preț țintă (lei)").fill("10");
   await page.getByRole("button", { name: "Salvează alerta" }).click();
   await expect(page.getByText("Ai atins limita de 100 de alerte.")).toBeVisible();

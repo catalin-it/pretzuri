@@ -8,6 +8,26 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.7.0",
+    date: "2026-12-05",
+    items: {
+      en: [
+        "Pretzuri moves to pretzuri.ro.",
+        "Romanian is always the default language; a RO/EN switch in the header changes it.",
+        "Sign-in with email and password is now the default; you can create an account with a password, reset a forgotten password, or still sign in with an email code.",
+        "The price alert button is easier to find: \"Notify me when the price drops\" on every product page.",
+        "Plain http:// addresses now redirect to https://.",
+      ],
+      ro: [
+        "Pretzuri se mută pe pretzuri.ro.",
+        "Româna este mereu limba implicită; o schimbi din comutatorul RO/EN din antet.",
+        "Autentificarea cu email și parolă este acum cea implicită; poți crea cont cu parolă, îți poți reseta parola uitată sau poți intra în continuare cu un cod pe email.",
+        "Butonul pentru alertele de preț se găsește mai ușor: „Anunță-mă când scade prețul”, pe pagina fiecărui produs.",
+        "Adresele http:// te trimit acum automat la https://.",
+      ],
+    },
+  },
+  {
     version: "0.6.0",
     date: "2026-12-04",
     items: {

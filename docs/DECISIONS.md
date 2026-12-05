@@ -227,3 +227,19 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   for all five hosts.
 - The mail sender stays `noreply@it-ist.ro` until `pretzuri.ro` is authenticated at the SMTP provider
   (SPF/DKIM/DMARC); then switch `SMTP_ADMIN_EMAIL` / `VAPID_SUBJECT` in `infra/nas/env/*.env`.
+
+## Sign-in, staff and maintenance (2026-12-05, founder request; modelled on licitatzii)
+- Language: Romanian always default (`localeDetection: false`), RO/EN switch in the header, no `NEXT_LOCALE` cookie.
+- Sign-in: password is the default view; links to reset, email-code sign-in and sign-up (`?mod=cont-nou|resetare|cod`).
+  Sign-up = email + 16+/terms checkbox -> code -> password + confirm. Reset = code + new password. The code check and
+  the password change happen in ONE server action (`verifyCode` with a password), so a session alone can never set a
+  password. Code sign-in and reset never create accounts and answer the same for unknown addresses. Terms acceptance
+  time is stored in the auth user metadata (`terms_accepted_at`).
+- Staff roles (0037): `admin` (everything) and `moderator` (reviews, DSA notices on reviews, contact requests,
+  dashboard counters). One role per user. TOTP stays mandatory for all staff (web: aal2; DB: `staff_guard()`).
+  `/admin/staff` (admins): add by e-mail (account must exist), change role, remove; reason required (5-500 chars),
+  logged in `moderation_log` (`staff_role`); never on yourself; never removes the last admin.
+- Maintenance mode (0037): one row `site_maintenance` (message ro/en, optional start/end), set in
+  `/admin/maintenance`. Public pages answer 503 + `Retry-After` with the message from `src/proxy.ts` (status cached
+  10 s; fails open if the DB is unreachable). `/admin`, sign-in and `/cont` keep working; `/go`, `/api` and the
+  worker are unaffected. The site comes back by itself at the end time (no job needed).

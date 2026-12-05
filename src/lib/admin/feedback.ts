@@ -13,6 +13,8 @@ export const FLASH_CODES = [
   "moderated",
   "decided",
   "roleChanged",
+  "lastAdmin",
+  "noChange",
   "invalid",
   "denied",
   "notFound",

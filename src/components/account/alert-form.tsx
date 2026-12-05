@@ -88,7 +88,8 @@ export function AlertForm({
   if (!open) {
     return (
       <div className="flex flex-col gap-1">
-        <button type="button" className={BTN_SECONDARY} onClick={() => setOpen(true)} aria-expanded={false}>
+        <button type="button" className={BTN} onClick={() => setOpen(true)} aria-expanded={false}>
+          <span aria-hidden="true">🔔 </span>
           {initial ? t("editButton") : t("createButton")}
         </button>
         {initial ? (

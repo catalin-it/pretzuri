@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/admin/guard";
+import { requireStaff } from "@/lib/admin/guard";
 import { formatNumber } from "@/lib/format";
 import { formatDateTime } from "@/lib/admin/format";
 import { cls, Pill, runTone, Stat } from "@/components/admin/ui";
@@ -23,7 +23,8 @@ type Counts = Record<
 
 export default async function AdminDashboard({ params }: Props) {
   const { locale } = await params;
-  const { supabase } = await requireAdmin(locale);
+  const { supabase, role } = await requireStaff(locale);
+  const isAdmin = role === "admin";
   const loc = locale as Locale;
   const t = await getTranslations("Admin.dashboard");
   const tr = await getTranslations("Admin.runs");
@@ -45,17 +46,22 @@ export default async function AdminDashboard({ params }: Props) {
     <section className="flex flex-col gap-6">
       <h1 className={cls.h1}>{t("title")}</h1>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label={t("products")} value={n(c.products)} />
-        <Stat label={t("offers")} value={n(c.offers_active)} />
-        <Stat label={t("merchants", { active: n(c.merchants_active) })} value={n(c.merchants)} href={`${base}/merchants`} />
-        <Stat label={t("feeds")} value={n(c.feed_sources)} href={`${base}/merchants`} />
-        <Stat label={t("imports")} value={n(c.imports_pending)} />
-        <Stat label={t("matchOpen")} value={n(c.match_open)} href={`${base}/matching`} />
-        <Stat label={t("unmapped")} value={n(c.categories_unmapped)} href={`${base}/categories`} />
+        {isAdmin ? (
+          <>
+            <Stat label={t("products")} value={n(c.products)} />
+            <Stat label={t("offers")} value={n(c.offers_active)} />
+            <Stat label={t("merchants", { active: n(c.merchants_active) })} value={n(c.merchants)} href={`${base}/merchants`} />
+            <Stat label={t("feeds")} value={n(c.feed_sources)} href={`${base}/merchants`} />
+            <Stat label={t("imports")} value={n(c.imports_pending)} />
+            <Stat label={t("matchOpen")} value={n(c.match_open)} href={`${base}/matching`} />
+            <Stat label={t("unmapped")} value={n(c.categories_unmapped)} href={`${base}/categories`} />
+          </>
+        ) : null}
         <Stat label={t("reviewsPending")} value={n(c.reviews_pending)} href={`${base}/reviews`} />
         <Stat label={t("reportsOpen")} value={n(c.reports_open)} href={`${base}/reviews#reports`} />
         <Stat label={t("contactOpen")} value={n(contactRes.count ?? 0)} href={`${base}/contact`} />
       </div>
+      {isAdmin ? (
       <section aria-labelledby="runs-h" className="flex flex-col gap-2">
         <h2 id="runs-h" className={cls.h2}>
           {t("lastRuns")}
@@ -99,6 +105,7 @@ export default async function AdminDashboard({ params }: Props) {
           <p className={cls.muted}>{tr("none")}</p>
         )}
       </section>
+      ) : null}
     </section>
   );
 }

@@ -11,9 +11,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), robots: { index: false, follow: false, nocache: true } };
 }
 
-const SECTIONS = ["", "merchants", "categories", "matching", "reviews", "contact", "users", "settings"] as const;
+const SECTIONS = [
+  "",
+  "merchants",
+  "categories",
+  "matching",
+  "reviews",
+  "contact",
+  "users",
+  "staff",
+  "maintenance",
+  "settings",
+] as const;
+// What a moderator sees (migration 0037); admins see everything.
+const MODERATOR_SECTIONS: readonly string[] = ["", "reviews", "contact"];
 
-/** Admin shell. Non-admins get a 404 (the area does not reveal itself); every page re-checks with requireAdmin(). */
+/** Staff shell. Non-staff get a 404 (the area does not reveal itself); every page re-checks (requireStaff/requireAdmin). */
 export default async function AdminLayout({ children, params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -23,12 +36,14 @@ export default async function AdminLayout({ children, params }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <nav aria-label={t("label")} className="flex flex-wrap gap-2 border-b border-border-subtle pb-3 text-sm">
-        {SECTIONS.map((s) => (
+        {SECTIONS.filter((s) => ctx.role === "admin" || MODERATOR_SECTIONS.includes(s)).map((s) => (
           <a key={s} href={`/${locale}/admin${s ? `/${s}` : ""}`} className="rounded-lg px-3 py-1.5 font-semibold hover:bg-surface">
             {t(s || "dashboard")}
           </a>
         ))}
-        <span className="ml-auto self-center text-muted">{ctx.user.email}</span>
+        <span className="ml-auto self-center text-muted">
+          {ctx.user.email} · {t(`role_${ctx.role}`)}
+        </span>
       </nav>
       {children}
     </div>

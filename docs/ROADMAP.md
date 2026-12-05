@@ -51,6 +51,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 
 ## Phase 4 — Accounts & alerts
 - [x] Auth: email code + optional password (Mailpit on DEV)
+- [x] Sign-up with password, password sign-in by default, password reset (0.7.0)
 - [x] Favorites, view history (90 days), account deletion + data export (GDPR)
 - [x] Price alerts: target price, push (VAPID) + email, unsubscribe
 - [x] Merchant reviews: submit, report (DSA)
@@ -61,6 +62,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Matching queue (merge / reject / split)
 - [x] Review moderation (statement of reasons)
 - [x] Users and roles
+- [x] Staff: admin + moderator roles, `/admin/staff` with reasons and log (0037)
+- [x] Maintenance mode with message and automatic end (`/admin/maintenance`, 0037)
 
 ## Phase 6 — Legal & compliance (see docs/legal/COMPLIANCE.md)
 - [x] Legal texts for a private-individual operator (privacy, terms, cookies, legal info + DSA contact point)

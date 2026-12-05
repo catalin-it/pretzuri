@@ -2,12 +2,19 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { getSupabaseEnv, serverAuthFetch } from "./lib/supabase/env";
+import { getServerCatalogUrl, getSupabaseEnv, serverAuthFetch } from "./lib/supabase/env";
+import {
+  getMaintenanceStatus,
+  isMaintenanceExempt,
+  localeOfPath,
+  maintenanceHtml,
+  retryAfterSeconds,
+} from "./lib/maintenance/page";
 import { canonicalRedirect } from "./lib/security/canonical-host";
 import { buildCsp, generateNonce } from "./lib/security/csp";
 
 // Next.js 16 `proxy` (formerly middleware):
-//  0. canonical origin (301): www -> apex, HTTP via the reverse proxy -> HTTPS,
+//  0. canonical origin (301): www -> apex, HTTP via the reverse proxy -> HTTPS; maintenance mode (503),
 //  1. per-request CSP nonce,
 //  2. refresh the Supabase session cookies (only when a session cookie exists),
 //  3. next-intl locale routing.
@@ -25,6 +32,25 @@ export default async function proxy(request: NextRequest) {
     pathAndSearch: request.nextUrl.pathname + request.nextUrl.search,
   });
   if (canonical) return NextResponse.redirect(canonical, 301);
+
+  // Maintenance mode (admin setting, ends by itself at its end time): public pages answer 503 with the message.
+  const path = request.nextUrl.pathname;
+  if (!isMaintenanceExempt(path)) {
+    const { anonKey } = getSupabaseEnv();
+    const m = await getMaintenanceStatus(getServerCatalogUrl(), anonKey);
+    if (m.active) {
+      return new NextResponse(maintenanceHtml(m, localeOfPath(path)), {
+        status: 503,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Retry-After": String(retryAfterSeconds(m.ends_at)),
+          "X-Robots-Tag": "noindex",
+          "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        },
+      });
+    }
+  }
 
   const nonce = generateNonce();
   const csp = buildCsp({

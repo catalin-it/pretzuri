@@ -1468,20 +1468,57 @@ export type Database = {
         }
         Relationships: []
       }
+      site_maintenance: {
+        Row: {
+          enabled: boolean
+          ends_at: string | null
+          id: number
+          message_en: string
+          message_ro: string
+          starts_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          ends_at?: string | null
+          id?: number
+          message_en?: string
+          message_ro?: string
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          ends_at?: string | null
+          id?: number
+          message_en?: string
+          message_ro?: string
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
+          granted_by: string | null
           role: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          granted_by?: string | null
           role: string
           user_id: string
         }
         Update: {
           created_at?: string
+          granted_by?: string | null
           role?: string
           user_id?: string
         }
@@ -1529,6 +1566,18 @@ export type Database = {
         Returns: undefined
       }
       admin_guard: { Args: Record<PropertyKey, never>; Returns: string }
+      admin_list_staff: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          granted_at: string
+          granted_by_email: string
+          has_mfa: boolean
+          last_sign_in_at: string
+          role: string
+          user_id: string
+        }[]
+      }
       admin_list_users: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string }
         Returns: {
@@ -1572,9 +1621,23 @@ export type Database = {
         Returns: number
       }
       admin_run_feed: { Args: { p_feed_source_id: number }; Returns: boolean }
+      admin_set_maintenance: {
+        Args: {
+          p_enabled: boolean
+          p_ends_at: string
+          p_message_en: string
+          p_message_ro: string
+          p_starts_at: string
+        }
+        Returns: undefined
+      }
       admin_set_role: {
         Args: { p_grant: boolean; p_user_id: string }
         Returns: undefined
+      }
+      admin_set_staff_role: {
+        Args: { p_email: string; p_reason: string; p_role: string }
+        Returns: string
       }
       admin_setting_valid: {
         Args: { p_key: string; p_value: Json }
@@ -1583,6 +1646,17 @@ export type Database = {
       admin_split_product: {
         Args: { p_offer_ids: number[]; p_product_id: number; p_title?: string }
         Returns: Json
+      }
+      admin_staff_log: {
+        Args: { p_limit?: number }
+        Returns: {
+          actor_email: string
+          created_at: string
+          from_role: string
+          reason: string
+          target_email: string
+          to_role: string
+        }[]
       }
       admin_update_settings: { Args: { p_values: Json }; Returns: number }
       category_subtree: { Args: { p_path: string }; Returns: number[] }
@@ -1640,11 +1714,22 @@ export type Database = {
       expire_stale_offers: { Args: Record<PropertyKey, never>; Returns: number }
       f_unaccent: { Args: { "": string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       kick_alerts_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      maintenance_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          ends_at: string
+          message_en: string
+          message_ro: string
+        }[]
+      }
       mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
+      my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       norm_text: { Args: { "": string }; Returns: string }
       offer_lowest_30d: { Args: { p_offer_id: number }; Returns: number }
       pending_contact_notifications: {
@@ -1751,6 +1836,7 @@ export type Database = {
         }[]
       }
       slugify: { Args: { p: string }; Returns: string }
+      staff_guard: { Args: Record<PropertyKey, never>; Returns: string }
       submit_contact_request: {
         Args: {
           p_category: string

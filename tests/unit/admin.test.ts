@@ -136,3 +136,72 @@ describe("settings", () => {
     expect(formatBytes(2147483648, "en")).toBe("2 GB");
   });
 });
+
+import { bucharestLocalToIso, isoToBucharestLocal } from "@/lib/admin/time";
+import { maintenanceSchema, staffRoleSchema } from "@/lib/admin/schemas";
+import { isMaintenanceExempt, localeOfPath, maintenanceHtml, retryAfterSeconds } from "@/lib/maintenance/page";
+
+describe("Bucharest datetime-local", () => {
+  it("converts wall time to UTC across DST", () => {
+    expect(bucharestLocalToIso("2026-12-05T22:00")).toBe("2026-12-05T20:00:00.000Z"); // EET +2
+    expect(bucharestLocalToIso("2026-07-01T12:30")).toBe("2026-07-01T09:30:00.000Z"); // EEST +3
+    expect(bucharestLocalToIso("")).toBeNull();
+    expect(bucharestLocalToIso("2026-13-01T10:00")).toBeNull();
+    expect(bucharestLocalToIso("bad")).toBeNull();
+  });
+  it("round-trips", () => {
+    expect(isoToBucharestLocal("2026-12-05T20:00:00.000Z")).toBe("2026-12-05T22:00");
+    expect(isoToBucharestLocal("2026-07-01T09:30:00Z")).toBe("2026-07-01T12:30");
+    expect(isoToBucharestLocal(null)).toBe("");
+  });
+});
+
+describe("staff and maintenance forms", () => {
+  it("validates staff role changes", () => {
+    expect(staffRoleSchema.safeParse({ email: " A@B.ro ", role: "moderator", reason: "ajută la recenzii" }).data?.email).toBe("a@b.ro");
+    expect(staffRoleSchema.safeParse({ email: "a@b.ro", role: "owner", reason: "motiv bun" }).success).toBe(false);
+    expect(staffRoleSchema.safeParse({ email: "a@b.ro", role: "none", reason: "x" }).success).toBe(false);
+  });
+  it("validates maintenance settings", () => {
+    const ok = maintenanceSchema.safeParse({ enabled: "on", message_ro: "Revenim", starts_at: "", ends_at: "2026-12-05T22:00" });
+    expect(ok.success).toBe(true);
+    expect(ok.data).toMatchObject({ enabled: true, starts_at: null, ends_at: "2026-12-05T20:00:00.000Z", message_en: "" });
+    expect(maintenanceSchema.safeParse({ enabled: "on", message_ro: "" }).success).toBe(false); // message required when on
+    expect(maintenanceSchema.safeParse({ message_ro: "" }).data?.enabled).toBe(false);
+    expect(
+      maintenanceSchema.safeParse({ message_ro: "x", starts_at: "2026-12-05T22:00", ends_at: "2026-12-05T21:00" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("maintenance page", () => {
+  const status = { active: true, message_ro: "Lucrăm la <server>.\n\nRevenim.", message_en: "", ends_at: "2026-12-05T20:00:00Z" };
+  it("exempts admin, sign-in and account only", () => {
+    expect(isMaintenanceExempt("/ro/admin")).toBe(true);
+    expect(isMaintenanceExempt("/en/admin/maintenance")).toBe(true);
+    expect(isMaintenanceExempt("/ro/autentificare")).toBe(true);
+    expect(isMaintenanceExempt("/ro/cont/alerte")).toBe(true);
+    expect(isMaintenanceExempt("/ro")).toBe(false);
+    expect(isMaintenanceExempt("/ro/administrator")).toBe(false);
+    expect(isMaintenanceExempt("/ro/p/telefon")).toBe(false);
+    expect(localeOfPath("/en/p/x")).toBe("en");
+    expect(localeOfPath("/")).toBe("ro");
+  });
+  it("renders an escaped message, falls back to Romanian, shows the end time", () => {
+    const ro = maintenanceHtml(status, "ro");
+    expect(ro).toContain("Lucrăm la &lt;server&gt;.");
+    expect(ro).toContain("<p>Revenim.</p>");
+    expect(ro).toContain("22:00");
+    const en = maintenanceHtml({ ...status, ends_at: null }, "en");
+    expect(en).toContain('lang="en"');
+    expect(en).toContain("Lucrăm la"); // no English text -> Romanian message
+    expect(en).toContain("We will be back soon.");
+  });
+  it("computes Retry-After", () => {
+    const now = Date.parse("2026-12-05T19:00:00Z");
+    expect(retryAfterSeconds("2026-12-05T20:00:00Z", now)).toBe(3600);
+    expect(retryAfterSeconds("2026-12-05T19:00:10Z", now)).toBe(60);
+    expect(retryAfterSeconds("2026-12-09T19:00:00Z", now)).toBe(86_400);
+    expect(retryAfterSeconds(null, now)).toBe(3600);
+  });
+});

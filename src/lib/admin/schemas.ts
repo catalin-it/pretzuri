@@ -1,5 +1,6 @@
 import "@/lib/zod-setup";
 import { z } from "zod";
+import { bucharestLocalToIso } from "./time";
 
 /** Admin form validation (server actions parse FormData with these; the DB RPCs validate again). */
 
@@ -168,3 +169,41 @@ export const handleContactSchema = z.object({
   status: z.enum(["answered", "rejected"]),
   note: z.string().trim().max(2000).optional().transform((v) => v || null),
 });
+
+// Staff -------------------------------------------------------------------------------------------------------
+
+export const STAFF_ROLES = ["admin", "moderator"] as const;
+export const staffRoleSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  role: z.enum(["admin", "moderator", "none"]),
+  reason: z.string().trim().min(5).max(500),
+});
+
+// Maintenance -------------------------------------------------------------------------------------------------
+
+const localDateTime = z
+  .string()
+  .trim()
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    const iso = bucharestLocalToIso(v);
+    if (!iso) {
+      ctx.addIssue({ code: "custom", message: "datetime" });
+      return z.NEVER;
+    }
+    return iso;
+  });
+
+export const maintenanceSchema = z
+  .object({
+    enabled: z
+      .string()
+      .optional()
+      .transform((v) => v === "on" || v === "1"),
+    message_ro: z.string().trim().max(1000).default(""),
+    message_en: z.string().trim().max(1000).default(""),
+    starts_at: localDateTime.default(""),
+    ends_at: localDateTime.default(""),
+  })
+  .refine((m) => !m.starts_at || !m.ends_at || m.ends_at > m.starts_at, { path: ["ends_at"] })
+  .refine((m) => !m.enabled || m.message_ro.length > 0, { path: ["message_ro"] });

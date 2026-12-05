@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { Json } from "@/lib/database.types";
-import { requireAdminAction, type AdminContext } from "./guard";
+import { requireAdminAction, requireStaffAction, type AdminContext } from "./guard";
 import { type FlashCode, flashForDbError, safeAdminBack, withFlash } from "./feedback";
 import {
   decideReportSchema,
@@ -14,7 +14,9 @@ import {
   parseIdList,
   parseSettingsForm,
   SETTING_KEYS,
+  maintenanceSchema,
   splitSchema,
+  staffRoleSchema,
 } from "./schemas";
 
 /**
@@ -53,6 +55,13 @@ function finishDb(form: FormData, error: DbError, okCode: FlashCode, path?: stri
 
 async function guard(form: FormData): Promise<AdminContext> {
   const ctx = await requireAdminAction();
+  if (!ctx) finish(form, "err", "denied");
+  return ctx;
+}
+
+/** Moderation actions (reviews, DSA notices, contact requests): admins and moderators. */
+async function staffGuard(form: FormData): Promise<AdminContext> {
+  const ctx = await requireStaffAction();
   if (!ctx) finish(form, "err", "denied");
   return ctx;
 }
@@ -211,7 +220,7 @@ export async function splitProduct(form: FormData) {
 // Reviews -----------------------------------------------------------------------------------------------------
 
 export async function moderateReview(form: FormData) {
-  const ctx = await guard(form);
+  const ctx = await staffGuard(form);
   const parsed = moderateReviewSchema.safeParse(fields(form));
   if (!parsed.success) finish(form, "err", "invalid");
   const { error } = await ctx.supabase.rpc("admin_moderate_review", {
@@ -223,7 +232,7 @@ export async function moderateReview(form: FormData) {
 }
 
 export async function decideReport(form: FormData) {
-  const ctx = await guard(form);
+  const ctx = await staffGuard(form);
   const parsed = decideReportSchema.safeParse(fields(form));
   if (!parsed.success) finish(form, "err", "invalid");
   const { error } = await ctx.supabase.rpc("admin_decide_report", {
@@ -238,7 +247,7 @@ export async function decideReport(form: FormData) {
 // Contact requests --------------------------------------------------------------------------------------------
 
 export async function handleContact(form: FormData) {
-  const ctx = await guard(form);
+  const ctx = await staffGuard(form);
   const parsed = handleContactSchema.safeParse(fields(form));
   if (!parsed.success) finish(form, "err", "invalid");
   const { error } = await ctx.supabase
@@ -257,6 +266,40 @@ export async function setAdminRole(form: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === ctx.user.id) finish(form, "err", "refused");
   const { error } = await ctx.supabase.rpc("admin_set_role", { p_user_id: userId, p_grant: str(form, "grant") === "1" });
   finishDb(form, error, "roleChanged");
+}
+
+// Staff -------------------------------------------------------------------------------------------------------
+
+export async function setStaffRole(form: FormData) {
+  const ctx = await guard(form);
+  const parsed = staffRoleSchema.safeParse(fields(form));
+  if (!parsed.success) finish(form, "err", "invalid");
+  if (ctx.user.email && parsed.data.email.toLowerCase() === ctx.user.email.toLowerCase()) finish(form, "err", "refused");
+  const { error } = await ctx.supabase.rpc("admin_set_staff_role", {
+    p_email: parsed.data.email,
+    p_role: parsed.data.role === "none" ? (null as unknown as string) : parsed.data.role,
+    p_reason: parsed.data.reason,
+  });
+  if (error?.message.includes("last admin")) finish(form, "err", "lastAdmin");
+  if (error?.message.includes("no change")) finish(form, "err", "noChange");
+  finishDb(form, error, "roleChanged");
+}
+
+// Maintenance -------------------------------------------------------------------------------------------------
+
+export async function saveMaintenance(form: FormData) {
+  const ctx = await guard(form);
+  const parsed = maintenanceSchema.safeParse(fields(form));
+  if (!parsed.success) finish(form, "err", "invalid");
+  const m = parsed.data;
+  const { error } = await ctx.supabase.rpc("admin_set_maintenance", {
+    p_enabled: m.enabled,
+    p_message_ro: m.message_ro,
+    p_message_en: m.message_en,
+    p_starts_at: m.starts_at as unknown as string,
+    p_ends_at: m.ends_at as unknown as string,
+  });
+  finishDb(form, error, "saved");
 }
 
 // Settings ----------------------------------------------------------------------------------------------------

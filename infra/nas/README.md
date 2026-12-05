@@ -25,9 +25,9 @@ compose projects `pretzuri-dev`, `pretzuri-dev-web`, `pretzuri-dev-worker` (and 
 DEV runs only while we work; PROD (when deployed) runs permanently with `restart: unless-stopped`.
 
 ## Admin access (bootstrap)
-The admin role is never self-service. The first admin (the founder) is granted by SQL; later admins can be granted
-or revoked in `/ro/admin/users` (never your own role).
-1. Create the account normally: sign in once at `/ro/autentificare` with the email code (DEV mail: Mailpit).
+Staff roles are never self-service. The first admin (the founder) is granted by SQL; afterwards admins manage staff
+(admin / moderator, reason required, logged) in `/ro/admin/staff` (never their own role, never the last admin).
+1. Create the account normally: `/ro/autentificare?mod=cont-nou` (DEV mail: Mailpit, `http://192.168.0.111:8425`).
 2. Grant the role (DEV shown; PROD needs `prod --yes` and the founder's explicit go):
    ```bash
    echo "insert into public.user_roles (user_id, role)

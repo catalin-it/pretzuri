@@ -155,7 +155,11 @@ export default async function ProductPage({ params }: Props) {
                 initial={userState?.alert ?? null}
               />
             ) : (
-              <a href={loginHref(returnTo)} className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-surface">
+              <a
+                href={loginHref(returnTo)}
+                className="rounded-lg bg-accent px-4 py-2 font-semibold text-accent-contrast hover:bg-accent-hover"
+              >
+                <span aria-hidden="true">🔔 </span>
                 {t("alert")}
               </a>
             )}

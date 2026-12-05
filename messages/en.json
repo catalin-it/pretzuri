@@ -170,7 +170,7 @@
     "priceRange": "From {low} to {high} ({count, plural, one {# offer} other {# offers}})",
     "lowest30": "Lowest price in the last 30 days, all shops: {price}",
     "favorite": "Add to favorites",
-    "alert": "Price alert",
+    "alert": "Notify me when the price drops",
     "offersTitle": "{count, plural, =0 {Offers} one {# offer} other {# offers}}",
     "rankingNote": "Offers are ordered by total price (price + shipping). Commissions do not affect the order.",
     "rankingLink": "How we rank",
@@ -639,8 +639,8 @@
     "resumeLabel": "Resume the alert for {title}",
     "delete": "Delete",
     "deleteLabel": "Delete the alert for {title}",
-    "createButton": "Price alert",
-    "editButton": "Edit alert",
+    "createButton": "Notify me when the price drops",
+    "editButton": "Edit price alert",
     "activeSummary": "Alert active at {price}",
     "pausedSummary": "Alert paused",
     "createTitle": "Tell me when the price drops",
@@ -704,7 +704,11 @@
       "reviews": "Reviews",
       "users": "Users",
       "settings": "Settings",
-      "contact": "Contact"
+      "contact": "Contact",
+      "staff": "Staff",
+      "maintenance": "Maintenance",
+      "role_admin": "admin",
+      "role_moderator": "moderator"
     },
     "flash": {
       "saved": "Saved.",
@@ -724,7 +728,9 @@
       "notFound": "Not found.",
       "refused": "Not allowed in this state.",
       "duplicate": "Already exists (duplicate value).",
-      "failed": "The operation failed. Try again."
+      "failed": "The operation failed. Try again.",
+      "lastAdmin": "You cannot remove the last administrator.",
+      "noChange": "The user already has this role."
     },
     "common": {
       "active": "Active",
@@ -981,6 +987,53 @@
       "answered": "Answered",
       "rejected": "Rejected",
       "done": "Recently handled requests"
+    },
+    "staff": {
+      "title": "Staff",
+      "intro": "Who runs the site. Administrators can do everything; moderators handle reviews, DSA notices and contact requests. Everyone must use two-factor authentication (TOTP). Every change needs a reason and is logged.",
+      "email": "Email",
+      "role": "Role",
+      "mfa": "2FA",
+      "since": "Since",
+      "change": "Change role",
+      "you": "you",
+      "notYourself": "You cannot change your own role.",
+      "role_admin": "Administrator",
+      "role_moderator": "Moderator",
+      "role_none": "no role",
+      "remove": "Remove from staff",
+      "reason": "Reason (required)",
+      "apply": "Apply",
+      "mfaOn": "on",
+      "mfaOff": "not set up",
+      "by": "by {email}",
+      "addTitle": "Add a member",
+      "addIntro": "The person must already have an account on the site (with this email address). On their first visit to the admin area they are asked to set up a TOTP code.",
+      "add": "Add to staff",
+      "logTitle": "Role change log",
+      "logEmpty": "No changes yet.",
+      "when": "When",
+      "who": "Who",
+      "roleChange": "Role"
+    },
+    "maintenance": {
+      "title": "Maintenance mode",
+      "intro": "While maintenance mode is active, visitors only see the message below (HTTP 503, search engines come back later). The admin area and sign-in keep working. Feed imports and alerts keep running.",
+      "status": "Status:",
+      "state_active": "active now",
+      "state_scheduled": "scheduled",
+      "state_off": "off",
+      "from": "from {date}",
+      "until": "until {date}",
+      "enabled": "Turn on maintenance mode",
+      "messageRo": "Message shown (Romanian, required)",
+      "messageEn": "Message shown (English; empty = the Romanian message)",
+      "startsAt": "Starts at (optional)",
+      "startsHint": "Empty = now. Romanian time.",
+      "endsAt": "Ends at (optional)",
+      "endsHint": "At this time the site comes back by itself. Empty = until you turn it off here.",
+      "note": "The end time is also shown in the message for visitors.",
+      "save": "Save"
     }
   },
   "LegalOperator": {
@@ -1142,5 +1195,11 @@
     "error_invalid": "Please check: your name, a valid email address and a reason of at least 20 characters.",
     "error_rate_limited": "You have already sent several requests. Please try again tomorrow.",
     "error_server": "The request could not be sent. Please try again later."
+  },
+  "Maintenance": {
+    "title": "Pretzuri is under maintenance",
+    "until": "We expect to be back around {time}.",
+    "soon": "We will be back soon.",
+    "fallback": "We are doing some maintenance. Thank you for your patience!"
   }
 }

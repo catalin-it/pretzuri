@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/admin/guard";
+import { requireStaff } from "@/lib/admin/guard";
 import { decideReport, moderateReview } from "@/lib/admin/actions";
 import { formatDateTime } from "@/lib/admin/format";
 import { cls, Flash, FormContext, Pill, type SearchParams } from "@/components/admin/ui";
@@ -15,7 +15,7 @@ const LIMIT = 50;
 export default async function AdminReviews({ params, searchParams }: Props) {
   const { locale } = await params;
   const sp = await searchParams;
-  const { supabase } = await requireAdmin(locale);
+  const { supabase } = await requireStaff(locale);
   const loc = locale as Locale;
   const t = await getTranslations("Admin.reviews");
   const back = `/${locale}/admin/reviews`;

@@ -170,7 +170,7 @@
     "priceRange": "Între {low} și {high} ({count, plural, one {# ofertă} few {# oferte} other {# de oferte}})",
     "lowest30": "Cel mai mic preț din ultimele 30 de zile, toate magazinele: {price}",
     "favorite": "Adaugă la favorite",
-    "alert": "Alertă de preț",
+    "alert": "Anunță-mă când scade prețul",
     "offersTitle": "{count, plural, =0 {Oferte} one {# ofertă} few {# oferte} other {# de oferte}}",
     "rankingNote": "Ofertele sunt ordonate după prețul total (preț + livrare). Comisioanele nu influențează ordinea.",
     "rankingLink": "Cum ordonăm",
@@ -639,8 +639,8 @@
     "resumeLabel": "Pornește alerta pentru {title}",
     "delete": "Șterge",
     "deleteLabel": "Șterge alerta pentru {title}",
-    "createButton": "Alertă de preț",
-    "editButton": "Modifică alerta",
+    "createButton": "Anunță-mă când scade prețul",
+    "editButton": "Modifică alerta de preț",
     "activeSummary": "Alertă activă la {price}",
     "pausedSummary": "Alertă oprită",
     "createTitle": "Anunță-mă când prețul scade",
@@ -704,7 +704,11 @@
       "reviews": "Recenzii",
       "users": "Utilizatori",
       "settings": "Setări",
-      "contact": "Contact"
+      "contact": "Contact",
+      "staff": "Staff",
+      "maintenance": "Mentenanță",
+      "role_admin": "admin",
+      "role_moderator": "moderator"
     },
     "flash": {
       "saved": "Salvat.",
@@ -724,7 +728,9 @@
       "notFound": "Nu a fost găsit.",
       "refused": "Operațiunea nu este permisă în această stare.",
       "duplicate": "Există deja (valoare duplicată).",
-      "failed": "Operațiunea a eșuat. Încearcă din nou."
+      "failed": "Operațiunea a eșuat. Încearcă din nou.",
+      "lastAdmin": "Nu poți elimina ultimul administrator.",
+      "noChange": "Utilizatorul are deja acest rol."
     },
     "common": {
       "active": "Activ",
@@ -981,6 +987,53 @@
       "answered": "Am răspuns",
       "rejected": "Respinsă",
       "done": "Ultimele cereri rezolvate"
+    },
+    "staff": {
+      "title": "Staff",
+      "intro": "Cine administrează site-ul. Administratorii au acces la tot; moderatorii se ocupă de recenzii, sesizările DSA și cererile de contact. Toți trebuie să folosească autentificarea în doi pași (TOTP). Fiecare schimbare cere un motiv și rămâne în jurnal.",
+      "email": "Email",
+      "role": "Rol",
+      "mfa": "2FA",
+      "since": "Din",
+      "change": "Schimbă rolul",
+      "you": "tu",
+      "notYourself": "Nu îți poți schimba propriul rol.",
+      "role_admin": "Administrator",
+      "role_moderator": "Moderator",
+      "role_none": "fără rol",
+      "remove": "Elimină din staff",
+      "reason": "Motivul (obligatoriu)",
+      "apply": "Aplică",
+      "mfaOn": "activă",
+      "mfaOff": "neconfigurată",
+      "by": "de {email}",
+      "addTitle": "Adaugă un membru",
+      "addIntro": "Persoana trebuie să aibă deja cont pe site (cu această adresă de email). La prima intrare în administrare i se cere să configureze codul TOTP.",
+      "add": "Adaugă în staff",
+      "logTitle": "Jurnalul modificărilor de rol",
+      "logEmpty": "Nicio modificare încă.",
+      "when": "Când",
+      "who": "Cine",
+      "roleChange": "Rol"
+    },
+    "maintenance": {
+      "title": "Mod mentenanță",
+      "intro": "Cât timp modul de mentenanță este activ, vizitatorii văd doar mesajul de mai jos (răspuns HTTP 503, motoarele de căutare revin mai târziu). Administrarea și autentificarea funcționează în continuare. Importurile de feeduri și alertele continuă să ruleze.",
+      "status": "Stare:",
+      "state_active": "activ acum",
+      "state_scheduled": "programat",
+      "state_off": "oprit",
+      "from": "de la {date}",
+      "until": "până la {date}",
+      "enabled": "Activează modul de mentenanță",
+      "messageRo": "Mesajul afișat (română, obligatoriu)",
+      "messageEn": "Mesajul afișat (engleză; gol = mesajul în română)",
+      "startsAt": "Începe la (opțional)",
+      "startsHint": "Gol = imediat. Ora României.",
+      "endsAt": "Se termină la (opțional)",
+      "endsHint": "La această oră site-ul revine automat. Gol = până îl oprești de aici.",
+      "note": "Ora de final apare și în mesajul pentru vizitatori.",
+      "save": "Salvează"
     }
   },
   "LegalOperator": {
@@ -1142,5 +1195,11 @@
     "error_invalid": "Verifică datele: numele, o adresă de email validă și un motiv de cel puțin 20 de caractere.",
     "error_rate_limited": "Ai trimis deja mai multe cereri. Încearcă din nou mâine.",
     "error_server": "Cererea nu a putut fi trimisă. Încearcă din nou mai târziu."
+  },
+  "Maintenance": {
+    "title": "Pretzuri este în mentenanță",
+    "until": "Revenim în jurul orei {time}.",
+    "soon": "Revenim în curând.",
+    "fallback": "Facem lucrări de întreținere. Mulțumim pentru răbdare!"
   }
 }
