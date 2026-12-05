@@ -84,6 +84,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   their meaning (migration 0039, 0.9.0)
 - [x] Mobile header: two rows from 360 px, one row from 768 px (0.9.1)
 - [x] Skip-to-content link (WCAG 2.4.1), focus visible on every control (checked by keyboard walk) (0.9.2)
+- [x] DSA emails: receipt + decision to the reporter (art. 16), statement of reasons to the review author (art. 17)
+  (migrations 0040-0041, 0.10.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

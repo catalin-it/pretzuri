@@ -20,6 +20,7 @@ import { loginHref } from "@/lib/auth/links";
 import {
   contactNotifyMessage,
   emailMessage,
+  noticeMessage,
   formatLei,
   isAllowedPushEndpoint,
   pushPayload,
@@ -285,5 +286,73 @@ describe("contact notification email", () => {
     expect(contactNotifyMessage([{ id: 1, category: "other", created_at: "2026-12-04T10:00:00Z" }], "x").subject).toBe(
       "Pretzuri: o cerere de contact nouă",
     );
+  });
+});
+
+describe("DSA notification emails", () => {
+  const base = {
+    id: 9,
+    locale: "ro",
+    merchant_name: "Shop <X>",
+    reason: "fake",
+    outcome: null,
+    decision: null,
+    report_id: 41,
+    created_at: "2026-12-06T10:00:00Z",
+  } as const;
+
+  it("receipt: reference, shop, reason label, no decision", () => {
+    const m = noticeMessage({ ...base, kind: "dsa_receipt" }, "https://dev.pretzuri.ro/");
+    expect(m.subject).toBe("Am primit raportarea ta #41");
+    expect(m.text).toContain("magazinului Shop <X>");
+    expect(m.text).toContain("recenzie falsă sau înșelătoare");
+    expect(m.text).toContain("06.12.2026");
+    expect(m.text).not.toContain("Motivare");
+  });
+
+  it("decision to the reporter: outcome, reasons, redress, English", () => {
+    const m = noticeMessage(
+      { ...base, kind: "dsa_decision", outcome: "dismissed", decision: "No breach found.", locale: "en" },
+      "https://x.test",
+    );
+    expect(m.subject).toBe("Decision on your report #41");
+    expect(m.text).toContain("we kept the review");
+    expect(m.text).toContain("Reasons: No breach found.");
+    expect(m.text).toContain("https://x.test/en/contact");
+    expect(m.text).toContain("DSA art. 21");
+    const a = noticeMessage(
+      { ...base, kind: "dsa_decision", outcome: "actioned", decision: "Fals.", review_removed: true },
+      "https://x.test",
+    );
+    expect(a.text).toContain("am eliminat recenzia");
+    expect(a.text).toContain("Motivare: Fals.");
+    const kept = noticeMessage({ ...base, kind: "dsa_decision", outcome: "actioned", decision: "Fals." }, "https://x.test");
+    expect(kept.text).toContain("recenzia nu a fost eliminată");
+    // Feed-supplied shop names cannot break the subject line.
+    const evil = noticeMessage({ ...base, kind: "dsa_receipt", merchant_name: "Evil\r\nBcc: x@y" }, "https://x.test");
+    expect(evil.subject).not.toMatch(/[\r\n]/);
+    expect(evil.text).toContain("Evil Bcc: x@y");
+  });
+
+  it("statement of reasons to the author: removed vs rejected, ground and redress", () => {
+    const r = noticeMessage(
+      { ...base, kind: "review_decision", report_id: null, reason: null, outcome: "removed", decision: "Date personale." },
+      "https://x.test",
+    );
+    expect(r.subject).toBe("Recenzia ta pentru Shop <X> a fost eliminată");
+    expect(r.text).toContain("Motivare: Date personale.");
+    expect(r.text).toContain("https://x.test/ro/termeni");
+    expect(r.text).toContain("#N9");
+    expect(r.text).toContain("verificării noastre, nu unei raportări");
+    expect(r.text).toContain("permanent, pentru toți vizitatorii");
+    const viaNotice = noticeMessage(
+      { ...base, kind: "review_decision", reason: "illegal", outcome: "removed", decision: "Ilegal.", via_notice: true },
+      "https://x.test",
+    );
+    expect(viaNotice.text).toContain("a urmat unei raportări făcute de un alt utilizator (motiv indicat: conținut ilegal)");
+    expect(viaNotice.text).toContain("Temei: conținut ilegal");
+    const j = noticeMessage({ ...base, kind: "review_decision", outcome: "rejected", locale: "en" }, "https://x.test");
+    expect(j.subject).toBe("Your review of Shop <X> was not published");
+    expect(j.text).not.toMatch(/\n\n\n/);
   });
 });

@@ -54,3 +54,14 @@ removed (the texts are the operator's current version, pending lawyer review).
     system) once affiliate commissions are earned (linked to #13)? Meanwhile the terms offer re-review by email,
     art. 21 out-of-court bodies and courts. (c) If Cloudflare proxying is enabled later, add Cloudflare as a processor
     with US transfer wording.
+17. **DSA emails (0.10.0, 2026-12-06):** the receipt/decision emails to reporters and the statement-of-reasons email
+    to review authors (texts in `supabase/functions/alerts-dispatch/text.ts`, `noticeMessage`) were written by the
+    agent from DSA art. 16-17. Lawyer to confirm the wording, the redress list (re-review by contact form, art. 21
+    bodies, courts; art. 20 internal complaint system depends on #16b), and the 180-day retention of the email queue.
+    Also (security-gdpr review, 2026-12-06): (a) art. 17(3)(d) asks for the legal provision when content is removed
+    as illegal; the email now says "illegal content (as reported) and our terms" — does staff have to cite the
+    exact provision? (b) Queue rows are deleted with the account (FK cascade), so the proof of notice handling goes
+    with it: may we keep them after deletion (GDPR art. 17(3)(b)/(e)), and is 180 days enough given the 6-month
+    window of art. 20? Should they appear in the art. 15 data export? (c) Micro-enterprise exemptions (art. 19:
+    art. 20 internal complaints, art. 24(5) transparency database). (d) Legal basis of the author email: art.
+    6(1)(c) legal obligation or 6(1)(b) contract?

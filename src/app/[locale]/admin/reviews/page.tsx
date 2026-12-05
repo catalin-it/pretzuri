@@ -128,6 +128,7 @@ export default async function AdminReviews({ params, searchParams }: Props) {
               </fieldset>
               <label className={cls.label}>
                 {t("decisionReason")}
+                <span className="text-xs font-normal text-muted">{t("decisionReasonHint")}</span>
                 <textarea name="reason" required minLength={10} maxLength={2000} rows={2} className={cls.input} />
               </label>
               <button type="submit" className={`${cls.btn} self-start`}>

@@ -6,7 +6,14 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import webpush from "npm:web-push@3.6.7";
 import nodemailer from "npm:nodemailer@7.0.10";
 import { z } from "npm:zod@3.25.76";
-import { contactNotifyMessage, emailMessage, isAllowedPushEndpoint, pushPayload, timingSafeEqual } from "./text.ts";
+import {
+  contactNotifyMessage,
+  emailMessage,
+  isAllowedPushEndpoint,
+  noticeMessage,
+  pushPayload,
+  timingSafeEqual,
+} from "./text.ts";
 
 const BATCH_SIZE = 50;
 const MAX_PER_INVOCATION = 500;
@@ -34,6 +41,20 @@ const Sub = z.object({
   endpoint: z.string(),
   p256dh: z.string().min(1),
   auth: z.string().min(1),
+});
+const Notice = z.object({
+  id: z.union([z.number(), z.string()]).transform(Number),
+  kind: z.enum(["dsa_receipt", "dsa_decision", "review_decision"]),
+  email: z.string().nullable(),
+  locale: z.string().nullable(),
+  merchant_name: z.string(),
+  reason: z.string().nullable(),
+  outcome: z.string().nullable(),
+  decision: z.string().nullable(),
+  report_id: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
+  created_at: z.string(),
+  via_notice: z.boolean().optional(),
+  review_removed: z.boolean().optional(),
 });
 const Pending = z.object({
   id: z.union([z.number(), z.string()]).transform(Number),
@@ -196,7 +217,8 @@ Deno.serve(async (req: Request) => {
     }
   }
   const contact = await notifyContact(supabase, transport);
-  return json({ ...totals, contact });
+  const notices = await sendNotices(supabase, transport);
+  return json({ ...totals, contact, notices });
 });
 
 // One summary email per run for contact requests not yet notified (migration 0036). Marked only after sending.
@@ -227,4 +249,54 @@ async function notifyContact(
   const { error: mErr } = await supabase.rpc("mark_contact_notified", { p_ids: parsed.data.map((r) => r.id) });
   if (mErr) console.error("mark_contact_notified failed", mErr.code ?? "");
   return parsed.data.length;
+}
+
+// DSA notifications (migration 0040): receipt / decision to reporters, statement of reasons to review authors.
+// Without SMTP the rows stay pending (and are retried by the cron kick once SMTP works).
+async function sendNotices(
+  supabase: ReturnType<typeof createClient>,
+  transport: Transport | null,
+): Promise<number | string> {
+  if (!transport) return "off";
+  let sent = 0;
+  for (let round = 0; round < 10; round++) {
+    const { data, error } = await supabase.rpc("claim_notification_outbox", { p_limit: BATCH_SIZE });
+    if (error) {
+      console.error("claim_notification_outbox failed", error.code ?? "");
+      return "error";
+    }
+    const parsed = z.array(Notice).safeParse(data ?? []);
+    if (!parsed.success) {
+      console.error("claim_notification_outbox returned an unexpected shape");
+      return "bad_batch";
+    }
+    if (parsed.data.length === 0) break;
+    let failed = false;
+    for (const row of parsed.data) {
+      let result: "sent" | "skipped" | "retry" = "skipped";
+      if (row.email) {
+        const mail = noticeMessage(row, SITE_URL);
+        try {
+          await transport.sendMail({
+            from: { name: SMTP_SENDER_NAME, address: SMTP_FROM },
+            to: row.email,
+            subject: mail.subject,
+            text: mail.text,
+          });
+          sent++;
+          result = "sent";
+        } catch (e) {
+          result = "retry";
+          failed = true;
+          console.error("notice email failed", (e as { responseCode?: number }).responseCode ?? "");
+        }
+      }
+      // No address: nothing to send, the row is closed as skipped (not as sent).
+      const { error: cErr } = await supabase.rpc("complete_notification_outbox", { p_id: row.id, p_result: result });
+      if (cErr) console.error("complete_notification_outbox failed", cErr.code ?? "");
+    }
+    // SMTP trouble: leave the retries to the next run instead of burning the attempts now.
+    if (failed) break;
+  }
+  return sent;
 }

@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "./helpers/fixtures";
-import { createUser, deleteUser, rest, type TestUser } from "./helpers/api";
+import { createUser, deleteUser, rest, waitMail, type TestUser } from "./helpers/api";
 import { adminPage, createAdminSession, proxiedContext, type AdminSession } from "./helpers/admin";
 import { signInWithCode } from "./helpers/ui";
 
@@ -167,6 +167,7 @@ test("product page: split offers into a new product, refuse moving all, manual m
 });
 
 test("review moderation: approve, reject needs a statement of reasons, author sees it", async ({ browser }) => {
+  test.setTimeout(240_000); // waits for DSA emails
   const author = await createUser("mod-author");
   users.push(author);
   const [r1] = await rest<Row[]>("reviews", {
@@ -202,6 +203,11 @@ test("review moderation: approve, reject needs a statement of reasons, author se
   await expect(page.getByRole("status")).toContainText("Recenzia a fost respinsă; motivarea a fost salvată.");
   const [rej] = await rest<{ status: string; moderation_reason: string }[]>(`reviews?select=status,moderation_reason&id=eq.${r2.id}`);
   expect(rej).toEqual({ status: "rejected", moderation_reason: "Conține afirmații nedovedite despre magazin." });
+  // ... and gets the statement of reasons by email (DSA art. 17).
+  const sor = await waitMail(author2.email, { subject: /a fost respinsă/, timeoutMs: 90_000 });
+  expect(sor.Text).toContain("Motivare: Conține afirmații nedovedite despre magazin.");
+  expect(sor.Text).toContain("art. 21 DSA");
+  expect(sor.Text).toContain("verificării noastre, nu unei raportări");
 
   // The author sees the status and the reason (DSA statement of reasons).
   const actx = await proxiedContext(browser);
@@ -214,6 +220,7 @@ test("review moderation: approve, reject needs a statement of reasons, author se
 });
 
 test("DSA reports: dismiss and action (removing the review) both need reasons", async () => {
+  test.setTimeout(240_000); // waits for DSA emails
   const author = await createUser("rep-author");
   const reporter = await createUser("rep-reporter");
   const reporter2 = await createUser("rep-reporter2"); // one report per user and review
@@ -247,6 +254,12 @@ test("DSA reports: dismiss and action (removing the review) both need reasons", 
     decision_reason: "Recenzia respectă regulile comunității.",
   });
   expect((await rest<{ status: string }[]>(`reviews?select=status&id=eq.${rev.id}`))[0].status).toBe("approved");
+  // The reporter got a receipt, then the decision with the reasons and the redress options (DSA art. 16).
+  const receipt = await waitMail(reporter.email, { subject: new RegExp(`Am primit raportarea ta #${rDismiss}`), timeoutMs: 90_000 });
+  expect(receipt.Text).toContain(`E2E Mod Shop ${RUN}`);
+  const dec = await waitMail(reporter.email, { subject: new RegExp(`Decizia privind raportarea ta #${rDismiss}`), timeoutMs: 90_000 });
+  expect(dec.Text).toContain("am păstrat recenzia");
+  expect(dec.Text).toContain("Motivare: Recenzia respectă regulile comunității.");
 
   // Second report, actioned + remove the review: removing is only valid with "actioned".
   const rAction = await mkReport("illegal", reporter2);
@@ -269,6 +282,12 @@ test("DSA reports: dismiss and action (removing the review) both need reasons", 
   await expect(page.getByRole("status")).toContainText("Sesizarea a fost soluționată.");
   expect((await rest<{ status: string }[]>(`reviews?select=status&id=eq.${rev.id}`))[0].status).toBe("removed");
   expect((await rest<{ status: string }[]>(`review_reports?select=status&id=eq.${rAction}`))[0].status).toBe("actioned");
+  const dec2 = await waitMail(reporter2.email, { subject: new RegExp(`Decizia privind raportarea ta #${rAction}`), timeoutMs: 90_000 });
+  expect(dec2.Text).toContain("am eliminat recenzia");
+  const removed = await waitMail(author.email, { subject: /a fost eliminată/, timeoutMs: 90_000 });
+  expect(removed.Text).toContain("Motivare: Conținutul încalcă legea; recenzia a fost eliminată.");
+  expect(removed.Text).toContain("a urmat unei raportări făcute de un alt utilizator (motiv indicat: conținut ilegal)");
+  expect(removed.Text).not.toContain(reporter2.email); // nothing about the reporter
   // Removed reviews are gone from the public page.
   const pub = await page.request.get(`/ro/magazin/e2e-mod-${RUN}`);
   expect(await pub.text()).not.toContain("Recenzie publică ce va fi raportată");

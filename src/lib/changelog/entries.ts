@@ -8,6 +8,22 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.10.0",
+    date: "2026-12-06",
+    items: {
+      en: [
+        "When you report a review you get an email confirming we received it, and another with our decision and the reasons.",
+        "If your review is rejected or removed, you get the reasons by email, with the ways to contest the decision.",
+        "Privacy policy updated (DSA emails, kept for 180 days).",
+      ],
+      ro: [
+        "Când raportezi o recenzie primești un email că am primit raportarea și apoi unul cu decizia noastră și motivarea.",
+        "Dacă recenzia ta este respinsă sau eliminată, primești motivarea pe email, împreună cu căile de contestare.",
+        "Politica de confidențialitate actualizată (emailurile DSA, păstrate 180 de zile).",
+      ],
+    },
+  },
+  {
     version: "0.9.2",
     date: "2026-12-06",
     items: {

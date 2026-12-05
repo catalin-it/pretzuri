@@ -194,3 +194,168 @@ export function contactNotifyMessage(rows: ContactPending[], siteUrl: string): {
   ].join("\n");
   return { subject, text };
 }
+
+// ---- DSA notifications (migration 0040): receipt / decision to the reporter, statement of reasons to the author.
+
+export type NoticeRow = {
+  id: number;
+  kind: "dsa_receipt" | "dsa_decision" | "review_decision";
+  locale: string | null;
+  merchant_name: string;
+  reason: string | null;
+  outcome: string | null;
+  decision: string | null;
+  report_id: number | null;
+  created_at: string;
+  /** review_decision: the decision followed a report (art. 17(3)(b)); 0041. */
+  via_notice?: boolean;
+  /** dsa_decision: the reported review was removed; 0041. */
+  review_removed?: boolean;
+};
+
+const REPORT_REASON: Record<Locale, Record<string, string>> = {
+  ro: {
+    illegal: "conținut ilegal",
+    fake: "recenzie falsă sau înșelătoare",
+    offensive: "conținut jignitor",
+    personal_data: "date personale",
+    spam: "spam sau publicitate",
+    other: "alt motiv",
+  },
+  en: {
+    illegal: "illegal content",
+    fake: "fake or misleading review",
+    offensive: "offensive content",
+    personal_data: "personal data",
+    spam: "spam or advertising",
+    other: "other reason",
+  },
+};
+
+function noticeTime(iso: string, l: Locale): string {
+  return new Intl.DateTimeFormat(l === "en" ? "en-GB" : "ro-RO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bucharest",
+  }).format(new Date(iso));
+}
+
+/** Plain-text email for one DSA notification. Wording mirrors the terms (re-review, art. 21 bodies, courts). */
+export function noticeMessage(row: NoticeRow, siteUrl: string): { subject: string; text: string } {
+  const l = resolveLocale(row.locale);
+  const base = siteUrl.replace(/\/$/, "");
+  const contact = `${base}/${l}/contact`;
+  const terms = `${base}/${l}/termeni`;
+  // Shop names come from feeds: no control characters (CR/LF) in a subject line.
+  const shop = row.merchant_name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const reason = row.reason ? (REPORT_REASON[l][row.reason] ?? row.reason) : "";
+  const ref = row.report_id ? `#${row.report_id}` : `#N${row.id}`;
+  const when = noticeTime(row.created_at, l);
+  const decision = (row.decision ?? "").trim();
+  const redress =
+    l === "en"
+      ? [
+          "If you disagree, you can ask us to look at it again through the contact form (" + contact + ", quoting " + ref + ").",
+          "You can also turn to a certified out-of-court dispute settlement body (DSA art. 21) or to the courts.",
+          "Terms: " + terms,
+        ]
+      : [
+          "Dacă nu ești de acord, ne poți cere o nouă analiză prin formularul de contact (" + contact + ", cu referința " + ref + ").",
+          "Te poți adresa și unui organism certificat de soluționare extrajudiciară a litigiilor (art. 21 DSA) sau instanței.",
+          "Termeni: " + terms,
+        ];
+  const sign = l === "en" ? "The Pretzuri team" : "Echipa Pretzuri";
+  let subject: string;
+  let body: string[];
+  if (row.kind === "dsa_receipt") {
+    subject = l === "en" ? `We received your report ${ref}` : `Am primit raportarea ta ${ref}`;
+    body =
+      l === "en"
+        ? [
+            `We received your report (${ref}, ${when}) about a review of the shop ${shop}.`,
+            `Reason given: ${reason}.`,
+            "We will look at it carefully, without automated decisions, and email you our decision.",
+          ]
+        : [
+            `Am primit raportarea ta (${ref}, ${when}) despre o recenzie a magazinului ${shop}.`,
+            `Motivul indicat: ${reason}.`,
+            "O analizăm cu atenție, fără decizii automate, și îți trimitem decizia pe email.",
+          ];
+  } else if (row.kind === "dsa_decision") {
+    const actioned = row.outcome === "actioned";
+    subject = l === "en" ? `Decision on your report ${ref}` : `Decizia privind raportarea ta ${ref}`;
+    body =
+      l === "en"
+        ? [
+            `About your report ${ref} on a review of the shop ${shop} (reason: ${reason}):`,
+            actioned
+              ? row.review_removed
+                ? "Decision: we found the report justified and removed the review; it is no longer shown."
+                : "Decision: we found the report justified; the review itself was not removed."
+              : "Decision: we kept the review; we did not find a breach of the law or of our terms.",
+            decision ? `Reasons: ${decision}` : "",
+            "The decision was made by a person, without automated means.",
+            "",
+            ...redress,
+          ]
+        : [
+            `Despre raportarea ta ${ref} privind o recenzie a magazinului ${shop} (motiv: ${reason}):`,
+            actioned
+              ? row.review_removed
+                ? "Decizia: am considerat raportarea întemeiată și am eliminat recenzia; nu mai este afișată."
+                : "Decizia: am considerat raportarea întemeiată; recenzia nu a fost eliminată."
+              : "Decizia: am păstrat recenzia; nu am găsit o încălcare a legii sau a termenilor noștri.",
+            decision ? `Motivare: ${decision}` : "",
+            "Decizia a fost luată de o persoană, fără mijloace automate.",
+            "",
+            ...redress,
+          ];
+  } else {
+    const removed = row.outcome === "removed";
+    subject =
+      l === "en"
+        ? `Your review of ${shop} was ${removed ? "removed" : "not published"}`
+        : `Recenzia ta pentru ${shop} a fost ${removed ? "eliminată" : "respinsă"}`;
+    body =
+      l === "en"
+        ? [
+            removed
+              ? `We removed your review of the shop ${shop}; it is no longer shown on Pretzuri.`
+              : `We did not publish your review of the shop ${shop}.`,
+            row.via_notice
+              ? `The decision followed a report by another user (reason given: ${reason}).`
+              : "The decision followed our own check, not a report.",
+            decision ? `Reasons: ${decision}` : "",
+            removed
+              ? "Scope: permanent, for all visitors of the site."
+              : "Scope: the review is not shown to anyone; you can write a new one that follows the rules.",
+            (row.reason === "illegal" ? "Ground: illegal content (as reported) and our terms for reviews (" : "Ground: our terms for reviews (") +
+              terms +
+              "). The decision was made by a person, without automated means.",
+            "",
+            ...redress,
+          ]
+        : [
+            removed
+              ? `Am eliminat recenzia ta pentru magazinul ${shop}; nu mai este afișată pe Pretzuri.`
+              : `Nu am publicat recenzia ta pentru magazinul ${shop}.`,
+            row.via_notice
+              ? `Decizia a urmat unei raportări făcute de un alt utilizator (motiv indicat: ${reason}).`
+              : "Decizia a urmat verificării noastre, nu unei raportări.",
+            decision ? `Motivare: ${decision}` : "",
+            removed
+              ? "Durată și întindere: permanent, pentru toți vizitatorii site-ului."
+              : "Durată și întindere: recenzia nu este afișată nimănui; poți scrie una nouă care respectă regulile.",
+            (row.reason === "illegal" ? "Temei: conținut ilegal (conform raportării) și regulile pentru recenzii din termeni (" : "Temei: regulile pentru recenzii din termeni (") +
+              terms +
+              "). Decizia a fost luată de o persoană, fără mijloace automate.",
+            "",
+            ...redress,
+          ];
+  }
+  const text = [...body.filter((s, i, a) => s !== "" || (i > 0 && a[i - 1] !== "")), "", sign].join("\n");
+  return { subject, text };
+}

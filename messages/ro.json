@@ -279,7 +279,7 @@
   },
   "PrivacyPage": {
     "title": "Politica de confidențialitate",
-    "updated": "2026-12-05",
+    "updated": "2026-12-06",
     "intro": "Această pagină descrie ce date personale prelucrăm atunci când folosești Pretzuri, de ce, cât timp le păstrăm, cui le dăm și ce drepturi ai (Regulamentul (UE) 2016/679 – GDPR).",
     "sections": [
       {
@@ -303,7 +303,7 @@
           "Favorite: produsele pe care le salvezi în cont.",
           "Alerte de preț: prețul țintă, canalele alese (email și/sau notificări web push) și, pentru web push, adresa (endpoint) și cheile abonării din browserul tău.",
           "Istoricul vizualizărilor: produsele vizualizate, cât ești autentificat.",
-          "Recenzii despre magazine: textul și nota, pre-moderate; păstrăm un jurnal de moderare și raportările primite (DSA).",
+          "Recenzii despre magazine: textul și nota, pre-moderate; păstrăm un jurnal de moderare și raportările primite (DSA). Celui care raportează îi trimitem pe email confirmarea și decizia, iar autorului unei recenzii respinse sau eliminate, motivarea.",
           "Cererile trimise prin formularul de contact: categoria, numele, adresa de email, motivul (obligatoriu) și, opțional, un link. Răspundem pe email.",
           "Jurnale tehnice de securitate ale serverului de autentificare și ale serverului web (de exemplu adresa IP, data și ora, pagina cerută).",
           "Clicuri către magazine (/go): se stochează doar oferta, tipul paginii de pe care s-a dat clicul și un indicator de bot. Nu stocăm IP, identificator de utilizator sau user agent complet.",
@@ -330,7 +330,8 @@
           "Cererile din formularul de contact: 12 luni de la rezolvare, apoi sunt șterse automat. Corespondența pe email care urmează: cât este necesar pentru a o rezolva și pentru a putea dovedi că am răspuns.",
           "Jurnalul de securitate al serverului de autentificare (adresa IP, email, acțiune): 90 de zile, apoi este șters automat.",
           "Jurnalele tehnice ale aplicației: rotite automat, păstrate pe termen scurt.",
-          "Coada de trimitere a alertelor de preț: 30 de zile."
+          "Coada de trimitere a alertelor de preț: 30 de zile.",
+          "Emailurile DSA (confirmarea raportării, decizia, motivarea eliminării unei recenzii): 180 de zile de la trimitere, ca dovadă că am răspuns."
         ]
       },
       {
@@ -915,7 +916,7 @@
       "rating": "{rating}/5",
       "approve": "Aprobă",
       "reasonLabel": "Motivarea respingerii (obligatorie, vizibilă autorului)",
-      "reasonHint": "Explică ce regulă a fost încălcată (DSA: expunere de motive).",
+      "reasonHint": "Explică ce regulă a fost încălcată (DSA: expunere de motive). Textul este trimis pe email autorului recenziei.",
       "reject": "Respinge",
       "reports": "Sesizări deschise ({count})",
       "noReports": "Nicio sesizare deschisă.",
@@ -935,7 +936,8 @@
       "dismissed": "Respinsă",
       "removeReview": "Elimină recenzia",
       "decisionReason": "Motivarea deciziei (obligatorie)",
-      "decide": "Salvează decizia"
+      "decide": "Salvează decizia",
+      "decisionReasonHint": "Trimisă pe email celui care a raportat și, dacă elimini recenzia, autorului. Nu include numele sau detaliile celui care a raportat."
     },
     "users": {
       "title": "Utilizatori",

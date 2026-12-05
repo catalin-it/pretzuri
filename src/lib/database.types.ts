@@ -833,6 +833,80 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_outbox: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          decision: string | null
+          id: number
+          kind: string
+          merchant_name: string
+          next_attempt_at: string
+          outcome: string | null
+          reason: string | null
+          report_id: number | null
+          review_id: number | null
+          review_removed: boolean
+          sent_at: string | null
+          status: string
+          user_id: string
+          via_notice: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          decision?: string | null
+          id?: never
+          kind: string
+          merchant_name: string
+          next_attempt_at?: string
+          outcome?: string | null
+          reason?: string | null
+          report_id?: number | null
+          review_id?: number | null
+          review_removed?: boolean
+          sent_at?: string | null
+          status?: string
+          user_id: string
+          via_notice?: boolean
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          decision?: string | null
+          id?: never
+          kind?: string
+          merchant_name?: string
+          next_attempt_at?: string
+          outcome?: string | null
+          reason?: string | null
+          report_id?: number | null
+          review_id?: number | null
+          review_removed?: boolean
+          sent_at?: string | null
+          status?: string
+          user_id?: string
+          via_notice?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_outbox_report_id_fkey"
+            columns: ["report_id"]
+            referencedRelation: "review_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_outbox_review_id_fkey"
+            columns: ["review_id"]
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           affiliate_url: string | null
@@ -1703,6 +1777,23 @@ export type Database = {
           unsubscribe_token: string
         }[]
       }
+      claim_notification_outbox: {
+        Args: { p_limit?: number }
+        Returns: {
+          created_at: string
+          decision: string
+          email: string
+          id: number
+          kind: string
+          locale: string
+          merchant_name: string
+          outcome: string
+          reason: string
+          report_id: number
+          review_removed: boolean
+          via_notice: boolean
+        }[]
+      }
       complete_alert_outbox: {
         Args: {
           p_dead_subscription_ids?: number[]
@@ -1712,6 +1803,10 @@ export type Database = {
           p_push_ok: boolean
           p_used_subscription_ids?: number[]
         }
+        Returns: undefined
+      }
+      complete_notification_outbox: {
+        Args: { p_id: number; p_result: string }
         Returns: undefined
       }
       delete_my_account: {
@@ -1820,6 +1915,7 @@ export type Database = {
         Args: { p_category_path?: string; p_query?: string }
         Returns: Json
       }
+      search_prefix_tsquery: { Args: { p_query: string }; Returns: unknown }
       search_products: {
         Args: {
           p_brand_ids?: number[]

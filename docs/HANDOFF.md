@@ -14,11 +14,11 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
 ## 1. State (2026-12-05)
-- Version **0.9.0**, working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- Version **0.10.0**, working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
-  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0039 applied on DEV.
+  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0041 applied on DEV.
 - **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) is stopped on 0.3.2. Do not touch it without my explicit go in the
-  current session. Release runbook: `docs/legal/COMPLIANCE.md` §4 (migrations 0033-0039, web, worker).
+  current session. Release runbook: `docs/legal/COMPLIANCE.md` §4 (migrations 0033-0041, web, worker).
 - DNS at Cloudflare, every record "DNS only" for now (PROD will be switched to Proxied when it runs). One Let's
   Encrypt cert in DSM covers all 5 hosts; DSM reverse-proxy rules exist for HTTP and HTTPS
   (`infra/nas/dsm-reverse-proxy.mjs`). The app does HTTP->HTTPS and www->apex in `src/proxy.ts`.
@@ -29,7 +29,7 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   clear button; contact-form notification email (`CONTACT_NOTIFY_EMAIL`); price chart periods 7Z/30Z/3L/6L/1A/Tot with
   min/avg/max; PWA install button; out-of-range listing pages redirect to page 1; client i18n payload trimmed
   (0.7.1); one-click unsubscribe from alert emails without sign-in (0.8.0, RFC 8058); search with word prefixes
-  and typo fallback (0.9.0).
+  and typo fallback (0.9.0); mobile header, skip link (0.9.1-0.9.2); DSA emails to reporters and authors (0.10.0).
 - Tests: 105 unit (`npm test`) and 104 E2E (`bash infra/nas/e2e.sh dev`, removes its image afterwards) green on 0.8.0.
 
 ## 2. Work loop (repeat forever)
@@ -109,7 +109,7 @@ category landing SEO texts; JSON-LD checks; admin import dashboards.
 
 ## 7. Open items
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
-- DSA reporter emails (receipt and decision) for in-app review reports.
-- PROD release 0.9.0 (migrations 0033-0039, web, worker): only on my explicit go.
+- DSA emails done (0.10.0); lawyer review of their wording: LEGAL-QUESTIONS 17.
+- PROD release 0.10.0 (migrations 0033-0041, web, worker): only on my explicit go.
 - Brevo SMTP and `CONTACT_NOTIFY_EMAIL` on PROD (set by hand in the NAS `.env`); mail sender on `pretzuri.ro`
   (SPF/DKIM) later; switch `pretzuri.ro` and `www` to Proxied in Cloudflare when PROD runs.

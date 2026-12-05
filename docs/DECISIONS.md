@@ -267,3 +267,18 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   Query capped at 200 characters in SQL. Relevance = full-text rank + prefix rank + word similarity; described on
   "Cum ordonăm" (Listări și căutare). This orders SEARCH results only; offer ranking on product pages is unchanged.
 - Re-measure at 20k+ products (6-26 ms on DEV now); Meilisearch only if measurements require it (stack notes).
+
+## DSA notification emails (2026-12-06, agent; wording pending lawyer review, LEGAL-QUESTIONS 17)
+- Triggers queue rows in `notification_outbox` (0040): `dsa_receipt` when a signed-in user reports a review,
+  `dsa_decision` when staff decide the report (open -> actioned/dismissed), `review_decision` when a review becomes
+  rejected/removed. alerts-dispatch sends them (same SMTP and kick as price alerts); texts in the recipient's profile
+  language; each email names the shop, the reason, the decision text written by staff, states that a person decided
+  (no automated means) and lists redress: re-review via `/contact` with the reference, art. 21 out-of-court bodies,
+  courts. Rows keep a snapshot (shop name, reason, decision) and are deleted 180 days after sending/failing.
+- Staff can read the queue (RLS `is_staff()`); users cannot (they get the email). Without SMTP rows stay pending and
+  are retried by the 15-minute cron kick. Fixes (0041, after code-reviewer + security-gdpr review): up to 12 attempts
+  with a 10 min x attempts backoff (~11 h) before `failed`; recipients without an address are `skipped`, not `sent`;
+  the author's email says whether the decision followed a report (art. 17(3)(b)), the scope (permanent, all
+  visitors) and the ground ("illegal content (as reported)" when that was the report reason); the reporter's email
+  says whether the review was actually removed; retention counts from sending; feed shop names are stripped of
+  control characters; the staff form warns that the decision text is emailed (no reporter details).

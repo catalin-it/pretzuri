@@ -279,7 +279,7 @@
   },
   "PrivacyPage": {
     "title": "Privacy policy",
-    "updated": "2026-12-05",
+    "updated": "2026-12-06",
     "intro": "This page describes which personal data we process when you use Pretzuri, why, how long we keep it, who receives it and what your rights are (Regulation (EU) 2016/679 – GDPR).",
     "sections": [
       {
@@ -303,7 +303,7 @@
           "Favorites: the products you save to your account.",
           "Price alerts: the target price, the chosen channels (email and/or web push) and, for web push, the subscription endpoint and keys from your browser.",
           "View history: the products you viewed while signed in.",
-          "Shop reviews: the text and rating, moderated before publication; we keep a moderation log and the reports received (DSA).",
+          "Shop reviews: the text and rating, moderated before publication; we keep a moderation log and the reports received (DSA). We email the person who reported the confirmation and the decision, and the author of a rejected or removed review the reasons.",
           "Requests sent through the contact form: category, name, email address, reason (mandatory) and, optionally, a link. We answer by email.",
           "Technical security logs of the authentication server and the web server (for example IP address, date and time, requested page).",
           "Clicks to shops (/go): only the offer, the type of page the click came from and a bot flag are stored. We do not store IP addresses, user identifiers or full user agents.",
@@ -330,7 +330,8 @@
           "Contact form requests: 12 months after they are handled, then deleted automatically. Follow-up email correspondence: as long as needed to handle it and to show that we answered.",
           "The authentication server's security log (IP address, email, action): 90 days, then deleted automatically.",
           "Application technical logs: rotated automatically, kept for a short time.",
-          "The price alert sending queue: 30 days."
+          "The price alert sending queue: 30 days.",
+          "DSA emails (report receipt, decision, reasons for removing a review): 180 days after sending, as proof that we replied."
         ]
       },
       {
@@ -915,7 +916,7 @@
       "rating": "{rating}/5",
       "approve": "Approve",
       "reasonLabel": "Reason for rejection (required, shown to the author)",
-      "reasonHint": "Explain which rule was broken (DSA statement of reasons).",
+      "reasonHint": "Explain which rule was broken (DSA statement of reasons). The text is emailed to the review's author.",
       "reject": "Reject",
       "reports": "Open notices ({count})",
       "noReports": "No open notices.",
@@ -935,7 +936,8 @@
       "dismissed": "Dismissed",
       "removeReview": "Remove the review",
       "decisionReason": "Reason for the decision (required)",
-      "decide": "Save decision"
+      "decide": "Save decision",
+      "decisionReasonHint": "Emailed to the person who reported and, if you remove the review, to its author. Do not include the reporter's name or details."
     },
     "users": {
       "title": "Users",
