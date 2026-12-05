@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { pickClientMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { NOINDEX, SITE_URL } from "@/lib/app-version";
 import { QueryProvider } from "@/components/query-provider";
@@ -47,11 +48,13 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Only the namespaces client components use (the full catalog is ~60 KB per page).
+  const messages = pickClientMessages(await getMessages());
 
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <QueryProvider>
             <SiteHeader />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
