@@ -95,3 +95,47 @@ export function chartGeometry(series: DailyPoint[], width: number, height: numbe
 export function changePoints(series: DailyPoint[]): DailyPoint[] {
   return series.filter((p, i) => i === 0 || i === series.length - 1 || p.min !== series[i - 1].min);
 }
+
+/** Chart periods offered on the product page (days; `null` = everything we have). */
+export const PERIODS = [
+  { key: "7d", days: 7 },
+  { key: "30d", days: 30 },
+  { key: "3m", days: 91 },
+  { key: "6m", days: 182 },
+  { key: "1y", days: 365 },
+  { key: "all", days: null },
+] as const;
+export type PeriodKey = (typeof PERIODS)[number]["key"];
+
+/** The last `days` days of a daily series (the whole series when `days` is null). */
+export function sliceSeries(series: DailyPoint[], days: number | null): DailyPoint[] {
+  if (days === null || series.length === 0) return series;
+  const last = new Date(`${series[series.length - 1].date}T12:00:00Z`).getTime();
+  const from = dayKeyUtc(new Date(last - (days - 1) * DAY));
+  return series.filter((p) => p.date >= from);
+}
+
+function dayKeyUtc(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+/** Lowest, highest and average daily price of a series (rounded to bani), or null when empty. */
+export function seriesStats(series: DailyPoint[]): { low: number; high: number; avg: number } | null {
+  if (series.length === 0) return null;
+  let low = Infinity;
+  let high = -Infinity;
+  let sum = 0;
+  for (const p of series) {
+    if (p.min < low) low = p.min;
+    if (p.min > high) high = p.min;
+    sum += p.min;
+  }
+  return { low, high, avg: Math.round((sum / series.length) * 100) / 100 };
+}
+
+/** Number of calendar days from the first recorded change to `now` (at least 1), capped at `max`. */
+export function daysSince(firstIso: string | undefined, now: Date, max = 1830): number {
+  if (!firstIso) return 1;
+  const diff = Math.floor((now.getTime() - new Date(firstIso).getTime()) / DAY) + 1;
+  return Math.max(1, Math.min(max, diff));
+}

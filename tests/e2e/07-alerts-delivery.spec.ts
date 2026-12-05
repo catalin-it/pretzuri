@@ -4,6 +4,8 @@ import { clearMail, createUser, deleteUser, mailCount, rest, rpc, waitMail, type
 // Price alert delivery: evaluate + dispatch (run_price_alerts -> alert_outbox -> pg_net -> alerts-dispatch ->
 // Mailpit), correct locale/price/link, no duplicate on a second run, re-notify only on a lower price.
 
+// Prices use the same format as the site (Intl puts a no-break space before "lei" / after "RON").
+const sp = (s: string) => s.replace(/ /g, " ");
 const RUN = Date.now().toString(36);
 const users: TestUser[] = [];
 let merchantId = 0;
@@ -69,9 +71,9 @@ test("alert above the current price: one email (ro), none on rerun, again only o
 
   await runAlerts();
   const mail = await waitMail(u.email, { subject: /Alertă de preț/, timeoutMs: 90_000 });
-  expect(mail.Subject).toBe(`Alertă de preț: ${`E2E Alert ro ${RUN}`} costă acum 100,00 lei`);
-  expect(mail.Text).toContain("100,00 lei");
-  expect(mail.Text).toContain("150,00 lei"); // the target
+  expect(sp(mail.Subject)).toBe(`Alertă de preț: ${`E2E Alert ro ${RUN}`} costă acum 100,00 lei`);
+  expect(sp(mail.Text)).toContain("100,00 lei");
+  expect(sp(mail.Text)).toContain("150,00 lei"); // the target
   expect(mail.Text).toContain(`/ro/p/${p.slug}`);
   expect(mail.Text).toContain("/ro/cont/alerte"); // unsubscribe / manage link
   expect(mail.HTML).toContain(`/ro/p/${p.slug}`);
@@ -116,7 +118,7 @@ test("english profile gets the English email; no mail when it must not fire", as
 
   await runAlerts();
   const mail = await waitMail(en.email, { subject: /Price alert/, timeoutMs: 90_000 });
-  expect(mail.Subject).toBe(`Price alert: E2E Alert en ${RUN} is now 110.00 lei`);
+  expect(sp(mail.Subject)).toBe(`Price alert: E2E Alert en ${RUN} is now RON 110.00`);
   expect(mail.Text).toContain(`/en/p/${pEn.slug}`);
   await new Promise((r) => setTimeout(r, 8_000));
   expect(await mailCount(en.email)).toBe(1); // only the fired one

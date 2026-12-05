@@ -183,9 +183,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - Semver in `package.json`, starting at 0.1.0. Changelog in code (`src/lib/changelog/entries.ts`, en + ro).
 
 ## Legal & compliance (2026-12-01; agent decisions on the founder's request, review welcome)
-- Operator: a private individual (persoană fizică), free service, no payments. Name/address/email are personal data:
-  only in the NAS `<env>/web/operator.env` (`infra/nas/set-operator.sh`) → `LEGAL_OPERATOR_*` env → legal pages and
-  `/.well-known/security.txt`. Never in git or messages.
+- Operator: a private individual (persoană fizică), free service, no payments. **Founder decision (2026-12-01): no
+  name, address or email is published.** The legal pages show the status and a link to `/contact`; the operator's
+  identification data is given on request through the contact form, reason mandatory (min. 20 chars). The form is
+  also the GDPR, DSA (art. 11/12/16), authority, complaint and security contact (`security.txt` points to it).
+  Requests: `contact_requests` (migration 0034, anon insert only via rate-limited RPC, admin read/handle at
+  `/admin/contact`, purged 12 months after handling). The operator answers by email by hand. Legal risk recorded in
+  LEGAL-QUESTIONS #15.
 - No cookie banner: only strictly necessary cookies/storage (inventory on `/cookie-uri`). Any analytics needs a consent
   mechanism first (no ANSPDCP exemption for audience measurement).
 - New public pages: `/cookie-uri`, `/informatii-legale` (Law 365/2002 identification, DSA art. 11/12 contact point,
@@ -195,3 +199,20 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - No paid affiliate account is activated before the operator form/taxation question (LEGAL-QUESTIONS #13) is answered.
 - Analysis and PROD checklist: `docs/legal/COMPLIANCE.md`; art. 30 register and breach/DSR/DSA procedures:
   `docs/legal/GDPR-RECORDS.md`.
+
+## Review against the "full spec" prompt (2026-12-04; agent decisions while the founder asked for non-stop work, review welcome)
+- The spec's web scraper (JSON-LD extraction, User-Agent rotation) is **not built**: AGENTS rule 5 forbids scraping
+  without the founder's explicit approval, and UA rotation is evasion. Data stays feed-only (affiliate + direct).
+- No `vector(1536)` embeddings: they need a paid API or a heavy local model; GTIN -> brand+MPN -> pg_trgm already
+  covers matching. Revisit with measurements (pgvector + a small local model) if the match queue grows.
+- No affiliate URL template per store: network feeds already carry the tracked link (`offers.affiliate_url`), and
+  `/go` picks it; a template would duplicate that. Supabase Realtime for live prices is not used: prices change at
+  feed-import cadence (hours), so SSR on each request is already fresh.
+- Navigations stay network-only in the service worker (not stale-while-revalidate): a stale cached price is worse
+  than an offline page for a price comparator.
+- Price history chart: full history (up to 5 years; price_history is change-only so this stays small), client-side
+  period selector, default 3 months. Average = mean of the daily lowest price over the period.
+- Contact notifications: one summary email per dispatcher run to `CONTACT_NOTIFY_EMAIL` (NAS env), with ids,
+  categories and times only; the requester's name/email/text stay in the database (/admin/contact).
+- `register_click` still accepts `p_is_bot` from any anon caller: fixing it needs a server-only credential for the
+  web container (a decision on secrets). Harmless while CPC is disabled; must be done before CPC.

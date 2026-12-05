@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alertPrice, alertStatus, shouldNotify, suggestedTarget } from "@/lib/alerts/rules";
+import { formatPrice } from "@/lib/format";
 import {
   alertSchema,
   deletionConfirmed,
@@ -16,6 +17,7 @@ import { exportFileName, shapeExport, type ExportInput } from "@/lib/account/exp
 import { rewriteOrigin } from "@/lib/supabase/env";
 import { loginHref } from "@/lib/auth/links";
 import {
+  contactNotifyMessage,
   emailMessage,
   formatLei,
   isAllowedPushEndpoint,
@@ -232,5 +234,33 @@ describe("alerts-dispatch texts", () => {
     expect(timingSafeEqual("abc", "abc")).toBe(true);
     expect(timingSafeEqual("abc", "abd")).toBe(false);
     expect(timingSafeEqual("abc", "abcd")).toBe(false);
+  });
+});
+
+describe("alert price format matches the web app", () => {
+  it("formatLei equals formatPrice in both locales", () => {
+    for (const v of [0, 9.5, 110, 1299.5, 24999.99]) {
+      expect(formatLei(v, "ro")).toBe(formatPrice(v, "ro"));
+      expect(formatLei(v, "en")).toBe(formatPrice(v, "en"));
+    }
+  });
+});
+
+describe("contact notification email", () => {
+  it("lists ids and categories with the admin link and no requester data", () => {
+    const m = contactNotifyMessage(
+      [
+        { id: 7, category: "gdpr", created_at: "2026-12-04T10:00:00Z" },
+        { id: 8, category: "weird", created_at: "2026-12-04T11:30:00Z" },
+      ],
+      "https://example.test/",
+    );
+    expect(m.subject).toBe("Pretzuri: 2 cereri de contact noi");
+    expect(m.text).toContain("#7 · GDPR · 04.12.2026, 12:00");
+    expect(m.text).toContain("#8 · weird");
+    expect(m.text).toContain("https://example.test/ro/admin/contact");
+    expect(contactNotifyMessage([{ id: 1, category: "other", created_at: "2026-12-04T10:00:00Z" }], "x").subject).toBe(
+      "Pretzuri: o cerere de contact nouă",
+    );
   });
 });

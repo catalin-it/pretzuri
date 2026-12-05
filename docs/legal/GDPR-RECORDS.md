@@ -1,6 +1,6 @@
 # GDPR records and procedures (controller: the operator, a private individual)
 
-Controller identity: see `/informatii-legale` (values only on the NAS, `operator.env`). No DPO, no EU representative
+Controller: the operator (private individual); identity not published, given on request via `/contact`. No DPO, no EU representative
 needed. Keep this file up to date when a feature adds or changes processing. Last review: 2026-12-01.
 
 ## 1. Record of processing activities (art. 30 GDPR)
@@ -13,7 +13,7 @@ needed. Keep this file up to date when a feature adds or changes processing. Las
 | 4 | View history | Registered users | viewed products + time | "Recently viewed" | 6(1)(b) | – | 90 days (pg_cron) | Postgres |
 | 5 | Shop reviews & moderation | Review authors, reporters | review text, rating, moderation log, DSA reports | Publish reviews, DSA | 6(1)(f), 6(1)(c) | Public (published reviews only) | While needed for moderation / DSA | Postgres |
 | 6 | Click counting (/go) | Visitors | offer, page type, bot flag (no personal data) | Statistics | not personal data | – | raw 30 days, then daily aggregates | Postgres |
-| 7 | Email correspondence | Anyone writing to us | email, content | GDPR/DSA requests, support | 6(1)(c), 6(1)(f) | – | As long as needed + proof of reply | Operator mailbox |
+| 7 | Contact form + email replies | Anyone using /contact | category, name, email, reason, optional URL; reply emails | Requests for the operator's data, GDPR/DSA requests, authorities, complaints, security | 6(1)(c), 6(1)(f) | – | `contact_requests` 12 months after handling (pg_cron, 0034); replies as long as needed + proof | Postgres; operator mailbox |
 | 8 | Technical security logs | Visitors | IP, time, request; auth log: IP, email, action | Security, debugging | 6(1)(f) | – | auth.audit_log_entries 90 days (pg_cron, 0033); web/worker container logs 3×10 MB rotation; DSM proxy logs per DSM settings | NAS (DSM reverse proxy, containers) |
 
 Security measures (art. 32): HTTPS, RLS on every table, no service_role key on the client, admin MFA, password hashes,
@@ -21,7 +21,7 @@ CSP without third-party resources, NAS access limited to the operator, PROD back
 
 ## 2. Data subject requests (art. 12–22)
 
-1. Request arrives at the contact email (or via `/cont` for export/deletion, which is self-service).
+1. Request arrives through `/contact` (listed at `/admin/contact`) or via `/cont` for export/deletion (self-service).
 2. Verify identity proportionately: reply from the account's email address, or sign-in to the account. Ask for no more
    data than needed.
 3. Answer within **one month** (extendable by two months for complex requests, telling the person within the first month).
@@ -42,8 +42,8 @@ CSP without third-party resources, NAS access limited to the operator, PROD back
 
 ## 4. DSA notices and authority orders
 
-- Notices arrive via the report button (stored in the DB, handled in the admin moderation screen) or by email.
-- Email notices: confirm receipt, check the art. 16(2) elements, decide without undue delay, tell the notifier the
+- Notices arrive via the report button (admin moderation screen) or the contact form, category DSA (`/admin/contact`).
+- Contact-form notices: answer by email to confirm receipt, check the art. 16(2) elements, decide without undue delay, tell the notifier the
   decision; if content is removed, the author gets a statement of reasons (art. 17) from the admin screen.
 - Orders from authorities (art. 9–10): confirm receipt and act/report back to the issuing authority.
 - Information giving rise to suspicion of a criminal offence threatening life or safety (art. 18): report promptly

@@ -14,6 +14,7 @@ const STATIC_PATHS = [
   "/termeni",
   "/cookie-uri",
   "/informatii-legale",
+  "/contact",
 ];
 const MAX_PRODUCTS = 20_000;
 

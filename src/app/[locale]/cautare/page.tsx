@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { ListingView } from "@/components/listing/listing-view";
 import { searchListing } from "@/lib/catalog/queries";
-import { parseListingParams, type RawParams } from "@/lib/listing/params";
+import { outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
 import { localeAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawParams> };
@@ -27,6 +28,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const defaultSort = first.q ? "relevance" : "offers";
   const listing = parseListingParams(sp, defaultSort);
   const data = await searchListing(listing, null);
+  const fix = outOfRangePage(listing, data.total, data.items.length);
+  if (fix !== null) redirect({ href: "/cautare" + toQueryString({ ...listing, page: fix }, defaultSort), locale });
 
   return (
     <div className="flex flex-col gap-4">

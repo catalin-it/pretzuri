@@ -363,6 +363,55 @@ export type Database = {
           },
         ]
       }
+      contact_requests: {
+        Row: {
+          category: string
+          created_at: string
+          email: string
+          handled_at: string | null
+          id: number
+          locale: string
+          name: string
+          note: string | null
+          notified_at: string | null
+          reason: string
+          status: string
+          url: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          email: string
+          handled_at?: string | null
+          id?: never
+          locale?: string
+          name: string
+          note?: string | null
+          notified_at?: string | null
+          reason: string
+          status?: string
+          url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          email?: string
+          handled_at?: string | null
+          id?: never
+          locale?: string
+          name?: string
+          note?: string | null
+          notified_at?: string | null
+          reason?: string
+          status?: string
+          url?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       cpc_rates: {
         Row: {
           category_id: number | null
@@ -1595,8 +1644,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
       norm_text: { Args: { "": string }; Returns: string }
       offer_lowest_30d: { Args: { p_offer_id: number }; Returns: number }
+      pending_contact_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          category: string
+          created_at: string
+          id: number
+        }[]
+      }
       product_lowest_30d: { Args: { p_product_id: number }; Returns: number }
       product_offers: {
         Args: { p_product_id: number }
@@ -1620,6 +1678,14 @@ export type Database = {
           title: string
           total_price: number
         }[]
+      }
+      purge_auth_audit_log: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_contact_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       purge_view_history: {
         Args: Record<PropertyKey, never>
@@ -1685,6 +1751,17 @@ export type Database = {
         }[]
       }
       slugify: { Args: { p: string }; Returns: string }
+      submit_contact_request: {
+        Args: {
+          p_category: string
+          p_email: string
+          p_locale?: string
+          p_name: string
+          p_reason: string
+          p_url?: string
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

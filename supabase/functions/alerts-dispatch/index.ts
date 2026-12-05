@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import webpush from "npm:web-push@3.6.7";
 import nodemailer from "npm:nodemailer@7.0.10";
 import { z } from "npm:zod@3.25.76";
-import { emailMessage, isAllowedPushEndpoint, pushPayload, timingSafeEqual } from "./text.ts";
+import { contactNotifyMessage, emailMessage, isAllowedPushEndpoint, pushPayload, timingSafeEqual } from "./text.ts";
 
 const BATCH_SIZE = 50;
 const MAX_PER_INVOCATION = 500;
@@ -26,12 +26,19 @@ const SMTP_PASS = env("SMTP_PASS");
 const SMTP_FROM = env("SMTP_ADMIN_EMAIL");
 const SMTP_SENDER_NAME = env("SMTP_SENDER_NAME") || "Pretzuri";
 const SITE_URL = env("SITE_URL");
+// Operator inbox for contact-form notifications (NAS env only, never in the repo for PROD). Unset = no email.
+const CONTACT_NOTIFY_EMAIL = env("CONTACT_NOTIFY_EMAIL");
 
 const Sub = z.object({
   id: z.union([z.number(), z.string()]).transform(Number),
   endpoint: z.string(),
   p256dh: z.string().min(1),
   auth: z.string().min(1),
+});
+const Pending = z.object({
+  id: z.union([z.number(), z.string()]).transform(Number),
+  category: z.string(),
+  created_at: z.string(),
 });
 const Row = z.object({
   outbox_id: z.union([z.number(), z.string()]).transform(Number),
@@ -184,5 +191,36 @@ Deno.serve(async (req: Request) => {
       if (cErr) console.error("complete_alert_outbox failed", cErr.code ?? "");
     }
   }
-  return json(totals);
+  const contact = await notifyContact(supabase, transport);
+  return json({ ...totals, contact });
 });
+
+// One summary email per run for contact requests not yet notified (migration 0036). Marked only after sending.
+async function notifyContact(
+  supabase: ReturnType<typeof createClient>,
+  transport: Transport | null,
+): Promise<number | string> {
+  if (!transport || !CONTACT_NOTIFY_EMAIL) return "off";
+  const { data, error } = await supabase.rpc("pending_contact_notifications", { p_limit: 50 });
+  if (error) {
+    console.error("pending_contact_notifications failed", error.code ?? "");
+    return "error";
+  }
+  const parsed = z.array(Pending).safeParse(data ?? []);
+  if (!parsed.success || parsed.data.length === 0) return 0;
+  const mail = contactNotifyMessage(parsed.data, SITE_URL);
+  try {
+    await transport.sendMail({
+      from: { name: SMTP_SENDER_NAME, address: SMTP_FROM },
+      to: CONTACT_NOTIFY_EMAIL,
+      subject: mail.subject,
+      text: mail.text,
+    });
+  } catch (e) {
+    console.error("contact notify email failed", (e as { responseCode?: number }).responseCode ?? "");
+    return "email_failed";
+  }
+  const { error: mErr } = await supabase.rpc("mark_contact_notified", { p_ids: parsed.data.map((r) => r.id) });
+  if (mErr) console.error("mark_contact_notified failed", mErr.code ?? "");
+  return parsed.data.length;
+}

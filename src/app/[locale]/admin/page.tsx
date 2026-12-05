@@ -27,13 +27,14 @@ export default async function AdminDashboard({ params }: Props) {
   const loc = locale as Locale;
   const t = await getTranslations("Admin.dashboard");
   const tr = await getTranslations("Admin.runs");
-  const [countsRes, runsRes] = await Promise.all([
+  const [countsRes, runsRes, contactRes] = await Promise.all([
     supabase.rpc("admin_dashboard"),
     supabase
       .from("feed_runs")
       .select("id, status, started_at, finished_at, rows_read, offers_new, products_new, categories_unmapped, matches_queued, message, feed:feed_sources(id, name, merchant:merchants(name))")
       .order("started_at", { ascending: false })
       .limit(10),
+    supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
   if (countsRes.error) throw new Error(`admin_dashboard: ${countsRes.error.message}`);
   const c = countsRes.data as Counts;
@@ -53,6 +54,7 @@ export default async function AdminDashboard({ params }: Props) {
         <Stat label={t("unmapped")} value={n(c.categories_unmapped)} href={`${base}/categories`} />
         <Stat label={t("reviewsPending")} value={n(c.reviews_pending)} href={`${base}/reviews`} />
         <Stat label={t("reportsOpen")} value={n(c.reports_open)} href={`${base}/reviews#reports`} />
+        <Stat label={t("contactOpen")} value={n(contactRes.count ?? 0)} href={`${base}/contact`} />
       </div>
       <section aria-labelledby="runs-h" className="flex flex-col gap-2">
         <h2 id="runs-h" className={cls.h2}>

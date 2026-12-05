@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { localeAlternates } from "@/lib/seo";
 import { formatDate } from "@/lib/format";
-import { getLegalOperator } from "@/lib/legal/operator";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 type Section = { h: string; p: string[]; operator?: boolean; links?: { label: string; href: string }[] };
@@ -19,32 +19,23 @@ export async function textPageMetadata(locale: string, ns: TextNamespace, path: 
   return { title: t("title"), description: t("intro"), alternates: localeAlternates(locale, path) };
 }
 
-/** Operator identity (natural person) from the NAS-side env; placeholders until it is configured. */
+/**
+ * Operator block. The operator is a private individual and publishes no name, address or email (founder decision
+ * 2026-12-01): identification and contact data are given on request through the contact form (reason mandatory).
+ */
 async function OperatorDetails() {
   const t = await getTranslations("LegalOperator");
-  const op = getLegalOperator();
-  const rows: [string, string][] = [
-    [t("labels.name"), op.name ?? t("missing")],
-    [t("labels.status"), t("status")],
-    [t("labels.address"), op.address ?? t("missing")],
-    [t("labels.email"), op.email ?? t("missing")],
-  ];
   return (
     <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
-      {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="font-semibold">{label}</dt>
-          <dd>
-            {value === op.email && op.email ? (
-              <a href={`mailto:${op.email}`} className="underline">
-                {op.email}
-              </a>
-            ) : (
-              value
-            )}
-          </dd>
-        </div>
-      ))}
+      <dt className="font-semibold">{t("labels.status")}</dt>
+      <dd>{t("status")}</dd>
+      <dt className="font-semibold">{t("labels.contact")}</dt>
+      <dd>
+        <Link href="/contact" className="underline">
+          {t("contactLink")}
+        </Link>
+        <span className="block text-sm text-muted">{t("contactNote")}</span>
+      </dd>
     </dl>
   );
 }

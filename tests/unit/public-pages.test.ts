@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hasFilters, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
+import { hasFilters, outOfRangePage, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
 import { omnibusDisplay } from "@/lib/product/omnibus";
-import { changePoints, chartGeometry, dailyMinSeries } from "@/lib/product/price-chart";
+import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
 import { isBotUserAgent, normalizeSource, parseOfferId, safeDestination } from "@/lib/go/redirect";
 import { parseCompareSlugs, toggleCompare, unionSpecKeys } from "@/lib/compare/slugs";
 import { productImageUrl, specText } from "@/lib/storage";
+import { installMode } from "@/lib/pwa/install";
 
 describe("listing params", () => {
   it("parses filters, specs and page", () => {
@@ -175,5 +176,53 @@ describe("compare + storage helpers", () => {
     expect(productImageUrl("https://shop.ro/x.jpg")).toBeNull();
     expect(productImageUrl(null)).toBeNull();
     expect(specText(["a", 2, true])).toBe("a, 2, true");
+  });
+});
+
+describe("price chart periods", () => {
+  const series = [
+    { date: "2026-11-01", min: 100 },
+    { date: "2026-11-20", min: 90 },
+    { date: "2026-11-25", min: 95 },
+    { date: "2026-11-30", min: 80 },
+  ];
+  it("slices the last N days ending at the last point", () => {
+    expect(sliceSeries(series, 7).map((p) => p.date)).toEqual(["2026-11-25", "2026-11-30"]);
+    expect(sliceSeries(series, 11).map((p) => p.date)).toEqual(["2026-11-20", "2026-11-25", "2026-11-30"]);
+    expect(sliceSeries(series, null)).toHaveLength(4);
+    expect(sliceSeries([], 7)).toEqual([]);
+  });
+  it("computes low, high and average", () => {
+    expect(seriesStats(series)).toEqual({ low: 80, high: 100, avg: 91.25 });
+    expect(seriesStats([])).toBeNull();
+  });
+  it("counts days since the first record, capped", () => {
+    const now = new Date("2026-12-04T10:00:00Z");
+    expect(daysSince(undefined, now)).toBe(1);
+    expect(daysSince("2026-12-04T08:00:00Z", now)).toBe(1);
+    expect(daysSince("2026-11-04T08:00:00Z", now)).toBe(31);
+    expect(daysSince("2010-01-01T00:00:00Z", now)).toBe(1830);
+  });
+});
+
+describe("listing pagination past the last page", () => {
+  it("redirects to the last real page only when the page is empty and out of range", () => {
+    const p5 = parseListingParams({ pagina: "5" });
+    expect(outOfRangePage(p5, PAGE_SIZE * 2 + 1, 0)).toBe(3);
+    expect(outOfRangePage(p5, 0, 0)).toBe(1);
+    expect(outOfRangePage(p5, PAGE_SIZE * 10, 3)).toBeNull();
+    expect(outOfRangePage(parseListingParams({}), 0, 0)).toBeNull();
+  });
+});
+
+describe("PWA install offer", () => {
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/142.0 Safari/537.36";
+  it("picks prompt, iOS hint or nothing", () => {
+    expect(installMode({ userAgent: chrome, standalone: false, canPrompt: true })).toBe("prompt");
+    expect(installMode({ userAgent: chrome, standalone: false, canPrompt: false })).toBe("none");
+    expect(installMode({ userAgent: iphone, standalone: false, canPrompt: false })).toBe("ios");
+    expect(installMode({ userAgent: iphone, standalone: true, canPrompt: false })).toBe("none");
+    expect(installMode({ userAgent: chrome, standalone: true, canPrompt: true })).toBe("none");
   });
 });

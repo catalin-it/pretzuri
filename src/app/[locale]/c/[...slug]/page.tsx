@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ListingView } from "@/components/listing/listing-view";
 import { type CategoryNode, getCategoryTree, pathPrefixes, searchListing } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { formatNumber } from "@/lib/format";
-import { hasFilters, parseListingParams, type RawParams } from "@/lib/listing/params";
+import { hasFilters, outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
 import { localeAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string[] }>; searchParams: Promise<RawParams> };
@@ -57,6 +57,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const listing = parseListingParams(sp, "offers");
   const data = await searchListing(listing, path);
+  const fix = outOfRangePage(listing, data.total, data.items.length);
+  if (fix !== null) redirect({ href: `/c/${path}` + toQueryString({ ...listing, page: fix }, "offers"), locale });
 
   return (
     <div className="flex flex-col gap-4">

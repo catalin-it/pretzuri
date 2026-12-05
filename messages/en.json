@@ -4,7 +4,9 @@
     "description": "Compare prices for the same product across Romanian online shops, see the price history and get alerts when it drops."
   },
   "Pwa": {
-    "description": "Price comparison: shop offers, price history and alerts."
+    "description": "Price comparison: shop offers, price history and alerts.",
+    "install": "Install the app",
+    "iosHint": "On iPhone or iPad: tap the browser's Share button, then \"Add to Home Screen\"."
   },
   "Header": {
     "home": "Pretzuri – home",
@@ -37,7 +39,8 @@
     "terms": "Terms and conditions",
     "cookies": "Cookies",
     "legal": "Legal information and contact",
-    "anpc": "ANPC (consumer authority)"
+    "anpc": "ANPC (consumer authority)",
+    "contact": "Contact"
   },
   "Offline": {
     "title": "You are offline",
@@ -129,9 +132,13 @@
   "PriceHistory": {
     "empty": "We have no price history for this product yet.",
     "summary": "Between {from} and {to}, the lowest daily price ranged from {low} to {high}; today it is {current}.",
-    "legend": "Lowest price per day, all shops (last 90 days)",
-    "max": "max {price}",
-    "min": "min {price}",
+    "legend": "Lowest price per day, all shops",
+    "periodLabel": "Chart period",
+    "period": { "7d": "7D", "30d": "30D", "3m": "3M", "6m": "6M", "1y": "1Y", "all": "All" },
+    "periodLong": { "7d": "last 7 days", "30d": "last 30 days", "3m": "last 3 months", "6m": "last 6 months", "1y": "last year", "all": "full history" },
+    "statLow": "Lowest",
+    "statAvg": "Average",
+    "statHigh": "Highest",
     "tableToggle": "Show data as a table",
     "tableCaption": "Changes of the lowest daily price",
     "date": "Date",
@@ -264,7 +271,7 @@
       {
         "h": "Data protection officer",
         "p": [
-          "We have not appointed a data protection officer (DPO), because the service does not involve large-scale systematic monitoring of people. For any question about your data, write to the email address above."
+          "We have not appointed a data protection officer (DPO), because the service does not involve large-scale systematic monitoring of people. For any question about your data, use the contact form (/contact)."
         ]
       },
       {
@@ -276,7 +283,7 @@
           "Price alerts: the target price, the chosen channels (email and/or web push) and, for web push, the subscription endpoint and keys from your browser.",
           "View history: the products you viewed while signed in.",
           "Shop reviews: the text and rating, moderated before publication; we keep a moderation log and the reports received (DSA).",
-          "Messages you send us by email (for example GDPR requests or notices of illegal content).",
+          "Requests sent through the contact form: category, name, email address, reason (mandatory) and, optionally, a link. We answer by email.",
           "Technical security logs of the authentication server and the web server (for example IP address, date and time, requested page).",
           "Clicks to shops (/go): only the offer, the type of page the click came from and a bot flag are stored. We do not store IP addresses, user identifiers or full user agents.",
           "Price history contains no personal data.",
@@ -299,7 +306,7 @@
           "View history: 90 days, then deleted automatically.",
           "Clicks to shops: raw rows are deleted after 30 days; only aggregated daily totals without personal data remain.",
           "Reviews, moderation log and reports: as long as needed for moderation and DSA obligations.",
-          "Emails we receive: as long as needed to handle them and to show that we answered.",
+          "Contact form requests: 12 months after they are handled, then deleted automatically. Follow-up email correspondence: as long as needed to handle it and to show that we answered.",
           "The authentication server's security log (IP address, email, action): 90 days, then deleted automatically.",
           "Application technical logs: rotated automatically, kept for a short time.",
           "The price alert sending queue: 30 days."
@@ -331,7 +338,7 @@
       {
         "h": "Minimum age",
         "p": [
-          "Accounts are for people aged 16 or over. If you learn that someone under 16 gave us personal data, write to us and we will delete it."
+          "Accounts are for people aged 16 or over. If you learn that someone under 16 gave us personal data, tell us through the contact form and we will delete it."
         ]
       },
       {
@@ -351,7 +358,7 @@
         "h": "Your rights",
         "p": [
           "You have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent at any time.",
-          "Account deletion and data export (JSON) are available directly on your account page (/cont). For the other rights, write to the email address above; we answer within one month.",
+          "Account deletion and data export (JSON) are available directly on your account page (/cont). For the other rights, use the contact form (category \"Personal data request\"); we answer by email within one month.",
           "You can lodge a complaint with the Romanian data protection authority (ANSPDCP) or with the data protection authority of the EU/EEA country where you live or work. Users in the United Kingdom can also contact the ICO."
         ],
         "links": [
@@ -454,14 +461,14 @@
       {
         "h": "Reporting illegal content (DSA)",
         "p": [
-          "Anyone can report illegal content: with the report button next to a review (signed in) or, without an account, by email to the contact point on the \"Legal information and contact\" page. We review every notice carefully; notices sent by email get our decision in reply.",
-          "You can contest a moderation decision by writing to the contact address; we will review it again. You also have the right to turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
+          "Anyone can report illegal content: with the report button next to a review (signed in) or, without an account, through the contact form (/contact). We review every notice carefully; notices sent through the form get our decision by email.",
+          "You can contest a moderation decision through the contact form; we will review it again. You also have the right to turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
         ]
       },
       {
         "h": "Intellectual property",
         "p": [
-          "Product names, trademarks, logos and images belong to their owners and are shown only to identify offers. If you hold a right and believe it is infringed, write to us."
+          "Product names, trademarks, logos and images belong to their owners and are shown only to identify offers. If you hold a right and believe it is infringed, tell us through the contact form."
         ]
       },
       {
@@ -481,7 +488,7 @@
         "h": "Governing law and complaints",
         "p": [
           "These terms are governed by Romanian law. If you are a consumer in another country, you keep the protection of the mandatory rules of the country where you live.",
-          "For a complaint about Pretzuri, write to the contact email. For a problem with an order, contact the shop first, then, if needed, ANPC (the Romanian consumer protection authority) or the consumer authority in your country."
+          "For a complaint about Pretzuri, use the contact form (/contact). For a problem with an order, contact the shop first, then, if needed, ANPC (the Romanian consumer protection authority) or the consumer authority in your country."
         ],
         "links": [
           {
@@ -658,7 +665,8 @@
       "matching": "Matching",
       "reviews": "Reviews",
       "users": "Users",
-      "settings": "Settings"
+      "settings": "Settings",
+      "contact": "Contact"
     },
     "flash": {
       "saved": "Saved.",
@@ -702,7 +710,8 @@
       "unmapped": "Unmapped categories",
       "reviewsPending": "Pending reviews",
       "reportsOpen": "Open notices",
-      "lastRuns": "Latest imports"
+      "lastRuns": "Latest imports",
+      "contactOpen": "New contact requests"
     },
     "runs": {
       "feed": "Feed",
@@ -923,17 +932,27 @@
       "k_offer_stale_hours": "Offer expiry (hours)",
       "d_offer_stale_hours": "Offers not seen for this many hours are deactivated.",
       "thresholdNote": "Changing a threshold needs precision numbers and a DECISIONS entry (product-matching skill)."
+    },
+    "contact": {
+      "title": "Contact requests",
+      "intro": "Answer by email from your own mailbox, then mark the request. Handled requests are deleted automatically after 12 months.",
+      "open": "{count, plural, =0 {No new requests} one {# new request} other {# new requests}}",
+      "none": "There are no new requests.",
+      "reason": "Reason:",
+      "note": "Internal note (optional)",
+      "answered": "Answered",
+      "rejected": "Rejected",
+      "done": "Recently handled requests"
     }
   },
   "LegalOperator": {
     "labels": {
-      "name": "Name",
       "status": "Status",
-      "address": "Postal address",
-      "email": "Contact email"
+      "contact": "Identification and contact details"
     },
     "status": "Private individual (not a company)",
-    "missing": "[being completed]"
+    "contactLink": "Contact form",
+    "contactNote": "The operator's name, address and contact details are not published on the site. We provide them on request through the contact form; the reason for the request is mandatory."
   },
   "CookiesPage": {
     "title": "Cookies and browser storage",
@@ -1004,7 +1023,7 @@
       {
         "h": "Single point of contact (DSA, Art. 11 and 12)",
         "p": [
-          "For Member State authorities (including ANCOM, Romania's Digital Services Coordinator), the European Commission, the European Board for Digital Services and for users, the single point of contact is the email address above.",
+          "For Member State authorities (including ANCOM, Romania's Digital Services Coordinator), the European Commission, the European Board for Digital Services and for users, the single point of contact is the contact form (/contact), category \"Request from an authority\" or the relevant one. We answer by email.",
           "Accepted languages: Romanian and English."
         ],
         "links": [
@@ -1017,13 +1036,13 @@
       {
         "h": "How to report illegal content (DSA, Art. 16)",
         "p": [
-          "You can report a review with the report button or, without an account, by email to the address above. To let us act, a notice must contain:",
+          "You can report a review with the report button or, without an account, through the contact form (category \"Notice of illegal content\"). To let us act, a notice must contain:",
           "1. the reasons why you consider the content illegal;",
           "2. the exact address (URL) of the page and, if applicable, the review concerned;",
           "3. your name and email address (not required for certain offences concerning child sexual abuse);",
           "4. a statement that the information is, to the best of your knowledge, accurate and complete.",
-          "For notices sent by email we confirm receipt and tell you our decision by email. Every notice is assessed diligently and objectively. If we remove content, its author receives a statement of reasons.",
-          "If you disagree with a moderation decision (as the author or as the person who reported), write to us and we will review it again. You can also turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
+          "For notices sent through the form we confirm receipt and tell you our decision by email. Every notice is assessed diligently and objectively. If we remove content, its author receives a statement of reasons.",
+          "If you disagree with a moderation decision (as the author or as the person who reported), send us a request through the contact form and we will review it again. You can also turn to a certified out-of-court dispute settlement body (DSA, Art. 21) or to a court."
         ]
       },
       {
@@ -1055,9 +1074,36 @@
       {
         "h": "Security",
         "p": [
-          "If you found a vulnerability, write to the email address above (see also /.well-known/security.txt). Please do not access other people's data and give us time to fix it before making it public."
+          "If you found a vulnerability, tell us through the contact form, category \"Security issue\" (see also /.well-known/security.txt). Please do not access other people's data and give us time to fix it before making it public."
         ]
       }
     ]
+  },
+  "Contact": {
+    "title": "Contact",
+    "intro": "Pretzuri is run by a private individual. For any request, use the form below; we answer by email.",
+    "operatorNote": "The operator's name, address and contact details are not published on the site. If you need them (for example for an official notice, a request from an authority or a complaint), choose \"Request for the operator's identification details\" and explain why.",
+    "category": "Subject",
+    "cat_operator_data": "Request for the operator's identification details",
+    "cat_gdpr": "Personal data request (GDPR)",
+    "cat_dsa_notice": "Notice of illegal content (DSA)",
+    "cat_authority": "Request from an authority",
+    "cat_consumer": "Complaint about Pretzuri",
+    "cat_security": "Security issue",
+    "cat_other": "Something else",
+    "name": "Your name",
+    "email": "Your email address",
+    "emailHint": "We answer at this address.",
+    "reason": "Reason for the request (mandatory)",
+    "reasonHint": "Describe your request, at least {min} characters.",
+    "reasonHintOperator": "Explain why you need the operator's details (for example an official notice, legal proceedings, a complaint), at least {min} characters.",
+    "url": "Link to the page concerned (optional)",
+    "urlHint": "For notices: the exact address of the page or review.",
+    "privacy": "We use the form data only to answer you. The request is deleted 12 months after we handle it. Details in the privacy policy.",
+    "send": "Send",
+    "sent": "Thank you! We received your request and will answer by email.",
+    "error_invalid": "Please check: your name, a valid email address and a reason of at least 20 characters.",
+    "error_rate_limited": "You have already sent several requests. Please try again tomorrow.",
+    "error_server": "The request could not be sent. Please try again later."
   }
 }

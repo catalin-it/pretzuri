@@ -39,6 +39,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Layout, header search, home (categories, price drops)
 - [x] Search (FTS + trigram), category listing with filters (price, brand, merchant, specs) and sorting
 - [x] Product page: offers by total price, stock, merchant, price history chart, 30-day lowest, specs, JSON-LD
+- [x] Price history periods (7D/30D/3M/6M/1Y/All) with lowest / average / highest (0.6.0)
 - [x] `/go/<offerId>` redirect + click counting (no personal data), sponsored/affiliate marking
 - [x] Compare 2–4 products
 - [x] Merchant profile page + approved reviews
@@ -46,7 +47,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   pending legal review (operator identity placeholder, LEGAL-QUESTIONS 1); cookies are a section of the privacy page
 - [x] SEO: sitemap, robots, canonical, hreflang — one sitemap for now (up to 20k products); split with
   `generateSitemaps` when the catalog grows
-- [ ] PWA: manifest, service worker, offline page, install prompt
+- [x] PWA: manifest, service worker, offline page, install prompt (footer button; iOS hint)
 
 ## Phase 4 — Accounts & alerts
 - [x] Auth: email code + optional password (Mailpit on DEV)
@@ -66,6 +67,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Operator identity from NAS-only env, security.txt, 16+ notice, footer links (ANPC)
 - [x] GDPR register, breach / DSR / DSA procedures
 - [x] Auth audit log purged after 90 days (0033), web container log rotation
+- [x] Contact form `/contact` (no public operator data, reason mandatory) + `/admin/contact` (0034, 0035)
+- [x] Email the operator when a contact request arrives (0036, alerts-dispatch, `CONTACT_NOTIFY_EMAIL` in NAS env; no requester data in the email)
 - [ ] DSA art. 16(4)-(5): email the reporter on receipt and on decision for in-app review reports (texts now promise it only for email notices)
 - [ ] Founder: operator form + affiliate income (LEGAL-QUESTIONS #13), operator data on PROD, Brevo DPA, lawyer review
 

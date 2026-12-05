@@ -139,3 +139,10 @@ export function pageWindow(current: number, last: number): (number | null)[] {
   }
   return out;
 }
+
+/** The page to redirect to when `p.page` is past the last page of `total` results, or null when it is in range. */
+export function outOfRangePage(p: ListingParams, total: number, itemCount: number): number | null {
+  if (p.page <= 1 || itemCount > 0) return null;
+  const last = totalPages(total);
+  return p.page > last ? last : null;
+}

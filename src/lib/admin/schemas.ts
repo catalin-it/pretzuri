@@ -162,3 +162,9 @@ export function parseSettingsForm(form: Record<string, string>): { values: Parti
   if (typeof auto === "number" && typeof review === "number" && review >= auto) errors.push("match_order");
   return { values, errors };
 }
+
+export const handleContactSchema = z.object({
+  request_id: id,
+  status: z.enum(["answered", "rejected"]),
+  note: z.string().trim().max(2000).optional().transform((v) => v || null),
+});

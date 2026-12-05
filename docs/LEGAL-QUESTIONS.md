@@ -42,8 +42,10 @@ For the founder and a lawyer. Agents add questions here instead of assuming. Mar
     May a private individual publish a correspondence address (or a mailbox service) instead of the home address?
     For DE/AT targeting the Impressum needs a deliverable postal address.
 
-Status update 2026-12-01: #1 operator is a private individual, data set on the NAS via `infra/nas/set-operator.sh`
-(see #15). #9 answered by design: only strictly necessary cookies/storage, no banner, `/cookie-uri` page (lawyer to
+Status update 2026-12-01: #1 operator is a private individual. Founder decision: name, address and email are NOT
+published; they are given on request via the contact form `/contact` (reason mandatory), which is also the GDPR/DSA/
+authority contact. Lawyer: is an on-request form compatible with Law 365/2002 art. 5 ("direct and permanent
+access"), GDPR art. 13(1)(a) (identity of the controller) and DSA art. 11-12? See #15. #9 answered by design: only strictly necessary cookies/storage, no banner, `/cookie-uri` page (lawyer to
 confirm). #11 notices are now also accepted by email without an account (`/informatii-legale`, art. 16(2) elements
 listed); lawyer to confirm this is enough. #12 legal texts rewritten for a private individual; the draft banner was
 removed (the texts are the operator's current version, pending lawyer review).

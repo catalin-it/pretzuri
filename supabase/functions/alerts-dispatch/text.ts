@@ -18,13 +18,18 @@ export function resolveLocale(raw: string | null | undefined): Locale {
   return raw === "en" ? "en" : "ro";
 }
 
-/** Lei with the ro-RO / en formats used by the web app (2 decimals, "lei"). */
+/**
+ * Price exactly as the web app shows it (src/lib/format formatPrice): ro "2.499,99 lei", en "RON 2,499.99".
+ * Kept as a copy because the edge function cannot import from src/; a unit test keeps the two in step.
+ */
 export function formatLei(value: number, locale: Locale): string {
-  const n = new Intl.NumberFormat(locale === "en" ? "en-GB" : "ro-RO", {
+  const parts = new Intl.NumberFormat(locale === "en" ? "en-GB" : "ro-RO", {
+    style: "currency",
+    currency: "RON",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(value);
-  return `${n} lei`;
+  }).formatToParts(value);
+  return parts.map((p) => (p.type === "currency" && locale === "ro" ? "lei" : p.value)).join("");
 }
 
 export function productPath(row: Pick<AlertRow, "product_slug">, locale: Locale): string {
@@ -118,4 +123,47 @@ export function timingSafeEqual(a: string, b: string): boolean {
   const n = Math.max(ab.length, bb.length);
   for (let i = 0; i < n; i++) diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
   return diff === 0;
+}
+
+export type ContactPending = { id: number; category: string; created_at: string };
+
+const CONTACT_CATEGORY_RO: Record<string, string> = {
+  operator_data: "date de identificare operator",
+  gdpr: "GDPR",
+  dsa_notice: "notificare DSA",
+  authority: "autoritate",
+  consumer: "reclamație consumator",
+  security: "securitate",
+  other: "altele",
+};
+
+/**
+ * Operator notification for new contact requests (Romanian, the operator's language). No requester data (name,
+ * email, text) leaves the database: only ids, categories, times and the admin link.
+ */
+export function contactNotifyMessage(rows: ContactPending[], siteUrl: string): { subject: string; text: string } {
+  const base = siteUrl.replace(/\/$/, "");
+  const link = `${base}/ro/admin/contact`;
+  const time = (iso: string) =>
+    new Intl.DateTimeFormat("ro-RO", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Bucharest",
+    }).format(new Date(iso));
+  const n = rows.length;
+  const subject = n === 1 ? "Pretzuri: o cerere de contact nouă" : `Pretzuri: ${n} cereri de contact noi`;
+  const lines = rows.map((r) => `- #${r.id} · ${CONTACT_CATEGORY_RO[r.category] ?? r.category} · ${time(r.created_at)}`);
+  const text = [
+    n === 1 ? "A sosit o cerere nouă prin formularul de contact:" : `Au sosit ${n} cereri noi prin formularul de contact:`,
+    "",
+    ...lines,
+    "",
+    `Le găsești în panoul de administrare: ${link}`,
+    "",
+    "Termene: GDPR 1 lună; notificări DSA fără întârziere nejustificată.",
+  ].join("\n");
+  return { subject, text };
 }

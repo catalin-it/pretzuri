@@ -18,11 +18,6 @@ services:
       HOSTNAME: 0.0.0.0
       # Server-side reads go straight to the gateway over the Supabase compose network (no public DNS hop).
       SUPABASE_INTERNAL_URL: http://api-gw:8000
-      # Operator identity for the legal pages (private individual). Values come from the NAS-only operator.env
-      # (infra/nas/set-operator.sh), never from git. Empty = placeholders on the legal pages.
-      LEGAL_OPERATOR_NAME: ${LEGAL_OPERATOR_NAME:-}
-      LEGAL_OPERATOR_ADDRESS: ${LEGAL_OPERATOR_ADDRESS:-}
-      LEGAL_OPERATOR_EMAIL: ${LEGAL_OPERATOR_EMAIL:-}
     networks:
       - default
       - supabase

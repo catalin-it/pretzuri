@@ -7,6 +7,7 @@ import { type FlashCode, flashForDbError, safeAdminBack, withFlash } from "./fee
 import {
   decideReportSchema,
   feedSourceSchema,
+  handleContactSchema,
   idSchema,
   merchantSchema,
   moderateReviewSchema,
@@ -232,6 +233,20 @@ export async function decideReport(form: FormData) {
     p_remove_review: parsed.data.remove_review,
   });
   finishDb(form, error, "decided");
+}
+
+// Contact requests --------------------------------------------------------------------------------------------
+
+export async function handleContact(form: FormData) {
+  const ctx = await guard(form);
+  const parsed = handleContactSchema.safeParse(fields(form));
+  if (!parsed.success) finish(form, "err", "invalid");
+  const { error } = await ctx.supabase
+    .from("contact_requests")
+    .update({ status: parsed.data.status, note: parsed.data.note, handled_at: new Date().toISOString() })
+    .eq("id", parsed.data.request_id);
+  if (!error) await log(ctx, `contact_${parsed.data.status}`, "contact_request", parsed.data.request_id);
+  finishDb(form, error, "saved");
 }
 
 // Users -------------------------------------------------------------------------------------------------------

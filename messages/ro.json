@@ -4,7 +4,9 @@
     "description": "Compară prețurile aceluiași produs în magazinele online din România, vezi istoricul prețului și primește alerte când scade."
   },
   "Pwa": {
-    "description": "Comparator de prețuri: oferte din magazine, istoric de preț și alerte."
+    "description": "Comparator de prețuri: oferte din magazine, istoric de preț și alerte.",
+    "install": "Instalează aplicația",
+    "iosHint": "Pe iPhone sau iPad: apasă butonul Partajare din browser, apoi „Adaugă pe ecranul principal”."
   },
   "Header": {
     "home": "Pretzuri – pagina principală",
@@ -37,7 +39,8 @@
     "terms": "Termeni și condiții",
     "cookies": "Cookie-uri",
     "legal": "Informații legale și contact",
-    "anpc": "ANPC"
+    "anpc": "ANPC",
+    "contact": "Contact"
   },
   "Offline": {
     "title": "Ești offline",
@@ -129,9 +132,13 @@
   "PriceHistory": {
     "empty": "Nu avem încă istoric de preț pentru acest produs.",
     "summary": "Între {from} și {to}, cel mai mic preț zilnic a variat între {low} și {high}; astăzi este {current}.",
-    "legend": "Cel mai mic preț pe zi, toate magazinele (ultimele 90 de zile)",
-    "max": "max. {price}",
-    "min": "min. {price}",
+    "legend": "Cel mai mic preț pe zi, toate magazinele",
+    "periodLabel": "Perioada graficului",
+    "period": { "7d": "7Z", "30d": "30Z", "3m": "3L", "6m": "6L", "1y": "1A", "all": "Tot" },
+    "periodLong": { "7d": "ultimele 7 zile", "30d": "ultimele 30 de zile", "3m": "ultimele 3 luni", "6m": "ultimele 6 luni", "1y": "ultimul an", "all": "tot istoricul" },
+    "statLow": "Minim",
+    "statAvg": "Medie",
+    "statHigh": "Maxim",
     "tableToggle": "Vezi datele ca tabel",
     "tableCaption": "Modificările celui mai mic preț pe zi",
     "date": "Data",
@@ -264,7 +271,7 @@
       {
         "h": "Responsabil cu protecția datelor",
         "p": [
-          "Nu am numit un responsabil cu protecția datelor (DPO), deoarece activitatea nu presupune monitorizarea sistematică pe scară largă a persoanelor. Pentru orice întrebare despre datele tale scrie la adresa de email de mai sus."
+          "Nu am numit un responsabil cu protecția datelor (DPO), deoarece activitatea nu presupune monitorizarea sistematică pe scară largă a persoanelor. Pentru orice întrebare despre datele tale folosește formularul de contact (/contact)."
         ]
       },
       {
@@ -276,7 +283,7 @@
           "Alerte de preț: prețul țintă, canalele alese (email și/sau notificări web push) și, pentru web push, adresa (endpoint) și cheile abonării din browserul tău.",
           "Istoricul vizualizărilor: produsele vizualizate, cât ești autentificat.",
           "Recenzii despre magazine: textul și nota, pre-moderate; păstrăm un jurnal de moderare și raportările primite (DSA).",
-          "Mesajele pe care ni le trimiți prin email (de exemplu cereri GDPR sau semnalări de conținut ilegal).",
+          "Cererile trimise prin formularul de contact: categoria, numele, adresa de email, motivul (obligatoriu) și, opțional, un link. Răspundem pe email.",
           "Jurnale tehnice de securitate ale serverului de autentificare și ale serverului web (de exemplu adresa IP, data și ora, pagina cerută).",
           "Clicuri către magazine (/go): se stochează doar oferta, tipul paginii de pe care s-a dat clicul și un indicator de bot. Nu stocăm IP, identificator de utilizator sau user agent complet.",
           "Istoricul prețurilor nu conține date personale.",
@@ -299,7 +306,7 @@
           "Istoricul vizualizărilor: 90 de zile, apoi este șters automat.",
           "Clicurile către magazine: rândurile brute se șterg după 30 de zile; rămân doar totaluri zilnice agregate, fără date personale.",
           "Recenziile, jurnalul de moderare și raportările: cât este necesar pentru moderare și obligațiile DSA.",
-          "Mesajele primite prin email: cât este necesar pentru a le rezolva și pentru a putea dovedi că am răspuns.",
+          "Cererile din formularul de contact: 12 luni de la rezolvare, apoi sunt șterse automat. Corespondența pe email care urmează: cât este necesar pentru a o rezolva și pentru a putea dovedi că am răspuns.",
           "Jurnalul de securitate al serverului de autentificare (adresa IP, email, acțiune): 90 de zile, apoi este șters automat.",
           "Jurnalele tehnice ale aplicației: rotite automat, păstrate pe termen scurt.",
           "Coada de trimitere a alertelor de preț: 30 de zile."
@@ -331,7 +338,7 @@
       {
         "h": "Vârsta minimă",
         "p": [
-          "Contul este destinat persoanelor de cel puțin 16 ani. Dacă afli că o persoană sub 16 ani ne-a dat date personale, scrie-ne și le ștergem."
+          "Contul este destinat persoanelor de cel puțin 16 ani. Dacă afli că o persoană sub 16 ani ne-a dat date personale, anunță-ne prin formularul de contact și le ștergem."
         ]
       },
       {
@@ -351,7 +358,7 @@
         "h": "Drepturile tale",
         "p": [
           "Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție, precum și dreptul de a retrage consimțământul oricând.",
-          "Ștergerea contului și exportul datelor tale (JSON) sunt disponibile direct în pagina contului (/cont). Pentru celelalte drepturi scrie-ne la adresa de email de mai sus; răspundem în cel mult o lună.",
+          "Ștergerea contului și exportul datelor tale (JSON) sunt disponibile direct în pagina contului (/cont). Pentru celelalte drepturi folosește formularul de contact (categoria „Cerere privind datele personale”); răspundem pe email în cel mult o lună.",
           "Poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP) sau la autoritatea de protecție a datelor din statul UE/SEE în care locuiești sau muncești. Utilizatorii din Regatul Unit se pot adresa și ICO."
         ],
         "links": [
@@ -454,14 +461,14 @@
       {
         "h": "Semnalarea conținutului ilegal (DSA)",
         "p": [
-          "Oricine poate semnala conținut ilegal: din butonul de raportare de lângă recenzie (cu cont) sau, fără cont, prin email la punctul de contact din pagina „Informații legale și contact”. Analizăm fiecare semnalare cu atenție; semnalărilor trimise prin email le răspundem cu decizia.",
-          "Poți contesta o decizie de moderare scriindu-ne la adresa de contact; o reanalizăm. Ai și dreptul de a apela la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
+          "Oricine poate semnala conținut ilegal: din butonul de raportare de lângă recenzie (cu cont) sau, fără cont, prin formularul de contact (/contact). Analizăm fiecare semnalare cu atenție; semnalărilor trimise prin formular le răspundem pe email cu decizia.",
+          "Poți contesta o decizie de moderare prin formularul de contact; o reanalizăm. Ai și dreptul de a apela la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
         ]
       },
       {
         "h": "Proprietate intelectuală",
         "p": [
-          "Denumirile produselor, mărcile, siglele și imaginile aparțin titularilor lor și sunt afișate doar pentru identificarea ofertelor. Dacă ești titularul unui drept și consideri că îți este încălcat, scrie-ne."
+          "Denumirile produselor, mărcile, siglele și imaginile aparțin titularilor lor și sunt afișate doar pentru identificarea ofertelor. Dacă ești titularul unui drept și consideri că îți este încălcat, anunță-ne prin formularul de contact."
         ]
       },
       {
@@ -481,7 +488,7 @@
         "h": "Legea aplicabilă și reclamații",
         "p": [
           "Acești termeni sunt guvernați de legea română. Dacă ești consumator în alt stat, păstrezi protecția oferită de normele obligatorii din țara în care locuiești.",
-          "Pentru o reclamație despre Pretzuri scrie-ne la adresa de email de contact. Pentru o problemă cu o comandă adresează-te mai întâi magazinului, apoi, dacă este cazul, ANPC sau autorității de protecție a consumatorilor din țara ta."
+          "Pentru o reclamație despre Pretzuri folosește formularul de contact (/contact). Pentru o problemă cu o comandă adresează-te mai întâi magazinului, apoi, dacă este cazul, ANPC sau autorității de protecție a consumatorilor din țara ta."
         ],
         "links": [
           {
@@ -658,7 +665,8 @@
       "matching": "Potriviri",
       "reviews": "Recenzii",
       "users": "Utilizatori",
-      "settings": "Setări"
+      "settings": "Setări",
+      "contact": "Contact"
     },
     "flash": {
       "saved": "Salvat.",
@@ -702,7 +710,8 @@
       "unmapped": "Categorii nemapate",
       "reviewsPending": "Recenzii în așteptare",
       "reportsOpen": "Sesizări deschise",
-      "lastRuns": "Ultimele importuri"
+      "lastRuns": "Ultimele importuri",
+      "contactOpen": "Cereri de contact noi"
     },
     "runs": {
       "feed": "Feed",
@@ -923,17 +932,27 @@
       "k_offer_stale_hours": "Expirare oferte (ore)",
       "d_offer_stale_hours": "Ofertele nevăzute de atâtea ore sunt dezactivate.",
       "thresholdNote": "Schimbarea unui prag necesită măsurători de precizie și o intrare în DECISIONS (skill product-matching)."
+    },
+    "contact": {
+      "title": "Cereri de contact",
+      "intro": "Răspunde pe email din căsuța ta, apoi marchează cererea. Cererile rezolvate se șterg automat după 12 luni.",
+      "open": "{count, plural, =0 {Nicio cerere nouă} one {# cerere nouă} few {# cereri noi} other {# de cereri noi}}",
+      "none": "Nu există cereri noi.",
+      "reason": "Motiv:",
+      "note": "Notă internă (opțional)",
+      "answered": "Am răspuns",
+      "rejected": "Respinsă",
+      "done": "Ultimele cereri rezolvate"
     }
   },
   "LegalOperator": {
     "labels": {
-      "name": "Nume",
       "status": "Statut",
-      "address": "Adresă de corespondență",
-      "email": "E-mail de contact"
+      "contact": "Date de identificare și contact"
     },
     "status": "Persoană fizică (nu este o societate comercială)",
-    "missing": "[în curs de completare]"
+    "contactLink": "Formular de contact",
+    "contactNote": "Numele, adresa și datele de contact ale operatorului nu sunt publicate pe site. Le comunicăm la cerere, prin formularul de contact; motivul cererii este obligatoriu."
   },
   "CookiesPage": {
     "title": "Cookie-uri și stocare în browser",
@@ -1004,7 +1023,7 @@
       {
         "h": "Punct unic de contact (DSA, art. 11 și 12)",
         "p": [
-          "Pentru autoritățile statelor membre (inclusiv ANCOM, coordonatorul serviciilor digitale din România), Comisia Europeană, Comitetul european pentru servicii digitale și pentru utilizatori, punctul unic de contact este adresa de email de mai sus.",
+          "Pentru autoritățile statelor membre (inclusiv ANCOM, coordonatorul serviciilor digitale din România), Comisia Europeană, Comitetul european pentru servicii digitale și pentru utilizatori, punctul unic de contact este formularul de contact (/contact), categoria „Solicitare a unei autorități” sau cea potrivită. Răspundem pe email.",
           "Limbi acceptate: română și engleză."
         ],
         "links": [
@@ -1017,13 +1036,13 @@
       {
         "h": "Cum semnalezi conținut ilegal (DSA, art. 16)",
         "p": [
-          "Poți semnala o recenzie cu butonul de raportare sau, fără cont, prin email la adresa de mai sus. Pentru a putea acționa, semnalarea trebuie să conțină:",
+          "Poți semnala o recenzie cu butonul de raportare sau, fără cont, prin formularul de contact (categoria „Semnalare de conținut ilegal”). Pentru a putea acționa, semnalarea trebuie să conțină:",
           "1. motivele pentru care consideri conținutul ilegal;",
           "2. adresa exactă (URL) a paginii și, dacă este cazul, recenzia vizată;",
           "3. numele și adresa ta de email (nu sunt necesare pentru anumite infracțiuni privind abuzul sexual asupra copiilor);",
           "4. o declarație că informațiile sunt, după știința ta, corecte și complete.",
-          "Pentru semnalările primite prin email confirmăm primirea și îți comunicăm decizia prin email. Toate semnalările sunt analizate cu diligență și obiectivitate. Dacă eliminăm conținut, autorul primește o expunere de motive.",
-          "Dacă nu ești de acord cu o decizie de moderare (ca autor sau ca persoană care a semnalat), scrie-ne și o reanalizăm. Poți apela și la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
+          "Pentru semnalările primite prin formular confirmăm primirea și îți comunicăm decizia pe email. Toate semnalările sunt analizate cu diligență și obiectivitate. Dacă eliminăm conținut, autorul primește o expunere de motive.",
+          "Dacă nu ești de acord cu o decizie de moderare (ca autor sau ca persoană care a semnalat), trimite-ne o cerere prin formularul de contact și o reanalizăm. Poți apela și la un organism de soluționare extrajudiciară certificat (DSA, art. 21) sau la instanță."
         ]
       },
       {
@@ -1055,9 +1074,36 @@
       {
         "h": "Securitate",
         "p": [
-          "Dacă ai găsit o vulnerabilitate, scrie-ne la adresa de email de mai sus (vezi și /.well-known/security.txt). Te rugăm să nu accesezi datele altor persoane și să ne lași timp să o remediem înainte de a o face publică."
+          "Dacă ai găsit o vulnerabilitate, anunță-ne prin formularul de contact, categoria „Problemă de securitate” (vezi și /.well-known/security.txt). Te rugăm să nu accesezi datele altor persoane și să ne lași timp să o remediem înainte de a o face publică."
         ]
       }
     ]
+  },
+  "Contact": {
+    "title": "Contact",
+    "intro": "Pretzuri este administrat de o persoană fizică. Pentru orice solicitare folosește formularul de mai jos; îți răspundem pe email.",
+    "operatorNote": "Numele, adresa și datele de contact ale operatorului nu sunt publicate pe site. Dacă ai nevoie de ele (de exemplu pentru o notificare oficială, o cerere a unei autorități sau o reclamație), alege „Solicitare a datelor de identificare ale operatorului” și explică motivul.",
+    "category": "Subiect",
+    "cat_operator_data": "Solicitare a datelor de identificare ale operatorului",
+    "cat_gdpr": "Cerere privind datele personale (GDPR)",
+    "cat_dsa_notice": "Semnalare de conținut ilegal (DSA)",
+    "cat_authority": "Solicitare a unei autorități",
+    "cat_consumer": "Reclamație despre Pretzuri",
+    "cat_security": "Problemă de securitate",
+    "cat_other": "Altceva",
+    "name": "Numele tău",
+    "email": "Adresa ta de email",
+    "emailHint": "Îți răspundem la această adresă.",
+    "reason": "Motivul solicitării (obligatoriu)",
+    "reasonHint": "Descrie solicitarea, cel puțin {min} de caractere.",
+    "reasonHintOperator": "Explică pentru ce ai nevoie de datele operatorului (de exemplu notificare oficială, procedură legală, reclamație), cel puțin {min} de caractere.",
+    "url": "Link către pagina vizată (opțional)",
+    "urlHint": "Pentru semnalări: adresa exactă a paginii sau a recenziei.",
+    "privacy": "Folosim datele din formular doar pentru a-ți răspunde. Cererea se șterge la 12 luni după ce o rezolvăm. Detalii în politica de confidențialitate.",
+    "send": "Trimite",
+    "sent": "Mulțumim! Am primit cererea și îți răspundem pe email.",
+    "error_invalid": "Verifică datele: numele, o adresă de email validă și un motiv de cel puțin 20 de caractere.",
+    "error_rate_limited": "Ai trimis deja mai multe cereri. Încearcă din nou mâine.",
+    "error_server": "Cererea nu a putut fi trimisă. Încearcă din nou mai târziu."
   }
 }

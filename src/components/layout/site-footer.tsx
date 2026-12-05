@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { appVersion } from "@/lib/app-version";
 
 const LINKS = [
@@ -9,6 +10,7 @@ const LINKS = [
   ["/termeni", "terms"],
   ["/cookie-uri", "cookies"],
   ["/informatii-legale", "legal"],
+  ["/contact", "contact"],
 ] as const;
 
 export async function SiteFooter() {
@@ -32,6 +34,7 @@ export async function SiteFooter() {
             </li>
           </ul>
         </nav>
+        <InstallPrompt />
         <p>{t("disclosure")}</p>
         <p>
           Pretzuri {appVersion.version}

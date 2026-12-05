@@ -8,6 +8,38 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.6.0",
+    date: "2026-12-04",
+    items: {
+      en: [
+        "Price history chart: choose the period (7D, 30D, 3M, 6M, 1Y, All) and see the lowest, average and highest price for it.",
+        "\"Install the app\" button in the footer (on iPhone and iPad it explains how to add Pretzuri to the Home Screen).",
+        "A page number past the last page of results now opens the last page instead of \"no results\".",
+        "Price alert emails and notifications show prices exactly as the site does.",
+      ],
+      ro: [
+        "Graficul istoricului de preț: alegi perioada (7Z, 30Z, 3L, 6L, 1A, Tot) și vezi prețul minim, mediu și maxim pentru ea.",
+        "Buton „Instalează aplicația” în subsolul paginii (pe iPhone și iPad explică cum adaugi Pretzuri pe ecranul principal).",
+        "Un număr de pagină după ultima pagină de rezultate deschide acum ultima pagină, nu „niciun rezultat”.",
+        "Emailurile și notificările pentru alertele de preț afișează prețurile exact ca pe site.",
+      ],
+    },
+  },
+  {
+    version: "0.5.0",
+    date: "2026-12-01",
+    items: {
+      en: [
+        "New contact form (/contact) for every request: the operator's identification details, personal data, notices of illegal content, authorities, complaints and security issues. The reason is mandatory.",
+        "The legal pages no longer publish the operator's name, address or email; they link to the contact form instead.",
+      ],
+      ro: [
+        "Formular de contact nou (/contact) pentru orice solicitare: datele de identificare ale operatorului, date personale, semnalări de conținut ilegal, autorități, reclamații și probleme de securitate. Motivul este obligatoriu.",
+        "Paginile legale nu mai publică numele, adresa sau emailul operatorului; trimit în schimb la formularul de contact.",
+      ],
+    },
+  },
+  {
     version: "0.4.0",
     date: "2026-12-01",
     items: {

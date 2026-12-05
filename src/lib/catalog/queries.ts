@@ -61,9 +61,17 @@ export const searchListing = cache(
     ]);
     const rows = check(items, "search_products") ?? [];
     const f = (check(facets, "search_facets") ?? {}) as Partial<Facets>;
+    let total = rows.length ? Number(rows[0].total_count) : 0;
+    // Past the last page the RPC returns no rows (and so no total): ask page 1 for the total so the caller can
+    // redirect to the last real page instead of showing "no results".
+    if (!rows.length && params.page > 1) {
+      const firstPage = await anon().rpc("search_products", toSearchArgs({ ...params, page: 1 }, categoryPath) as never);
+      const r = check(firstPage, "search_products") ?? [];
+      total = r.length ? Number(r[0].total_count) : 0;
+    }
     return {
       items: rows,
-      total: rows.length ? Number(rows[0].total_count) : 0,
+      total,
       facets: {
         total: Number(f.total ?? 0),
         price: { min: f.price?.min ?? null, max: f.price?.max ?? null },
@@ -108,7 +116,8 @@ export const getProductLowest30d = cache(async (productId: number): Promise<numb
   return v === null || v === undefined ? null : Number(v);
 });
 
-export const getPriceHistory = cache(async (productId: number, days = 90) => {
+// Full history (price_history stores one row per change only, so this stays small); capped at 5 years.
+export const getPriceHistory = cache(async (productId: number, days = 1830) => {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   const res = await anon()
     .from("price_history")
@@ -116,7 +125,7 @@ export const getPriceHistory = cache(async (productId: number, days = 90) => {
     .eq("product_id", productId)
     .gte("recorded_at", since)
     .order("recorded_at")
-    .limit(5000);
+    .limit(20000);
   return check(res, "price_history") ?? [];
 });
 

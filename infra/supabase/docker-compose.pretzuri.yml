@@ -75,6 +75,7 @@ services:
       SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-}
       SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-}
       SITE_URL: ${SITE_URL:-}
+      CONTACT_NOTIFY_EMAIL: ${CONTACT_NOTIFY_EMAIL:-}
 
   # Optional services, not started by default (RAM-tight shared NAS). Enable per env with COMPOSE_PROFILES in
   # infra/nas/env/<env>.env, e.g. COMPOSE_PROFILES=studio,pooler (see infra/supabase/PRETZURI.md).

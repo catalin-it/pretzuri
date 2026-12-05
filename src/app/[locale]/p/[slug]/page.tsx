@@ -29,7 +29,7 @@ import {
 import { categoryName } from "@/lib/catalog/names";
 import { isProductSlug } from "@/lib/compare/slugs";
 import { formatPrice } from "@/lib/format";
-import { dailyMinSeries } from "@/lib/product/price-chart";
+import { dailyMinSeries, daysSince } from "@/lib/product/price-chart";
 import { localeAlternates } from "@/lib/seo";
 import { productImageUrl, specText } from "@/lib/storage";
 
@@ -95,11 +95,12 @@ export default async function ProductPage({ params }: Props) {
   }
   crumbs.push({ href: `/p/${product.slug}`, label: product.title });
 
+  const now = new Date();
   const series = dailyMinSeries(
     history.map((h) => ({ offer_id: h.offer_id, price: Number(h.price), recorded_at: h.recorded_at })),
     {
-      now: new Date(),
-      days: 90,
+      now,
+      days: daysSince(history[0]?.recorded_at, now),
       activeOfferIds: offers.map((o) => o.offer_id),
       current: new Map(offers.map((o) => [o.offer_id, Number(o.price)])),
     },

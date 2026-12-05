@@ -51,8 +51,6 @@ nice -n 10 docker build -q -t "pretzuri-web:$ENV" \
   --build-arg NEXT_PUBLIC_APP_ENV="$ENV" \
   src
 unset ANON VAPID
-# Operator identity (NAS-only, written by set-operator.sh): exported for compose interpolation.
-if [ -f operator.env ]; then set -a; . ./operator.env; set +a; else echo "note: no operator.env (legal pages show placeholders)"; fi
 docker compose -p '$PROJECT' --env-file web.env up -d --wait
 docker compose -p '$PROJECT' --env-file web.env ps
 # The previous image is now untagged: remove it (no -f, so Docker keeps it if anything still uses it).

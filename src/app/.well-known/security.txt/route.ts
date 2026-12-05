@@ -1,13 +1,11 @@
 import { SITE_URL } from "@/lib/app-version";
-import { buildSecurityTxt, getLegalOperator } from "@/lib/legal/operator";
+import { buildSecurityTxt } from "@/lib/legal/operator";
 
-// RFC 9116 security contact. 404 until the operator email is configured on the NAS (operator.env).
+// RFC 9116 security contact (points to the contact form; no personal email is published).
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const body = buildSecurityTxt(getLegalOperator(), SITE_URL);
-  if (!body) return new Response("Not found\n", { status: 404 });
-  return new Response(body, {
+  return new Response(buildSecurityTxt(SITE_URL), {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" },
   });
 }
