@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.9.2",
+    date: "2026-12-06",
+    items: {
+      en: ["Keyboard users can skip the header: the first Tab shows a \"Skip to content\" link."],
+      ro: ["Cine folosește tastatura poate sări peste antet: primul Tab afișează linkul „Sari la conținut”."],
+    },
+  },
+  {
     version: "0.9.1",
     date: "2026-12-06",
     items: {

@@ -83,6 +83,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Search: word prefixes + typo fallback (pg_trgm word_similarity) when nothing matches exactly; operators keep
   their meaning (migration 0039, 0.9.0)
 - [x] Mobile header: two rows from 360 px, one row from 768 px (0.9.1)
+- [x] Skip-to-content link (WCAG 2.4.1), focus visible on every control (checked by keyboard walk) (0.9.2)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

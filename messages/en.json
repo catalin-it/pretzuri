@@ -17,7 +17,8 @@
     "switchTo": "View the site in {language}",
     "langRo": "Romanian",
     "langEn": "English",
-    "accountShort": "Account"
+    "accountShort": "Account",
+    "skipToContent": "Skip to content"
   },
   "Search": {
     "label": "Search for a product",

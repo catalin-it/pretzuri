@@ -133,3 +133,16 @@ test("technical routes: robots, sitemap, manifest, service worker, health", asyn
   const html = await home.text();
   expect(home.headers()["x-robots-tag"] ?? html).toMatch(/noindex/);
 });
+
+test("keyboard: the first Tab stop skips the header to the main content", async ({ page }) => {
+  await page.goto("/ro");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Sari la conținut" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main#continut")).toBeFocused();
+  await page.goto("/en");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+});

@@ -50,14 +50,24 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   // Only the namespaces client components use (the full catalog is ~60 KB per page).
   const messages = pickClientMessages(await getMessages());
+  const t = await getTranslations("Header");
 
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
           <QueryProvider>
+            {/* WCAG 2.4.1: first Tab stop jumps past the header. */}
+            <a
+              href="#continut"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface-raised focus:px-3 focus:py-2 focus:font-semibold"
+            >
+              {t("skipToContent")}
+            </a>
             <SiteHeader />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+            <main id="continut" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none">
+              {children}
+            </main>
             <CompareBar />
             <SiteFooter />
             <SwRegister />
