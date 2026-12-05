@@ -28,7 +28,13 @@ notification email; price chart periods; PWA install button.
 6. Every hour, give me a short status in Romanian: done / in progress / blocked / next.
 7. Before building anything non-trivial, search GitHub/npm for existing permissive (MIT/BSD/Apache-2.0/ISC)
    solutions, say what you found and why you use it or not, and record bundled code in `THIRD_PARTY_NOTICES.md`.
-8. Bring new ideas and features that fit a Romanian price comparator (examples: tokenized one-click unsubscribe for
+8. Cross-model review, always: before every push of a non-trivial change, get an independent review from other
+   models. Run a reviewer subagent on a different model than yours (Agent tool with `model: "sonnet"` and also
+   `model: "fable"` or `"haiku"`; for DB, auth, import or matching changes use the `code-reviewer` agent), give it the
+   diff and the relevant rules (AGENTS.md), not your conclusions. For larger changes also run `/code-review`.
+   Verify each finding yourself, fix the real ones, and say in the hourly status which findings were fixed or
+   rejected and why.
+9. Bring new ideas and features that fit a Romanian price comparator (examples: tokenized one-click unsubscribe for
    alerts, "price dropped" badges, merchant ratings page, better search (synonyms, typo tolerance), sitemap split,
    compare improvements, accessibility audit, performance budget). Implement them on DEV and log them in ROADMAP.
 
