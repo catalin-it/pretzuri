@@ -282,3 +282,21 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   visitors) and the ground ("illegal content (as reported)" when that was the report reason); the reporter's email
   says whether the review was actually removed; retention counts from sending; feed shop names are stripped of
   control characters; the staff form warns that the decision text is emailed (no reporter details).
+
+## Price drops (2026-12-08, agent; review welcome)
+- A product is a "price drop" (home page, `/reduceri`) when its offer with the best total price costs at least 1% less
+  than `offer_lowest_30d` (our lowest price of that offer in the 30 days before the current price period, or the
+  days tracked if fewer), the current price period started in the last 30 days, and the offer is not out of stock.
+  The shop's `old_price` is never used (same rule as the product page, DECISIONS "Omnibus"). Only the best-priced
+  offer counts, so a drop at an expensive shop is not advertised when another shop is cheaper.
+- Order: newest drop first (default), or percentage, or price; no payment influences it; described on "Cum ordonăm"
+  (section "Reduceri"). Only the unfiltered first page is indexable.
+- `history_days` (product page and drops) = days tracked before the current price period (the window
+  `offer_lowest_30d` reads), no longer days since first seen. Ordering of offers is unchanged.
+- `recent_price_drops` is kept until PROD runs a web app that no longer calls it; drop it in a later migration.
+- A cheaper offer that is out of stock still blocks the drop (same rule as offer ranking: total price first), so we
+  never advertise a deal that is not the first offer on the product page. Sort "price" uses the price shown on the card.
+- "Tracked N days" counts from the offer's first history row (never earlier than `first_seen_at`), so it cannot
+  overstate our data. `price_drops` filters cheaply first (current-price row in the last 30 days, active shop/product,
+  no cheaper live offer) and only then reads the history functions; computed per request (DEV: ~20 ms). Re-measure
+  with real feeds; cache it (pg_cron table or Next revalidate) if it gets slow.

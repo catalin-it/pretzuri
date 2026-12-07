@@ -8,6 +8,22 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.11.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "New \"Price drops\" page: products whose price fell below their lowest price of the previous 30 days, by category, sortable by date, percentage or price.",
+        "The home page now lists only real price drops (by the 30-day lowest price rule), not offers that merely carry a shop's \"old price\".",
+        "The \"lowest price in the last N days\" note now counts the days we tracked the offer before the price change.",
+      ],
+      ro: [
+        "Pagina nouă „Reduceri”: produse al căror preț a scăzut sub cel mai mic preț din cele 30 de zile dinainte, pe categorii, ordonate după dată, procent sau preț.",
+        "Prima pagină arată acum doar reduceri reale (după regula prețului minim din 30 de zile), nu oferte care au doar un „preț vechi” de la magazin.",
+        "Mențiunea „cel mai mic preț din ultimele N zile” numără acum zilele în care am urmărit oferta înainte de schimbarea prețului.",
+      ],
+    },
+  },
+  {
     version: "0.10.0",
     date: "2026-12-06",
     items: {

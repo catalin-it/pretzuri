@@ -4,6 +4,7 @@ import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { appVersion } from "@/lib/app-version";
 
 const LINKS = [
+  ["/reduceri", "drops"],
   ["/cum-ordonam", "ranking"],
   ["/despre-afiliere", "affiliate"],
   ["/confidentialitate", "privacy"],

@@ -34,7 +34,8 @@
     "lowest30": "Lowest price in the last 30 days: {price}",
     "lowestPartial": "Lowest price in the last {days, plural, one {# day} other {# days}} (since we track this offer): {price}",
     "totalProducts": "{count, plural, =0 {No products yet} one {# product compared} other {# products compared}}",
-    "howWeRank": "How we rank offers"
+    "howWeRank": "How we rank offers",
+    "allDrops": "All price drops"
   },
   "Footer": {
     "disclosure": "Pretzuri does not sell products. Some links are affiliate links: we may earn a commission if you buy, at no extra cost to you. Commissions do not affect the order of offers.",
@@ -46,7 +47,8 @@
     "cookies": "Cookies",
     "legal": "Legal information and contact",
     "anpc": "ANPC (consumer authority)",
-    "contact": "Contact"
+    "contact": "Contact",
+    "drops": "Price drops"
   },
   "Offline": {
     "title": "You are offline",
@@ -243,6 +245,13 @@
         "p": [
           "In listings and search you choose the order: relevance, price low to high or high to low, number of offers or newest products. The default order does not depend on any payment.",
           "Search relevance reflects how well your words match the product's title, brand, code and category (including unfinished words such as \"iphon\"). Small typos are only taken into account when no product matches exactly."
+        ]
+      },
+      {
+        "h": "Price drops",
+        "p": [
+          "A product appears on the \"Price drops\" page and the home page only when its offer with the lowest total price now costs at least 1% less than that same offer's lowest price in the 30 days before the drop (or in the days we tracked it, if fewer), the drop happened in the last 30 days, and the product is not out of stock at that shop. The shop's own \"old price\" is not used.",
+          "Default order: most recent drops first. You can also sort by percentage or by price. No payment influences which drops appear or their order."
         ]
       }
     ]
@@ -1216,5 +1225,21 @@
     "invalid": "This link is not valid or the alert was deleted.",
     "error": "We could not turn off the alert right now. Please try again in a few minutes.",
     "manage": "Manage all alerts in your account"
+  },
+  "DropsPage": {
+    "title": "Price drops",
+    "intro": "Products whose price fell in the last 30 days below the lowest price we saw in the 30 days before (the Omnibus rule). We show only the product's offer with the lowest total price; the shop's own \"old price\" does not count.",
+    "rules": "How we pick and order price drops",
+    "category": "Category",
+    "allCategories": "All categories",
+    "sort": {
+      "newest": "Newest drops",
+      "percent": "Biggest percentage",
+      "price_asc": "Price low to high"
+    },
+    "count": "{count, plural, =0 {No price drops} one {# price drop} other {# price drops}}",
+    "emptyTitle": "No price drops right now",
+    "emptyBody": "No product is cheaper now than its lowest price of the 30 days before. Check back later or set a price alert on the product page.",
+    "emptyFiltered": "No price drops in this category right now. Pick another category or all categories."
   }
 }

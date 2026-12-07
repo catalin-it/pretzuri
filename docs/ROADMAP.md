@@ -72,7 +72,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Auth audit log purged after 90 days (0033), web container log rotation
 - [x] Contact form `/contact` (no public operator data, reason mandatory) + `/admin/contact` (0034, 0035)
 - [x] Email the operator when a contact request arrives (0036, alerts-dispatch, `CONTACT_NOTIFY_EMAIL` in NAS env; no requester data in the email)
-- [ ] DSA art. 16(4)-(5): email the reporter on receipt and on decision for in-app review reports (texts now promise it only for email notices)
+- [x] DSA art. 16(4)-(5): email the reporter on receipt and on decision for in-app review reports (0.10.0)
 - [ ] Founder: operator form + affiliate income (LEGAL-QUESTIONS #13), operator data on PROD, Brevo DPA, lawyer review
 
 ## Phase 7 — Quality (continuous)
@@ -86,6 +86,9 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Skip-to-content link (WCAG 2.4.1), focus visible on every control (checked by keyboard walk) (0.9.2)
 - [x] DSA emails: receipt + decision to the reporter (art. 16), statement of reasons to the review author (art. 17)
   (migrations 0040-0041, 0.10.0)
+- [x] Price drops page `/reduceri` (category filter, sort by date / percentage / price) and home page drops based on
+  the Omnibus 30-day lowest price instead of the shop's old price; "N days tracked" counts the days before the price
+  change (migration 0042, 0.11.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

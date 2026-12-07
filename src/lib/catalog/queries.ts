@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/database.types";
 import { getServerCatalogUrl, getSupabaseEnv } from "@/lib/supabase/env";
 import { type ListingParams, toSearchArgs } from "@/lib/listing/params";
+import { DROPS_PAGE_SIZE, type DropSort } from "@/lib/listing/drops-params";
 
 /**
  * Public catalog reads (same for every visitor): cookie-less anon client, RLS applies.
@@ -169,26 +170,46 @@ export const getApprovedReviews = cache(async (merchantId: number) => {
 export type PriceDrop = {
   offerId: number;
   price: number;
-  oldPrice: number;
-  lowest30d: number | null;
+  lowest30d: number;
   historyDays: number;
   merchantName: string;
   product: { slug: string; title: string; image_path: string | null };
 };
 
-/** Recent reductions for the home page (RPC recent_price_drops, migration 0013: one offer per product, newest first). */
-export const getRecentPriceDrops = cache(async (limit = 8): Promise<PriceDrop[]> => {
-  const rows = check(await anon().rpc("recent_price_drops", { p_limit: limit }), "recent_price_drops") ?? [];
-  return rows.map((r) => ({
-    offerId: Number(r.offer_id),
-    price: Number(r.price),
-    oldPrice: Number(r.old_price),
-    lowest30d: r.lowest_30d === null ? null : Number(r.lowest_30d),
-    historyDays: Math.min(30, Math.floor((Date.now() - new Date(r.first_seen_at).getTime()) / 86_400_000)),
-    merchantName: r.merchant_name ?? "",
-    product: { slug: r.product_slug, title: r.product_title, image_path: r.product_image_path },
-  }));
-});
+/**
+ * Current reductions by the Omnibus rule (RPC price_drops, migration 0042): price below our 30-day lowest, current
+ * price period started in the last 30 days, best total price of the product, one row per product.
+ */
+export const getPriceDrops = cache(
+  async (
+    categoryPath: string | null,
+    sort: DropSort,
+    page: number,
+    limit: number = DROPS_PAGE_SIZE,
+  ): Promise<{ items: PriceDrop[]; total: number }> => {
+    const rows =
+      check(
+        await anon().rpc("price_drops", {
+          p_category_path: categoryPath ?? undefined,
+          p_sort: sort,
+          p_limit: limit,
+          p_offset: (page - 1) * limit,
+        }),
+        "price_drops",
+      ) ?? [];
+    return {
+      total: rows.length > 0 ? Number(rows[0].total_count) : 0,
+      items: rows.map((r) => ({
+        offerId: Number(r.offer_id),
+        price: Number(r.price),
+        lowest30d: Number(r.lowest_30d),
+        historyDays: Number(r.history_days),
+        merchantName: r.merchant_name ?? "",
+        product: { slug: r.product_slug, title: r.product_title, image_path: r.product_image_path },
+      })),
+    };
+  },
+);
 
 /** Category path prefixes, e.g. "a/b/c" -> ["a", "a/b", "a/b/c"]. */
 export function pathPrefixes(path: string): string[] {

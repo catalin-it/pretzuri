@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasFilters, outOfRangePage, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
+import { DROPS_PAGE_SIZE, dropsQueryString, dropsTotalPages, parseDropsParams } from "@/lib/listing/drops-params";
 import { omnibusDisplay } from "@/lib/product/omnibus";
 import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
 import { isBotUserAgent, normalizeSource, parseOfferId, safeDestination } from "@/lib/go/redirect";
@@ -224,5 +225,31 @@ describe("PWA install offer", () => {
     expect(installMode({ userAgent: iphone, standalone: false, canPrompt: false })).toBe("ios");
     expect(installMode({ userAgent: iphone, standalone: true, canPrompt: false })).toBe("none");
     expect(installMode({ userAgent: chrome, standalone: true, canPrompt: true })).toBe("none");
+  });
+});
+
+describe("price drops params (/reduceri)", () => {
+  it("defaults and round-trips", () => {
+    expect(parseDropsParams({})).toEqual({ sort: "newest", category: null, page: 1 });
+    const p = parseDropsParams({ sort: "percent", categorie: "IT-Electronice/Laptopuri", pagina: "3" });
+    expect(p).toEqual({ sort: "percent", category: "it-electronice/laptopuri", page: 3 });
+    expect(dropsQueryString(p)).toBe("?categorie=it-electronice%2Flaptopuri&sort=percent&pagina=3");
+    expect(dropsQueryString(parseDropsParams({}))).toBe("");
+  });
+  it("drops invalid values instead of throwing", () => {
+    expect(parseDropsParams({ sort: "price_desc'; drop table x", categorie: "../etc/passwd", pagina: "-2" })).toEqual({
+      sort: "newest",
+      category: null,
+      page: 1,
+    });
+    expect(parseDropsParams({ categorie: "a/" }).category).toBeNull();
+    expect(parseDropsParams({ categorie: "telefoane 😀" }).category).toBeNull();
+    expect(parseDropsParams({ pagina: "99999" }).page).toBe(200);
+    expect(parseDropsParams({ sort: ["price_asc", "percent"] }).sort).toBe("price_asc");
+  });
+  it("counts pages", () => {
+    expect(dropsTotalPages(0)).toBe(1);
+    expect(dropsTotalPages(DROPS_PAGE_SIZE)).toBe(1);
+    expect(dropsTotalPages(DROPS_PAGE_SIZE + 1)).toBe(2);
   });
 });

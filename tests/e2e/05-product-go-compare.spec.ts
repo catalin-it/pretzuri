@@ -56,9 +56,9 @@ test.beforeAll(async () => {
   await hist(a, 120, 40);
   await hist(a, 100, 20);
   await hist(a, 80, 0.04);
-  // B: free shipping, short history (5 days): 100 -> 90 (partial label).
-  const b = await offer("B", await mk("Beta"), { price: 90, shipping_cost: 0, first_seen_at: iso(5) });
-  await hist(b, 100, 5);
+  // B: free shipping, short history (5 days before the drop, which counts for the label): 100 -> 90 (partial label).
+  const b = await offer("B", await mk("Beta"), { price: 90, shipping_cost: 0, first_seen_at: iso(5.05) });
+  await hist(b, 100, 5.05);
   await hist(b, 90, 0.04);
   // C: feed claims old_price 200 but we have no history: no reduction may be shown.
   await offer("C", await mk("Gamma"), { price: 95, old_price: 200, first_seen_at: iso(1) });

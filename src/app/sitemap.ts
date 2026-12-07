@@ -8,6 +8,7 @@ import { catalogClient, getCategoryTree } from "@/lib/catalog/queries";
 // Split with generateSitemaps once products approach 20k (2 locales x 25k URL limit margin).
 const STATIC_PATHS = [
   "",
+  "/reduceri",
   "/cum-ordonam",
   "/despre-afiliere",
   "/confidentialitate",

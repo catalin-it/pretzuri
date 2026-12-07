@@ -1839,12 +1839,37 @@ export type Database = {
       my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       norm_text: { Args: { "": string }; Returns: string }
       offer_lowest_30d: { Args: { p_offer_id: number }; Returns: number }
+      offer_price_period_start: {
+        Args: { p_offer_id: number }
+        Returns: string
+      }
       pending_contact_notifications: {
         Args: { p_limit?: number }
         Returns: {
           category: string
           created_at: string
           id: number
+        }[]
+      }
+      price_drops: {
+        Args: {
+          p_category_path?: string
+          p_limit?: number
+          p_offset?: number
+          p_sort?: string
+        }
+        Returns: {
+          history_days: number
+          lowest_30d: number
+          merchant_name: string
+          offer_id: number
+          percent: number
+          period_start: string
+          price: number
+          product_image_path: string
+          product_slug: string
+          product_title: string
+          total_count: number
         }[]
       }
       product_lowest_30d: { Args: { p_product_id: number }; Returns: number }
