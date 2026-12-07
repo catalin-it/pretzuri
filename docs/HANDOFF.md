@@ -13,13 +13,15 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-## 1. State (2026-12-05)
-- Version **0.10.0**, working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+## 1. State (2026-12-08)
+- Version **0.10.0** (+ `0b2f40c`: shop pages in the sitemap), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0041 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) is stopped on 0.3.2. Do not touch it without my explicit go in the
-  current session. Release runbook: `docs/legal/COMPLIANCE.md` §4 (migrations 0033-0041, web, worker).
-- DNS at Cloudflare, every record "DNS only" for now (PROD will be switched to Proxied when it runs). One Let's
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.10.0** (released 2026-12-08: migrations 0001-0041, web,
+  worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
+  only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
+  follows `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
+- DNS at Cloudflare, every record "DNS only" for now (switching PROD to Proxied is my task). One Let's
   Encrypt cert in DSM covers all 5 hosts; DSM reverse-proxy rules exist for HTTP and HTTPS
   (`infra/nas/dsm-reverse-proxy.mjs`). The app does HTTP->HTTPS and www->apex in `src/proxy.ts`.
 - Done recently: Romanian always default (no locale detection, no locale cookie) with a RO/EN switch; password sign-in
@@ -94,9 +96,9 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   mapping suggestions, matching thresholds, import reports) and do **not** invent "real" offers.
 
 ## 5. Idea backlog (pick, implement on DEV, log in ROADMAP)
-Tokenized one-click unsubscribe for alert emails; "price dropped" badges and a "deals today" page (Omnibus-correct:
-reductions only against the 30-day lowest price); merchant pages with ratings and delivery info; better search
-(synonyms, typo tolerance with pg_trgm, diacritics-insensitive, suggestions); sitemap split per category; compare
+"Price dropped" badges and a "deals today" page (Omnibus-correct:
+reductions only against the 30-day lowest price); merchant pages with delivery info; better search
+(synonyms, search suggestions); sitemap split per category; compare
 improvements (spec table, highlight differences); accessibility audit (axe, keyboard, contrast); performance budget
 (Lighthouse, image sizes, caching headers); offline product page from the service worker; alert digest email;
 category landing SEO texts; JSON-LD checks; admin import dashboards.
@@ -109,7 +111,9 @@ category landing SEO texts; JSON-LD checks; admin import dashboards.
 
 ## 7. Open items
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
-- DSA emails done (0.10.0); lawyer review of their wording: LEGAL-QUESTIONS 17.
-- PROD release 0.10.0 (migrations 0033-0041, web, worker): only on my explicit go.
-- Brevo SMTP and `CONTACT_NOTIFY_EMAIL` on PROD (set by hand in the NAS `.env`); mail sender on `pretzuri.ro`
-  (SPF/DKIM) later; switch `pretzuri.ro` and `www` to Proxied in Cloudflare when PROD runs.
+- Lawyer review of the DSA email wording: LEGAL-QUESTIONS 17.
+- PROD (my tasks, by hand): `CONTACT_NOTIFY_EMAIL=...` in `/volume1/docker/pretzuri-prod/supabase/.env` (missing,
+  so contact requests only show in `/admin/contact`); DSM Task Scheduler daily job for
+  `/volume1/docker/pretzuri-prod/backup/backup-prod.sh` + Hyper Backup of `backups/` and `keys-backup/`; SPF/DKIM
+  for the mail sender on `pretzuri.ro`; Cloudflare Proxied for `pretzuri.ro` and `www`.
+- Next PROD release: only on my explicit go (DEV changes accumulate; list new migrations in COMPLIANCE §4).

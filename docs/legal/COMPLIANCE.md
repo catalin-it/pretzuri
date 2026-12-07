@@ -107,8 +107,8 @@ operator form (section 1) is settled.
 7. ✅ Turn indexing on (`NEXT_PUBLIC_NOINDEX=false`) only after 1–5.
 8. ✅ After a legal text change: bump `updated` in messages (both languages) and the version/changelog.
 
-### PROD release 0.10.0 (prepared 2026-12-01, updated 2026-12-06; run only on the founder's explicit go)
-PROD runs 0.3.2 and is stopped. Nine DB migrations since then (0033: 90-day purge of the auth audit log; 0034–0035: contact requests; 0036: contact notification email; 0037: staff roles + maintenance mode; 0038: one-click alert unsubscribe token; 0039: search prefixes + typo fallback; 0040–0041: DSA notification emails); the web app and the alerts-dispatch edge function change, the worker only got a Dockerfile label.
+### PROD release 0.10.0 (done 2026-12-08 on the founder's go; keep this runbook as the template for the next release)
+Released from 0.3.2; backup `backups/20261206T114407Z` taken before migrating. PROD stays running. Before: PROD ran 0.3.2. Nine DB migrations since then (0033: 90-day purge of the auth audit log; 0034–0035: contact requests; 0036: contact notification email; 0037: staff roles + maintenance mode; 0038: one-click alert unsubscribe token; 0039: search prefixes + typo fallback; 0040–0041: DSA notification emails); the web app and the alerts-dispatch edge function change, the worker only got a Dockerfile label.
 Before the release, put the operator's inbox in the PROD stack env by hand (never in the repo): `CONTACT_NOTIFY_EMAIL=...` in `/volume1/docker/pretzuri-prod/supabase/.env`; without it no notification is sent.
 ```bash
 bash infra/nas/cleanup.sh                          # dry run
