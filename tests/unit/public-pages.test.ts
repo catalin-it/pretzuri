@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hasFilters, outOfRangePage, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
 import { DROPS_PAGE_SIZE, dropsQueryString, dropsTotalPages, parseDropsParams } from "@/lib/listing/drops-params";
+import { foldText, matchCategories, moveActive, parseSuggestQuery } from "@/lib/search/suggest";
 import { omnibusDisplay } from "@/lib/product/omnibus";
 import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
 import { isBotUserAgent, normalizeSource, parseOfferId, safeDestination } from "@/lib/go/redirect";
@@ -251,5 +252,38 @@ describe("price drops params (/reduceri)", () => {
     expect(dropsTotalPages(0)).toBe(1);
     expect(dropsTotalPages(DROPS_PAGE_SIZE)).toBe(1);
     expect(dropsTotalPages(DROPS_PAGE_SIZE + 1)).toBe(2);
+  });
+});
+
+describe("search suggestions", () => {
+  it("parses the query", () => {
+    expect(parseSuggestQuery("  a ")).toBeNull();
+    expect(parseSuggestQuery(null)).toBeNull();
+    expect(parseSuggestQuery("  iphone   15 ")).toBe("iphone 15");
+    expect(parseSuggestQuery("😀😀")).toBe("😀😀");
+    expect(parseSuggestQuery("x".repeat(120))).toBe("x".repeat(120));
+    expect(parseSuggestQuery("x".repeat(121))).toBeNull();
+  });
+  it("folds diacritics", () => {
+    expect(foldText("Mașini de spălat ȘȚĂÎÂ")).toBe("masini de spalat staia");
+  });
+  it("matches categories by word prefixes, roots first", () => {
+    const cats = [
+      { path: "it/telefoane", depth: 1, n: "Telefoane mobile" },
+      { path: "electrocasnice/masini-spalat", depth: 1, n: "Mașini de spălat" },
+      { path: "telefonie", depth: 0, n: "Telefonie" },
+    ];
+    expect(matchCategories(cats, "tel", (c) => c.n).map((c) => c.path)).toEqual(["telefonie", "it/telefoane"]);
+    expect(matchCategories(cats, "tel mob", (c) => c.n).map((c) => c.path)).toEqual(["it/telefoane"]);
+    expect(matchCategories(cats, "masini spal", (c) => c.n)[0]).toEqual({ path: "electrocasnice/masini-spalat", name: "Mașini de spălat" });
+    expect(matchCategories(cats, "' or 1=1 --", (c) => c.n)).toEqual([]);
+    expect(matchCategories(cats, "--", (c) => c.n)).toEqual([]);
+  });
+  it("moves the highlighted option and wraps through the input", () => {
+    expect(moveActive(-1, 1, 3)).toBe(0);
+    expect(moveActive(2, 1, 3)).toBe(-1);
+    expect(moveActive(-1, -1, 3)).toBe(2);
+    expect(moveActive(0, -1, 3)).toBe(-1);
+    expect(moveActive(-1, 1, 0)).toBe(-1);
   });
 });

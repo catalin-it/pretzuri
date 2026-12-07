@@ -23,7 +23,12 @@
   "Search": {
     "label": "Caută un produs",
     "placeholder": "Caută produse, branduri, coduri…",
-    "submit": "Caută"
+    "submit": "Caută",
+    "suggestions": "Sugestii",
+    "inCategory": "Categorie",
+    "fromPrice": "de la {price}",
+    "seeAll": "Toate rezultatele pentru „{q}” ({count})",
+    "count": "{count, plural, =0 {Nicio sugestie.} one {# sugestie. Folosește săgețile sus și jos.} few {# sugestii. Folosește săgețile sus și jos.} other {# de sugestii. Folosește săgețile sus și jos.}}"
   },
   "Home": {
     "title": "Compară prețuri. Cumpără mai inteligent.",

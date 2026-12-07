@@ -129,3 +129,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
   new `history_days`; index `price_history_recorded_idx`, a plain `create index` that briefly blocks worker writes to
   `price_history`, so migrate outside an import run). Web only; worker and edge functions unchanged.
   `recent_price_drops` stays until this web app runs on PROD; drop it in a later migration.
+- 0.12.0: search suggestions (web only, no migration).

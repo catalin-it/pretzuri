@@ -89,6 +89,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Price drops page `/reduceri` (category filter, sort by date / percentage / price) and home page drops based on
   the Omnibus 30-day lowest price instead of the shop's old price; "N days tracked" counts the days before the price
   change (migration 0042, 0.11.0)
+- [x] Search suggestions while typing (`/api/search/suggest`, same matching as the search page; WAI-ARIA combobox,
+  works without JavaScript as a plain form) (0.12.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

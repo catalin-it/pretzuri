@@ -225,3 +225,40 @@ test("search: word prefixes, typo fallback, operators keep their meaning", async
   await page.goto("/ro/cautare?q=iphone&pret_max=1");
   await expect(page.locator("main ul li a[href*='/ro/p/']")).toHaveCount(0);
 });
+
+test("search suggestions: keyboard combobox, categories, fallback submit, API edge cases", async ({ page, request }) => {
+  await page.goto("/ro");
+  const box = page.getByRole("combobox", { name: "Caută un produs" });
+  const list = page.getByRole("listbox", { name: "Sugestii" });
+  await box.fill("iphone 15");
+  await expect(list).toBeVisible();
+  await expect(list.getByRole("option", { name: /Apple iPhone 15 128GB Negru/ })).toBeVisible();
+  await expect(list.getByRole("option").first()).toContainText(/de la \d/);
+  await box.press("ArrowDown");
+  await expect(box).toHaveAttribute("aria-activedescendant", /.+/);
+  const first = await list.getByRole("option").first().innerText();
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/ro\/p\/apple-iphone-15/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.split("\n")[0]);
+
+  // Category suggestion (diacritics-insensitive), Escape closes, Enter without a highlight submits the form.
+  await box.fill("telefoane tab");
+  await expect(list.getByRole("option", { name: /Telefoane & Tablete/ })).toBeVisible();
+  await box.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(box).toHaveAttribute("aria-expanded", "false");
+  await box.fill("casa gradina");
+  await expect(list.getByRole("option", { name: /Casă & Grădină/ })).toBeVisible();
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/ro\/cautare\?q=casa\+gradina$/);
+
+  for (const q of ["a", "", "<script>alert(1)</script>", "' or 1=1 --", "😀😀", "x".repeat(300)]) {
+    const res = await request.get(`/api/search/suggest?q=${encodeURIComponent(q)}&locale=xx`);
+    expect(res.status(), q).toBe(200);
+    const body = await res.json();
+    expect(Array.isArray(body.products), q).toBe(true);
+    expect(res.headers()["x-robots-tag"]).toBe("noindex");
+  }
+  const en = await (await request.get("/api/search/suggest?q=phones&locale=en")).json();
+  expect(en.categories.map((c: { name: string }) => c.name).join(" ")).toMatch(/Phones/);
+});

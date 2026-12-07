@@ -85,7 +85,7 @@ test("home: categories, price drops, header search", async ({ page }) => {
 
   // Header search: empty submit stays usable, query goes to /cautare.
   await page.goto("/ro");
-  const box = page.getByRole("searchbox", { name: "Caută un produs" }).first();
+  const box = page.getByRole("combobox", { name: "Caută un produs" }).first();
   await box.fill("  iphone ");
   await box.press("Enter");
   await expect(page).toHaveURL(/\/ro\/cautare\?q=/);

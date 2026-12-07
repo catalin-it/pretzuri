@@ -7,7 +7,7 @@ test("home, search, product page and outbound click", async ({ page, request }) 
   await expect(page.getByRole("heading", { name: "Categorii", level: 2 })).toBeVisible();
 
   // Search with the header form (plain GET).
-  const box = page.getByRole("searchbox", { name: "Caută un produs" }).first();
+  const box = page.getByRole("combobox", { name: "Caută un produs" }).first();
   await box.fill("samsung");
   await box.press("Enter");
   await expect(page).toHaveURL(/\/ro\/cautare\?q=samsung/);

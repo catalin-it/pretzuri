@@ -16,6 +16,7 @@ export const CLIENT_NAMESPACES = [
   "PriceHistory",
   "Pwa",
   "Reviews",
+  "Search",
 ] as const;
 
 type Tree = { [key: string]: unknown };

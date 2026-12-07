@@ -300,3 +300,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   overstate our data. `price_drops` filters cheaply first (current-price row in the last 30 days, active shop/product,
   no cheaper live offer) and only then reads the history functions; computed per request (DEV: ~20 ms). Re-measure
   with real feeds; cache it (pg_cron table or Next revalidate) if it gets slow.
+
+## Search suggestions (2026-12-08, agent; review welcome)
+- `GET /api/search/suggest?q=&locale=`: up to 6 products from `search_products` (relevance, same matching as
+  `/cautare`, so suggestions never disagree with the results page) + up to 3 categories whose name has every query
+  word as a prefix (diacritics ignored, matched in the app on the cached category tree). 2-100 characters; public data
+  only, the query is not logged or stored; `Cache-Control: public, max-age=60`, `X-Robots-Tag: noindex`.
+- UI: WAI-ARIA 1.2 combobox with list autocomplete, 200 ms debounce, stale responses dropped (AbortController + query
+  check). Enter without a highlighted option submits the form as before; no JavaScript = the plain form.
+- Reuse check: downshift and @headlessui/react (both MIT) do this; not used, to avoid a dependency for one ~150-line
+  component.

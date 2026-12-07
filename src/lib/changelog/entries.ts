@@ -8,6 +8,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.12.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Search suggestions while you type: matching products with their lowest price and matching categories, usable with the keyboard (arrows, Enter, Esc) and screen readers.",
+      ],
+      ro: [
+        "Sugestii în căutare pe măsură ce scrii: produse potrivite cu cel mai mic preț și categorii potrivite, utilizabile din tastatură (săgeți, Enter, Esc) și cu cititoare de ecran.",
+      ],
+    },
+  },
+  {
     version: "0.11.0",
     date: "2026-12-08",
     items: {

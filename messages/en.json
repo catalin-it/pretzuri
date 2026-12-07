@@ -23,7 +23,12 @@
   "Search": {
     "label": "Search for a product",
     "placeholder": "Search products, brands, codes…",
-    "submit": "Search"
+    "submit": "Search",
+    "suggestions": "Suggestions",
+    "inCategory": "Category",
+    "fromPrice": "from {price}",
+    "seeAll": "All results for \"{q}\" ({count})",
+    "count": "{count, plural, =0 {No suggestions.} one {# suggestion. Use the up and down arrows.} other {# suggestions. Use the up and down arrows.}}"
   },
   "Home": {
     "title": "Compare prices. Shop smarter.",
