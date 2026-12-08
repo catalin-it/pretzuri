@@ -169,4 +169,8 @@ Refreshed 2026-12-08 (0.39.0):
   so contact requests only show in `/admin/contact`); DSM Task Scheduler daily job for
   `/volume1/docker/pretzuri-prod/backup/backup-prod.sh` + Hyper Backup of `backups/` and `keys-backup/`; SPF/DKIM
   for the mail sender on `pretzuri.ro`; Cloudflare Proxied for `pretzuri.ro` and `www`.
+- Affiliate network approval (asked 2026-12-08): legal pages, affiliate marking, feed import, matching, JSON-LD
+  already exist. Waiting for the founder: (A) mark the PROD demo catalog "Catalog demonstrativ" or (B) replace it
+  with a launch page; whether to add a "Despre noi" page (no personal data). The "real products without affiliate
+  feeds" request was cancelled by the founder.
 - Next PROD release: only on my explicit go (DEV changes accumulate; list new migrations in COMPLIANCE §4).
