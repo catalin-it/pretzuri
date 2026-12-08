@@ -9,7 +9,7 @@
   --background: #ffffff;
   --surface: #f4f6f8;
   --surface-raised: #ffffff;
-  --border: #8a96a3;
+  --border: #808c99; /* >= 3:1 on --surface and --background (WCAG 1.4.11, tests/unit/contrast.test.ts) */
   --border-subtle: #e3e8ee;
   --text: #17202a;
   --text-muted: #52606d;

@@ -398,3 +398,12 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   private individual, no public identity yet) and no AggregateRating for shops (Google restricts review snippets for
   organizations; to be checked against current Google docs before adding).
   No SearchAction (Google retired the sitelinks search box in 2024).
+
+## Accessibility checks without axe (2026-12-08, agent; review welcome)
+- axe-core is MPL-2.0 (rule 13), so the checks are our own: `tests/unit/contrast.test.ts` computes WCAG contrast of the
+  design tokens (text 4.5:1 on every background token, white on accent, UI parts 3:1); `tests/e2e/14-keyboard.spec.ts`
+  tabs through public, compare and account pages (visible element + focus indicator on every stop, focus moves, no
+  positive tabindex) plus the existing skip-link and combobox tests. `--border` went from #8a96a3 (2.78:1 on
+  --surface) to #808c99 (3.16:1).
+- The header Categories menu stays a native `<details>` (works without JavaScript); `DismissableDetails` adds Escape
+  (focus back on the summary), outside click and close-on-navigation.

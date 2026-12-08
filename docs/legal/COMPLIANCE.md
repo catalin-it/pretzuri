@@ -148,3 +148,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.18.0: migration 0045 (search synonyms table + RPCs, new `search_prefix_tsquery`, starter groups), web. The
   "Cum ordonăm" text now mentions synonyms (P2B): migrate before or with the web deploy.
 - 0.18.1: JSON-LD fixes, merchant breadcrumb (web only).
+- 0.18.2: accessibility fixes (border contrast, Categories menu) (web only).

@@ -5,6 +5,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { getRootCategories } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { getSessionUser } from "@/lib/auth/session";
+import { DismissableDetails } from "./dismissable-details";
 
 export async function SiteHeader() {
   const [t, locale, roots, user] = await Promise.all([
@@ -20,8 +21,8 @@ export async function SiteHeader() {
           Pretzuri
         </Link>
         {roots.length > 0 ? (
-          // <details> menu: works without JavaScript.
-          <details className="relative">
+          // <details> menu: works without JavaScript; closes on Escape, outside click and navigation.
+          <DismissableDetails className="relative">
             <summary className="cursor-pointer list-none rounded-lg border border-border px-2 py-2 text-sm font-semibold sm:px-3">
               {t("categories")}
             </summary>
@@ -36,7 +37,7 @@ export async function SiteHeader() {
                 ))}
               </ul>
             </nav>
-          </details>
+          </DismissableDetails>
         ) : null}
         <div className="order-3 w-full md:order-none md:w-auto md:flex-1">
           <SearchBox />

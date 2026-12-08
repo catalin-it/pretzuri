@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.18.2",
+    date: "2026-12-08",
+    items: {
+      en: ["The Categories menu closes with Escape or a click outside it; form field borders have more contrast."],
+      ro: ["Meniul Categorii se închide cu Escape sau cu un clic în afara lui; marginile câmpurilor de formular au mai mult contrast."],
+    },
+  },
+  {
     version: "0.18.1",
     date: "2026-12-08",
     items: {
