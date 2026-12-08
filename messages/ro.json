@@ -115,7 +115,10 @@
   },
   "CategoryPage": {
     "description": "Compară prețurile pentru {name} din magazinele online din România.",
-    "subcategories": "Subcategorii"
+    "subcategories": "Subcategorii",
+    "descriptionCount": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} din {name}, din magazinele online din România: istoric de preț și alerte.",
+    "intro": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} din {name}, de la {shops, plural, one {# magazin} few {# magazine} other {# de magazine}}.",
+    "priceRange": "Prețuri între {min} și {max}."
   },
   "Offers": {
     "none": "Momentan nu există oferte active pentru acest produs.",

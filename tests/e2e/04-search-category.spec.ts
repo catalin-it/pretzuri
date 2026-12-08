@@ -262,3 +262,18 @@ test("search suggestions: keyboard combobox, categories, fallback submit, API ed
   const en = await (await request.get("/api/search/suggest?q=phones&locale=en")).json();
   expect(en.categories.map((c: { name: string }) => c.name).join(" ")).toMatch(/Phones/);
 });
+
+test("category intro: catalog facts on the unfiltered first page only, meta description with the count", async ({ page }) => {
+  await page.goto("/ro/c/telefoane-tablete");
+  const intro = page.getByTestId("category-intro");
+  await expect(intro).toContainText(/Compară prețurile la \d+ (de )?produse? din Telefoane & Tablete, de la \d+ (de )?magazine?\./);
+  await expect(intro).toContainText(/Prețuri între [\d.]+,\d{2}\s+lei și [\d.]+,\d{2}\s+lei\./);
+  const count = (await intro.innerText()).match(/la (\d+)/)?.[1];
+  await expect(page.getByRole("status")).toContainText(`${count}`); // same total as the result count
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", new RegExp(`la ${count} (de )?produse? din Telefoane & Tablete`));
+
+  await page.goto("/ro/c/telefoane-tablete?pret_min=1");
+  await expect(page.getByTestId("category-intro")).toHaveCount(0);
+  await page.goto("/en/c/telefoane-tablete");
+  await expect(page.getByTestId("category-intro")).toContainText(/Compare prices for \d+ products? in Phones & Tablets from \d+ shops?\./);
+});

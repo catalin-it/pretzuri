@@ -318,3 +318,8 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   as offers: unknown shipping stays unknown). The shop's own `shipping_info` text is still shown above it.
 - `shipping_days` values that are a working-day range ("1-3", "2 – 4", "1") are shown with their unit and plural;
   any other text is shown as sent ("livrare: 24h").
+
+## Category landing text (2026-12-08, agent; review welcome)
+- Category pages show a generated summary from catalog facts (product count, shop count, price range) on the
+  unfiltered first page, and the meta description carries the product count. No written marketing copy: invented
+  texts per category would need the founder's content and review; a `intro_ro/intro_en` column can be added later.

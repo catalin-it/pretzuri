@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ListingView } from "@/components/listing/listing-view";
 import { type CategoryNode, getCategoryTree, pathPrefixes, searchListing } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatPrice } from "@/lib/format";
 import { hasFilters, outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
 import { localeAlternates } from "@/lib/seo";
 
@@ -34,7 +34,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const filtered = hasFilters(parseListingParams(sp)) || Object.keys(sp).some((k) => k !== "pagina");
   return {
     title: name,
-    description: t("description", { name }),
+    description:
+      Number(r.node.product_count) > 0
+        ? t("descriptionCount", { name, count: Number(r.node.product_count) })
+        : t("description", { name }),
     alternates: localeAlternates(locale, `/c/${r.path}`),
     // Filtered/sorted variants are not indexed; the canonical category page is.
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -64,6 +67,22 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <div className="flex flex-col gap-4">
       <Breadcrumb items={crumbs} locale={locale} />
       <h1 className="text-2xl font-bold">{categoryName(node, locale)}</h1>
+      {!hasFilters(listing) && listing.page === 1 && data.facets.total > 0 ? (
+        // Facts from the catalog, no written copy: what the visitor (and a search engine) gets on this page.
+        <p className="max-w-3xl text-muted" data-testid="category-intro">
+          {t("intro", {
+            name: categoryName(node, locale),
+            count: data.facets.total,
+            shops: data.facets.merchants.length,
+          })}
+          {data.facets.price.min !== null && data.facets.price.max !== null && data.facets.price.min < data.facets.price.max
+            ? ` ${t("priceRange", {
+                min: formatPrice(Number(data.facets.price.min), locale as Locale),
+                max: formatPrice(Number(data.facets.price.max), locale as Locale),
+              })}`
+            : ""}
+        </p>
+      ) : null}
       {children.length > 0 ? (
         <nav aria-label={t("subcategories")}>
           <ul className="flex flex-wrap gap-2">

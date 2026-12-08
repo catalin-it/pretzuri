@@ -136,3 +136,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.14.2: alert price input accepts thousands separators (web only).
 - 0.14.3: rating a11y, long-word wrapping (web only).
 - 0.14.4: table scroll boxes on phones (web only).
+- 0.15.0: category summary text (web only).

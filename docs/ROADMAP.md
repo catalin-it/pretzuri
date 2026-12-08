@@ -103,6 +103,10 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   span is not announced), favorite button star hidden from screen readers; long words wrap at 375 px (0.14.3)
 - [x] Test pass admin at 375 px (e2e 09 checks every admin page, ro + en): table scroll boxes are `relative` so
   screen-reader-only labels inside cells no longer widen the page (/admin/staff overflowed by 139 px) (0.14.4)
+- [x] PWA + legal pages pass (manifest, icons, /serwist/sw.js headers, offline pages precached, security.txt,
+  robots on DEV): no issues found
+- [x] Category landing text from catalog facts (products, shops, price range) on the unfiltered first page; meta
+  description with the product count. Written SEO copy per category: later, if the founder wants it (0.15.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

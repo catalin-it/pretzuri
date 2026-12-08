@@ -115,7 +115,10 @@
   },
   "CategoryPage": {
     "description": "Compare prices for {name} across Romanian online shops.",
-    "subcategories": "Subcategories"
+    "subcategories": "Subcategories",
+    "descriptionCount": "Compare prices for {count, plural, one {# product} other {# products}} in {name} from Romanian online shops: price history and alerts.",
+    "intro": "Compare prices for {count, plural, one {# product} other {# products}} in {name} from {shops, plural, one {# shop} other {# shops}}.",
+    "priceRange": "Prices from {min} to {max}."
   },
   "Offers": {
     "none": "There are currently no active offers for this product.",
