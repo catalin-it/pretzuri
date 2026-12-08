@@ -156,6 +156,14 @@ export const getMerchantOfferCount = cache(async (merchantId: number): Promise<n
   return res.count ?? 0;
 });
 
+export type MerchantShipping = Database["public"]["Functions"]["merchant_shipping_stats"]["Returns"][number];
+
+/** Delivery facts from the shop's active offers (RPC merchant_shipping_stats, migration 0043). */
+export const getMerchantShippingStats = cache(async (merchantId: number): Promise<MerchantShipping | null> => {
+  const rows = check(await anon().rpc("merchant_shipping_stats", { p_merchant_id: merchantId }), "merchant_shipping_stats");
+  return rows?.[0] ?? null;
+});
+
 export const getApprovedReviews = cache(async (merchantId: number) => {
   const res = await anon()
     .from("reviews")

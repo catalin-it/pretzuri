@@ -137,10 +137,11 @@
     "shippingUnknown": "cost livrare nespecificat",
     "shippingFree": "Livrare gratuită",
     "shipping": "Livrare: {price}",
-    "shippingDays": "livrare în {days}",
+    "shippingDays": "livrare în {days} {max, plural, one {zi lucrătoare} few {zile lucrătoare} other {de zile lucrătoare}}",
     "total": "Total: {price}",
     "cta": "Vezi oferta",
-    "ctaSr": "la {merchant} (se deschide într-o filă nouă)"
+    "ctaSr": "la {merchant} (se deschide într-o filă nouă)",
+    "shippingDaysText": "livrare: {days}"
   },
   "PriceHistory": {
     "empty": "Nu avem încă istoric de preț pentru acest produs.",
@@ -217,7 +218,14 @@
     "reviewsTitle": "{count, plural, =0 {Recenzii} one {# recenzie} few {# recenzii} other {# de recenzii}}",
     "reviewsNote": "Recenziile sunt scrise de utilizatori autentificați și publicate după moderare. Nu putem verifica dacă autorul a cumpărat de la magazin.",
     "noReviews": "Încă nu există recenzii publicate.",
-    "stars": "{rating} din 5 stele"
+    "stars": "{rating} din 5 stele",
+    "shippingStats": "Din {count, plural, one {singura ofertă activă} few {cele # oferte active} other {cele # de oferte active}} ale magazinului pe Pretzuri (date din feed-ul magazinului; verifică pe site înainte de comandă):",
+    "freeLine": "Livrare gratuită la {free} din {known, plural, one {# ofertă} few {# oferte} other {# de oferte}} cu cost de livrare comunicat.",
+    "paidRange": "Cost de livrare, când nu este gratuită: între {min} și {max}.",
+    "paidOne": "Cost de livrare, când nu este gratuită: {min}.",
+    "unknownLine": "{count, plural, one {# ofertă nu are} few {# oferte nu au} other {# de oferte nu au}} costul de livrare comunicat.",
+    "daysLine": "Termen de livrare indicat cel mai des: {days} {max, plural, one {zi lucrătoare} few {zile lucrătoare} other {de zile lucrătoare}}.",
+    "daysLineText": "Termen de livrare indicat cel mai des: {days}."
   },
   "Error": {
     "title": "Ceva nu a mers",

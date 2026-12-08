@@ -1836,6 +1836,18 @@ export type Database = {
         }[]
       }
       mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
+      merchant_shipping_stats: {
+        Args: { p_merchant_id: number }
+        Returns: {
+          common_days: string
+          common_days_count: number
+          free: number
+          known: number
+          max_paid: number
+          min_paid: number
+          offers: number
+        }[]
+      }
       my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       norm_text: { Args: { "": string }; Returns: string }
       offer_lowest_30d: { Args: { p_offer_id: number }; Returns: number }
@@ -1843,6 +1855,7 @@ export type Database = {
         Args: { p_offer_id: number }
         Returns: string
       }
+      offer_tracked_since: { Args: { p_offer_id: number }; Returns: string }
       pending_contact_notifications: {
         Args: { p_limit?: number }
         Returns: {

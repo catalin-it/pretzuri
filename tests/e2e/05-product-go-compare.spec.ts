@@ -307,6 +307,16 @@ test("compare page: differences highlighted, lowest price marked, 'differences o
 test("merchant page and static trust pages", async ({ page }) => {
   await page.goto(`/ro/magazin/megashop-test`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Megashop");
+  // Delivery facts come from the shop's offers; Megashop's sample feed states no shipping cost at all.
+  await expect(page.getByTestId("shipping-stats")).toContainText("nu au costul de livrare comunicat");
+  await expect(page.getByTestId("shipping-stats")).not.toContainText("Livrare gratuită la");
+  await page.goto(`/ro/magazin/casadigitala-test`);
+  const stats = page.getByTestId("shipping-stats");
+  await expect(stats).toContainText(/Livrare gratuită la \d+ din \d+ (de )?oferte/);
+  await expect(stats).toContainText(/între \d.*lei și \d.*lei/);
+  await expect(stats).toContainText("1-2 zile lucrătoare");
+  await page.goto(`/en/magazin/casadigitala-test`);
+  await expect(page.getByTestId("shipping-stats")).toContainText("1-2 working days");
   await page.goto("/ro/cum-ordonam");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main")).toContainText(/pre[țt]ul total/i);

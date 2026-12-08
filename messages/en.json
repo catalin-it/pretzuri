@@ -137,10 +137,11 @@
     "shippingUnknown": "shipping cost not specified",
     "shippingFree": "Free shipping",
     "shipping": "Shipping: {price}",
-    "shippingDays": "delivery in {days}",
+    "shippingDays": "delivery in {days} working {max, plural, one {day} other {days}}",
     "total": "Total: {price}",
     "cta": "View offer",
-    "ctaSr": "at {merchant} (opens in a new tab)"
+    "ctaSr": "at {merchant} (opens in a new tab)",
+    "shippingDaysText": "delivery: {days}"
   },
   "PriceHistory": {
     "empty": "We have no price history for this product yet.",
@@ -217,7 +218,14 @@
     "reviewsTitle": "{count, plural, =0 {Reviews} one {# review} other {# reviews}}",
     "reviewsNote": "Reviews are written by signed-in users and published after moderation. We cannot verify whether the author bought from the shop.",
     "noReviews": "No published reviews yet.",
-    "stars": "{rating} out of 5 stars"
+    "stars": "{rating} out of 5 stars",
+    "shippingStats": "From the shop's {count, plural, one {only active offer} other {# active offers}} on Pretzuri (feed data; check on the shop's site before ordering):",
+    "freeLine": "Free delivery on {free} of {known, plural, one {# offer} other {# offers}} that state a delivery cost.",
+    "paidRange": "Delivery cost when not free: between {min} and {max}.",
+    "paidOne": "Delivery cost when not free: {min}.",
+    "unknownLine": "{count, plural, one {# offer does not state} other {# offers do not state}} a delivery cost.",
+    "daysLine": "Delivery time stated most often: {days} working {max, plural, one {day} other {days}}.",
+    "daysLineText": "Delivery time stated most often: {days}."
   },
   "Error": {
     "title": "Something went wrong",

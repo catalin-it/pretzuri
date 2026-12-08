@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import type { OfferRow } from "@/lib/catalog/queries";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { omnibusDisplay } from "@/lib/product/omnibus";
+import { parseDayRange } from "@/lib/product/shipping";
 
 /**
  * Offers exactly in the order returned by `product_offers()` (DECISIONS "Ranking": total price ascending).
@@ -14,6 +15,10 @@ export async function OffersList({ offers, source = "product" }: { offers: Offer
   if (offers.length === 0) {
     return <p className="rounded-xl border border-border-subtle bg-surface p-4 text-muted">{t("none")}</p>;
   }
+  const shippingDaysText = (raw: string) => {
+    const r = parseDayRange(raw);
+    return r ? t("shippingDays", { days: r.days, max: r.max }) : t("shippingDaysText", { days: raw });
+  };
   return (
     <ol className="flex flex-col gap-3" aria-label={t("listLabel")}>
       {offers.map((o, i) => {
@@ -78,7 +83,7 @@ export async function OffersList({ offers, source = "product" }: { offers: Offer
                   : shipping === 0
                     ? t("shippingFree")
                     : t("shipping", { price: formatPrice(shipping, locale, o.currency) })}
-                {o.shipping_days ? ` · ${t("shippingDays", { days: o.shipping_days })}` : ""}
+                {o.shipping_days ? ` · ${shippingDaysText(o.shipping_days)}` : ""}
               </span>
               <span className="text-lg font-bold">
                 {shipping === null

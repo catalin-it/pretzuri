@@ -8,6 +8,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.14.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Shop pages show delivery facts from the shop's offers: how many have free delivery, the delivery cost range and the delivery time stated most often.",
+        "Delivery times read \"delivery in 1-2 working days\" instead of just \"delivery in 1-2\".",
+      ],
+      ro: [
+        "Paginile magazinelor arată informații de livrare din ofertele magazinului: câte au livrare gratuită, intervalul costului de livrare și termenul indicat cel mai des.",
+        "Termenele de livrare apar ca „livrare în 1-2 zile lucrătoare”, nu doar „livrare în 1-2”.",
+      ],
+    },
+  },
+  {
     version: "0.13.0",
     date: "2026-12-08",
     items: {

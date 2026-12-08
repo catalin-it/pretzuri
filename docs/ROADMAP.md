@@ -93,6 +93,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   works without JavaScript as a plain form) (0.12.0)
 - [x] Compare: differing specs highlighted (case/spacing ignored, missing = different), "differences only" link
   (`?doar=diferente`, no JavaScript needed), lowest best price / 30-day price marked (0.13.0)
+- [x] Merchant pages with delivery info computed from the shop's active offers (free share, paid range, most stated
+  delivery time; migration 0043); delivery times shown with their unit ("1-2 zile lucrătoare") (0.14.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

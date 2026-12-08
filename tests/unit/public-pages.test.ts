@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hasFilters, outOfRangePage, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
 import { DROPS_PAGE_SIZE, dropsQueryString, dropsTotalPages, parseDropsParams } from "@/lib/listing/drops-params";
+import { parseDayRange } from "@/lib/product/shipping";
 import { foldText, matchCategories, moveActive, parseSuggestQuery } from "@/lib/search/suggest";
 import { omnibusDisplay } from "@/lib/product/omnibus";
 import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
@@ -300,5 +301,19 @@ describe("compare differences", () => {
     expect(lowestIndexes([300, null])).toEqual([]);
     expect(lowestIndexes([200, 200])).toEqual([]);
     expect(lowestIndexes([null, null])).toEqual([]);
+  });
+});
+
+describe("delivery time", () => {
+  it("parses working-day ranges and rejects free text", () => {
+    expect(parseDayRange("1-2")).toEqual({ days: "1-2", max: 2 });
+    expect(parseDayRange(" 2 – 4 ")).toEqual({ days: "2-4", max: 4 });
+    expect(parseDayRange("1")).toEqual({ days: "1", max: 1 });
+    expect(parseDayRange("3-3")).toEqual({ days: "3", max: 3 });
+    expect(parseDayRange("4-2")).toBeNull();
+    expect(parseDayRange("24h")).toBeNull();
+    expect(parseDayRange("")).toBeNull();
+    expect(parseDayRange(null)).toBeNull();
+    expect(parseDayRange("123")).toBeNull();
   });
 });

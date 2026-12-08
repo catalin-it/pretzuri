@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getApprovedReviews, getMerchantBySlug, getMerchantOfferCount } from "@/lib/catalog/queries";
+import { getApprovedReviews, getMerchantBySlug, getMerchantOfferCount, getMerchantShippingStats } from "@/lib/catalog/queries";
+import { parseDayRange } from "@/lib/product/shipping";
 import { isProductSlug } from "@/lib/compare/slugs";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatPrice } from "@/lib/format";
 import { safeDestination } from "@/lib/go/redirect";
 import { localeAlternates } from "@/lib/seo";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -35,7 +36,13 @@ export default async function MerchantPage({ params }: Props) {
   if (!m) notFound();
   const loc = locale as Locale;
   const t = await getTranslations("MerchantPage");
-  const [offerCount, reviews, user] = await Promise.all([getMerchantOfferCount(m.id), getApprovedReviews(m.id), getSessionUser()]);
+  const [offerCount, reviews, user, ship] = await Promise.all([
+    getMerchantOfferCount(m.id),
+    getApprovedReviews(m.id),
+    getSessionUser(),
+    getMerchantShippingStats(m.id),
+  ]);
+  const shipDays = ship?.common_days ? parseDayRange(ship.common_days) : null;
   const [own, reported] = user
     ? await Promise.all([getOwnReview(m.id), getReportedReviewIds(reviews.map((r) => r.id))])
     : [null, new Set<number>()];
@@ -75,12 +82,35 @@ export default async function MerchantPage({ params }: Props) {
         </p>
       </section>
 
-      {m.shipping_info ? (
-        <section aria-labelledby="ship-h">
+      {m.shipping_info || (ship && ship.offers > 0) ? (
+        <section aria-labelledby="ship-h" className="flex flex-col gap-2">
           <h2 id="ship-h" className="font-semibold">
             {t("shippingTitle")}
           </h2>
-          <p className="whitespace-pre-line text-sm">{m.shipping_info}</p>
+          {m.shipping_info ? <p className="whitespace-pre-line text-sm">{m.shipping_info}</p> : null}
+          {ship && ship.offers > 0 ? (
+            <div className="text-sm" data-testid="shipping-stats">
+              <p className="text-muted">{t("shippingStats", { count: ship.offers })}</p>
+              <ul className="ml-5 list-disc">
+                {ship.known > 0 ? <li>{t("freeLine", { free: ship.free, known: ship.known })}</li> : null}
+                {ship.min_paid !== null && ship.max_paid !== null ? (
+                  <li>
+                    {Number(ship.min_paid) === Number(ship.max_paid)
+                      ? t("paidOne", { min: formatPrice(Number(ship.min_paid), loc) })
+                      : t("paidRange", { min: formatPrice(Number(ship.min_paid), loc), max: formatPrice(Number(ship.max_paid), loc) })}
+                  </li>
+                ) : null}
+                {ship.offers > ship.known ? <li>{t("unknownLine", { count: ship.offers - ship.known })}</li> : null}
+                {ship.common_days ? (
+                  <li>
+                    {shipDays
+                      ? t("daysLine", { days: shipDays.days, max: shipDays.max })
+                      : t("daysLineText", { days: ship.common_days })}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ) : null}
         </section>
       ) : null}
 

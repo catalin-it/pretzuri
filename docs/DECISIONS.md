@@ -310,3 +310,11 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   check). Enter without a highlighted option submits the form as before; no JavaScript = the plain form.
 - Reuse check: downshift and @headlessui/react (both MIT) do this; not used, to avoid a dependency for one ~150-line
   component.
+
+## Merchant delivery info (2026-12-08, agent; review welcome)
+- The merchant page shows delivery facts computed from the shop's active offers on Pretzuri (`merchant_shipping_stats`,
+  0043, RON offers only): free-delivery share among offers that state a cost, paid cost range, offers without a stated cost, and the
+  delivery time stated most often. Labelled as feed data to check on the shop's site; nothing is estimated (same rule
+  as offers: unknown shipping stays unknown). The shop's own `shipping_info` text is still shown above it.
+- `shipping_days` values that are a working-day range ("1-3", "2 – 4", "1") are shown with their unit and plural;
+  any other text is shown as sent ("livrare: 24h").
