@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./helpers/fixtures";
+import { a11yBasics, expect, noRawKeys, test } from "./helpers/fixtures";
 import { createUser, deleteUser, rest, type TestUser } from "./helpers/api";
 import { signInWithCode } from "./helpers/ui";
 
@@ -133,4 +133,46 @@ test("header categories menu: Escape closes it (focus back), outside click and n
   await menu.getByRole("link").first().click();
   await expect(page).toHaveURL(/\/ro\/c\//);
   await expect(menu).toBeHidden();
+});
+
+test("newer sections from the keyboard: brand, merchant stats, compare share, alert filters, favorites sort", async ({ page }) => {
+  test.setTimeout(180_000);
+  const prods = await rest<{ id: number; slug: string }[]>("products?select=id,slug&status=eq.active&offer_count=gte.1&order=id&limit=2");
+  const brands = await rest<{ slug: string }[]>("rpc/brand_product_counts", { method: "POST", json: {} });
+  const [m] = await rest<{ slug: string }[]>("merchants?select=slug&is_active=eq.true&order=id&limit=1");
+  const publicPaths = [
+    ...(brands[0] ? [`/ro/brand/${brands[0].slug}`] : []),
+    `/ro/magazin/${m.slug}`,
+    `/ro/comparare?p=${prods.map((p) => p.slug).join(",")}`,
+  ];
+  for (const path of publicPaths) {
+    await test.step(path, async () => {
+      await page.goto(path);
+      await a11yBasics(page);
+      await noRawKeys(page);
+      await walk(page);
+    });
+  }
+  // Signed in with two favorites and two alerts: the filter / sort links and sparklines are on the pages.
+  const u = await createUser("kbd-new");
+  users.push(u);
+  for (const p of prods) {
+    await rest("favorites", { method: "POST", json: { user_id: u.id, product_id: p.id } });
+    await rest("price_alerts", { method: "POST", json: { user_id: u.id, product_id: p.id, target_price: 1, notify_email: true } });
+  }
+  await signInWithCode(page, u.email);
+  for (const path of ["/ro/cont/alerte", "/ro/cont/favorite"]) {
+    await test.step(path, async () => {
+      await page.goto(path);
+      await a11yBasics(page);
+      await noRawKeys(page);
+      const stops = await walk(page, 60);
+      expect(stops.some((s) => s.startsWith("a:")), "links reachable").toBe(true);
+    });
+  }
+  // A sort link works with Enter.
+  const sortLink = page.getByTestId("favorite-sorts").getByRole("link", { name: "Preț crescător" });
+  await sortLink.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/ordine=pret/);
 });

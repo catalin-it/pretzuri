@@ -145,6 +145,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Merchant price stats without a full scan (migration 0059, review of 0058) (0.37.0)
 - [x] Merchant page: rating distribution of approved reviews (5..1 stars, counts, shares) (0.38.0)
 - [x] Account alerts page: 30-day lowest-price sparkline per alert (one RPC, migration 0062) (0.39.0)
+- [x] Keyboard / a11y walk of the newer sections (brand, merchant stats, compare share, alert filters + sparklines, favorites sort) in spec 14: no issue found (0.39.0, test only)
 - [x] Performance budget enforced by E2E spec 15 (home, product, category, brand, merchant, drops, search) (0.39.0, test only)
 - [x] Product page: "compare this product with" links to the closest similar products (0.39.0)
 - [x] Home page: top-level categories with the most current price drops (migrations 0060-0061) (0.38.0)
