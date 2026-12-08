@@ -869,7 +869,21 @@
       "reviewsPending": "Pending reviews",
       "reportsOpen": "Open notices",
       "lastRuns": "Latest imports",
-      "contactOpen": "New contact requests"
+      "contactOpen": "New contact requests",
+      "jobsTitle": "Scheduled jobs",
+      "jobsHint": "Newest run of each pg_cron job. \"Late\": it has not run for over two intervals; \"Failed\": the newest run ended with an error; \"Recent errors\": the newest run succeeded but one in the last 24 hours failed.",
+      "job": "Job",
+      "jobLastRun": "Last run",
+      "jobState": "State",
+      "jobFailures": "Errors (24 h)",
+      "jobState_ok": "OK",
+      "jobState_failed": "Failed",
+      "jobState_late": "Late",
+      "jobState_running": "Running",
+      "jobState_never": "Not run yet",
+      "jobState_paused": "Paused",
+      "jobState_recent_errors": "Recent errors",
+      "jobsError": "The scheduled jobs could not be read."
     },
     "runs": {
       "feed": "Feed",

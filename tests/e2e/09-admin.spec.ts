@@ -144,6 +144,20 @@ test("dashboard numbers match the database", async () => {
   await expect(page.getByRole("heading", { name: "Ultimele importuri" })).toBeVisible();
 });
 
+test("scheduled jobs: every pretzuri pg_cron job with its newest run; the RPC is admin only", async () => {
+  await page.goto("/ro/admin");
+  const jobs = page.getByTestId("cron-jobs");
+  await expect(jobs.getByRole("heading", { name: "Sarcini programate" })).toBeVisible();
+  const refresh = jobs.getByRole("row").filter({ hasText: "refresh_price_drops" });
+  await expect(refresh).toContainText("3,18,33,48 * * * *");
+  // Right after dev-up a job can still read "late" until its next run; it must never be "failed".
+  await expect(refresh.getByText(/În regulă|Rulează|Întârziată|Erori recente/)).toBeVisible();
+  await expect(page.getByTestId("cron-jobs-error")).toHaveCount(0);
+  await expect(jobs.getByRole("row").filter({ hasText: "purge_cron_history" })).toHaveCount(1);
+  // service_role has no admin identity: admin_guard refuses it like any non-admin.
+  await expect(rest("rpc/admin_cron_status", { method: "POST", json: {} })).rejects.toThrow(/admin only|42501/);
+});
+
 test("feed health: problems first, drop / failed / late signals, trend on the feed page", async () => {
   const [m] = await rest<{ id: number }[]>("merchants", {
     method: "POST",

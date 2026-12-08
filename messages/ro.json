@@ -869,7 +869,21 @@
       "reviewsPending": "Recenzii în așteptare",
       "reportsOpen": "Sesizări deschise",
       "lastRuns": "Ultimele importuri",
-      "contactOpen": "Cereri de contact noi"
+      "contactOpen": "Cereri de contact noi",
+      "jobsTitle": "Sarcini programate",
+      "jobsHint": "Ultima rulare a fiecărei sarcini pg_cron. „Întârziată”: nu a mai rulat de peste două intervale; „Eșuată”: ultima rulare a dat eroare; „Erori recente”: ultima rulare a reușit, dar una din ultimele 24 de ore a dat eroare.",
+      "job": "Sarcină",
+      "jobLastRun": "Ultima rulare",
+      "jobState": "Stare",
+      "jobFailures": "Erori (24 h)",
+      "jobState_ok": "În regulă",
+      "jobState_failed": "Eșuată",
+      "jobState_late": "Întârziată",
+      "jobState_running": "Rulează",
+      "jobState_never": "Nu a rulat încă",
+      "jobState_paused": "Oprită",
+      "jobState_recent_errors": "Erori recente",
+      "jobsError": "Starea sarcinilor programate nu a putut fi citită."
     },
     "runs": {
       "feed": "Feed",

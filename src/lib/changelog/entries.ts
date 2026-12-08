@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.41.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Admin: the dashboard shows every scheduled job with its last run and flags failed or late ones."],
+      ro: ["Admin: panoul arată fiecare sarcină programată cu ultima rulare și le semnalează pe cele eșuate sau întârziate."],
+    },
+  },
+  {
     version: "0.40.0",
     date: "2026-12-08",
     items: {

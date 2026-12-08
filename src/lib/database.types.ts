@@ -1786,6 +1786,20 @@ export type Database = {
           merchant_name: string
         }[]
       }
+      admin_cron_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          failures_24h: number
+          jobname: string
+          last_end: string
+          last_error: string
+          last_error_at: string
+          last_start: string
+          last_status: string
+          schedule: string
+        }[]
+      }
       admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_decide_report: {
         Args: {
@@ -2217,6 +2231,10 @@ export type Database = {
         Returns: undefined
       }
       purge_contact_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_cron_history: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }

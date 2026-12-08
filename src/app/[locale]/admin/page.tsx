@@ -5,6 +5,7 @@ import { formatNumber } from "@/lib/format";
 import { formatDateTime } from "@/lib/admin/format";
 import { cls, Pill, runTone, Stat } from "@/components/admin/ui";
 import { FeedHealthSection, HEALTH_SELECT, type HealthSource } from "@/components/admin/feed-health-section";
+import { CRON_TONE, cronState, type CronJobRow } from "@/lib/admin/cron-status";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -29,7 +30,7 @@ export default async function AdminDashboard({ params }: Props) {
   const loc = locale as Locale;
   const t = await getTranslations("Admin.dashboard");
   const tr = await getTranslations("Admin.runs");
-  const [countsRes, runsRes, contactRes, healthRes] = await Promise.all([
+  const [countsRes, runsRes, contactRes, healthRes, cronRes] = await Promise.all([
     supabase.rpc("admin_dashboard"),
     supabase
       .from("feed_runs")
@@ -46,7 +47,11 @@ export default async function AdminDashboard({ params }: Props) {
           .limit(10, { referencedTable: "feed_runs" })
           .order("id")
       : Promise.resolve({ data: [], error: null }),
+    isAdmin ? supabase.rpc("admin_cron_status") : Promise.resolve({ data: [], error: null }),
   ]);
+  // Not fatal: the dashboard still renders without the jobs table.
+  if (cronRes.error) console.error("admin_cron_status failed", cronRes.error.code ?? "");
+  const jobs = (cronRes.data ?? []) as CronJobRow[];
   if (healthRes.error) throw new Error(`feed health: ${healthRes.error.message}`);
   if (countsRes.error) throw new Error(`admin_dashboard: ${countsRes.error.message}`);
   const c = countsRes.data as Counts;
@@ -73,6 +78,54 @@ export default async function AdminDashboard({ params }: Props) {
         <Stat label={t("contactOpen")} value={n(contactRes.count ?? 0)} href={`${base}/contact`} />
       </div>
       {isAdmin ? <FeedHealthSection sources={(healthRes.data ?? []) as unknown as HealthSource[]} locale={loc} /> : null}
+      {isAdmin && cronRes.error ? (
+        <p role="alert" className={cls.muted} data-testid="cron-jobs-error">
+          {t("jobsError")}
+        </p>
+      ) : null}
+      {isAdmin && jobs.length ? (
+        <section aria-labelledby="jobs-h" className="flex flex-col gap-2" data-testid="cron-jobs">
+          <h2 id="jobs-h" className={cls.h2}>
+            {t("jobsTitle")}
+          </h2>
+          <p className={cls.muted}>{t("jobsHint")}</p>
+          <div className="overflow-x-auto">
+            <table className={cls.table} aria-labelledby="jobs-h">
+              <thead>
+                <tr>
+                  <th scope="col" className={cls.th}>{t("job")}</th>
+                  <th scope="col" className={cls.th}>{t("jobLastRun")}</th>
+                  <th scope="col" className={cls.th}>{t("jobState")}</th>
+                  <th scope="col" className={`${cls.th} text-right`}>{t("jobFailures")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {jobs.map((j) => {
+                  const state = cronState(j);
+                  return (
+                    <tr key={j.jobname}>
+                      <th scope="row" className={`${cls.td} font-medium`}>
+                        {j.jobname.replace(/^pretzuri_/, "")}
+                        <div className={cls.muted}>{j.schedule}</div>
+                      </th>
+                      <td className={cls.td}>{j.last_start ? formatDateTime(j.last_start, loc) : "–"}</td>
+                      <td className={cls.td}>
+                        <Pill tone={CRON_TONE[state]}>{t(`jobState_${state}`)}</Pill>
+                        {(state === "failed" || state === "recent_errors") && j.last_error_at ? (
+                          <div className={`${cls.muted} break-words`}>
+                            {formatDateTime(j.last_error_at, loc)}: {j.last_error ?? ""}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td className={`${cls.td} text-right`}>{n(j.failures_24h)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
       {isAdmin ? (
       <section aria-labelledby="runs-h" className="flex flex-col gap-2">
         <h2 id="runs-h" className={cls.h2}>
