@@ -37,11 +37,23 @@ export const alertSchema = z
   })
   .refine((a) => a.notifyPush || a.notifyEmail, { path: ["notifyEmail"], message: "channel" });
 
-/** Accepts "123,45" as well as "123.45" (Romanian decimal comma). */
+/**
+ * Accepts "123,45" and "123.45" (Romanian decimal comma), and prices with thousands separators as we display them:
+ * "1.234,56 lei" (ro) or "1,234.56" (en, decimals required). Ambiguous input such as "12,345" stays invalid.
+ */
 export function parsePriceInput(raw: string): number | null {
-  const s = raw.trim().replace(/\s/g, "").replace(/lei$/i, "");
-  if (!/^\d{1,8}([.,]\d{1,2})?$/.test(s)) return null;
-  const n = Number(s.replace(",", "."));
+  let s = raw.replace(/\s/g, "").replace(/(lei|ron)$/i, "");
+  let m: RegExpMatchArray | null;
+  if ((m = s.match(/^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/))) {
+    s = m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "");
+  } else if ((m = s.match(/^(\d{1,3}(?:,\d{3})+)\.(\d{1,2})$/))) {
+    s = `${m[1].replace(/,/g, "")}.${m[2]}`;
+  } else if (/^\d{1,8}([.,]\d{1,2})?$/.test(s)) {
+    s = s.replace(",", ".");
+  } else {
+    return null;
+  }
+  const n = Number(s);
   return n > 0 ? n : null;
 }
 

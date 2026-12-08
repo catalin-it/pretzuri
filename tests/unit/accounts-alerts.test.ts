@@ -96,8 +96,18 @@ describe("validation schemas", () => {
     expect(alertSchema.safeParse({ productId: -1, targetPrice: 5, notifyPush: true, notifyEmail: false }).success).toBe(false);
   });
 
-  it("price input accepts the Romanian decimal comma", () => {
-    expect(parsePriceInput("1.299,5")).toBeNull();
+  it("price input accepts the Romanian decimal comma and displayed prices", () => {
+    expect(parsePriceInput("1.299,5")).toBe(1299.5);
+    expect(parsePriceInput("1.234,50 lei")).toBe(1234.5); // copied from the page
+    expect(parsePriceInput("1 234,50 lei")).toBe(1234.5);
+    expect(parsePriceInput("12.345.678,9")).toBe(12345678.9);
+    expect(parsePriceInput("1.299")).toBe(1299);
+    expect(parsePriceInput("1,234.56")).toBe(1234.56);
+    expect(parsePriceInput("RON")).toBeNull();
+    expect(parsePriceInput("12,345")).toBeNull(); // ambiguous
+    expect(parsePriceInput("1.23.456")).toBeNull();
+    expect(parsePriceInput("1.234.5")).toBeNull();
+    expect(parsePriceInput("1,234,56")).toBeNull();
     expect(parsePriceInput("1299,50")).toBe(1299.5);
     expect(parsePriceInput("1299.5 lei")).toBe(1299.5);
     expect(parsePriceInput("0")).toBeNull();

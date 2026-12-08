@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.14.2",
+    date: "2026-12-08",
+    items: {
+      en: ["Price alerts accept prices written the way we show them, such as \"1.234,50 lei\"."],
+      ro: ["Alertele de preț acceptă prețuri scrise cum le afișăm, de exemplu „1.234,50 lei”."],
+    },
+  },
+  {
     version: "0.14.1",
     date: "2026-12-08",
     items: {

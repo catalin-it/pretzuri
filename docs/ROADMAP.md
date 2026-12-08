@@ -97,6 +97,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   delivery time; migration 0043); delivery times shown with their unit ("1-2 zile lucrătoare") (0.14.0)
 - [x] JSON-LD check: Product (+ description), AggregateOffer, BreadcrumbList valid with absolute URLs; WebSite on the
   home page (no SearchAction: Google retired the sitelinks search box); e2e parses them (0.14.1)
+- [x] Test pass account/alerts/favorites (keyboard, expired session, English at 375 px; e2e 13): alert target accepts
+  prices with thousands separators as displayed ("1.234,50 lei"); ambiguous "12,345" still rejected (0.14.2)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)
