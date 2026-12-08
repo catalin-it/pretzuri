@@ -19,7 +19,7 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0063 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.10.0** (released 2026-12-08: migrations 0001-0041, web,
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.39.1** (released 2026-12-08 evening: migrations 0001-0063, web, edge function, worker; backup `backups/20261208T183332Z`). Earlier: 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
   worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
   only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
   follows `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
@@ -158,6 +158,12 @@ Refreshed 2026-12-08 (0.39.0):
 
 ## 7. Open items
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
+- Security/GDPR review of the 0.39.1 release (medium/low, not blocking): (a) `record_search_miss` and
+  `price_drops_rows` are callable by anon and each call runs a heavy query: add a Kong rate limit or a lower
+  statement_timeout for anon on these RPCs, or call them server-side only; (b) `admin_search_misses` could show only
+  texts searched at least twice (one-off texts are more likely to be personal: names, addresses); (c)
+  `alert_current_price` / `alert_last_known_price` are definer and ignore shop/product visibility (prices only).
+  Legal questions: LEGAL-QUESTIONS #19.
 - Lawyer review of the DSA email wording: LEGAL-QUESTIONS 17.
 - PROD (my tasks, by hand): `CONTACT_NOTIFY_EMAIL=...` in `/volume1/docker/pretzuri-prod/supabase/.env` (missing,
   so contact requests only show in `/admin/contact`); DSM Task Scheduler daily job for

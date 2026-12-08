@@ -123,8 +123,19 @@ bash infra/nas/cleanup.sh                          # dry run, expect 0
 ```
 Keep `NEXT_PUBLIC_NOINDEX=true` in `infra/nas/env/web-prod.env` until items 1–5 are done.
 
+### PROD release 0.39.1 (done 2026-12-08 on the founder's go)
+Released from 0.10.0; backup `backups/20261208T183332Z` taken before migrating. Migrations 0042-0063 applied; the
+alerts-dispatch edge function and the web app changed; the worker code did not change (redeployed with the release).
+Security/GDPR review before the release: no blocking or high finding; medium/low follow-ups in HANDOFF §7, legal
+questions in LEGAL-QUESTIONS #19. Same commands as the 0.10.0 runbook above. `CONTACT_NOTIFY_EMAIL` is still unset
+on PROD, so contact and feed-health emails are not sent there (founder's task).
+
 ### Next PROD release (pending, only on the founder's go)
-Changes on DEV since 0.10.0, to list here as they accumulate:
+Changes on DEV since 0.39.1, to list here as they accumulate:
+- (none yet)
+
+### Released in 0.39.1 (kept for reference)
+Changes on DEV between 0.10.0 and 0.39.1:
 - 0.11.0: migration 0042 (`price_drops`, `offer_price_period_start`, `offer_tracked_since`, `product_offers` with the
   new `history_days`; index `price_history_recorded_idx`, a plain `create index` that briefly blocks worker writes to
   `price_history`, so migrate outside an import run). Web only; worker and edge functions unchanged.

@@ -69,3 +69,9 @@ removed (the texts are the operator's current version, pending lawyer review).
     (`search_misses`, no identifiers, PII-looking texts dropped, 90 days, legitimate interest). Lawyer to confirm
     this is outside GDPR or adequately covered by the privacy policy wording, and that no balancing test document
     (LIA) is needed beyond DECISIONS "Zero-result searches".
+19. **Pre-PROD review 0.39.1 (2026-12-08):** (a) "any drop" alerts say "Before: X" (our last known price) next to
+    the new price; can that comparison count as a reduction announcement under Omnibus / Law 449/2003 art. 4 even
+    though Pretzuri is not the trader? (b) Is legitimate interest enough for the zero-result search counts (#18), or
+    do we need a documented balancing test (LIA)? Texts with digits, emails or URLs are dropped, but a person's name
+    or a street address typed as a search could still be stored for up to 90 days. (c) Does the Atom feed of price
+    drops (percentages, shop names, links) fit the 2Performant / Profitshare terms on republishing feed data?
