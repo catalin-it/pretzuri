@@ -78,7 +78,7 @@ export default async function AdminRun({ params }: Props) {
           {t("errors", { count: errRes.count ?? 0 })}
         </h2>
         {errRes.data?.length ? (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className={cls.table}>
               <thead>
                 <tr>

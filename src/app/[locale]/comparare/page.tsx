@@ -76,7 +76,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
           ) : null}
         </p>
       ) : null}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[36rem] table-fixed text-left text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>

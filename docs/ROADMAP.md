@@ -101,6 +101,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   prices with thousands separators as displayed ("1.234,50 lei"); ambiguous "12,345" still rejected (0.14.2)
 - [x] Test pass reviews: HTML in reviews stays escaped; star ratings get role="img" + label (aria-label on a generic
   span is not announced), favorite button star hidden from screen readers; long words wrap at 375 px (0.14.3)
+- [x] Test pass admin at 375 px (e2e 09 checks every admin page, ro + en): table scroll boxes are `relative` so
+  screen-reader-only labels inside cells no longer widen the page (/admin/staff overflowed by 139 px) (0.14.4)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

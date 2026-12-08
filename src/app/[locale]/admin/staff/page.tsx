@@ -30,7 +30,7 @@ export default async function AdminStaff({ params, searchParams }: Props) {
       </div>
       <Flash ok={sp.ok} err={sp.err} />
 
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className={cls.table}>
           <caption className="sr-only">{t("title")}</caption>
           <thead>
@@ -117,7 +117,7 @@ export default async function AdminStaff({ params, searchParams }: Props) {
           {t("logTitle")}
         </h2>
         {logRes.data?.length ? (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className={cls.table}>
               <thead>
                 <tr>

@@ -82,7 +82,7 @@ test("access: anonymous and normal users get 404, an admin without TOTP is stepp
 });
 
 test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors", async () => {
-  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings"];
+  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact"];
   for (const loc of ["ro", "en"]) {
     for (const p of paths) {
       const res = await page.goto(`/${loc}/admin${p}`);
@@ -98,6 +98,30 @@ test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors
   expect((await page.goto("/ro/admin/feeds/999999"))?.status()).toBe(404);
   expect((await page.goto("/ro/admin/runs/999999"))?.status()).toBe(404);
   expect((await page.goto("/ro/admin/products/999999"))?.status()).toBe(404);
+});
+
+test("admin at 375 px: no page-wide horizontal scrolling (wide tables scroll inside their box)", async () => {
+  const [m] = await rest<{ id: number }[]>("merchants?select=id&order=id&limit=1");
+  const [f] = await rest<{ id: number }[]>("feed_sources?select=id&order=id&limit=1");
+  const [pr] = await rest<{ id: number }[]>("products?select=id&status=eq.active&order=id&limit=1");
+  const paths = ["", "/merchants", "/categories", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact"];
+  if (m) paths.push(`/merchants/${m.id}`);
+  if (f) paths.push(`/feeds/${f.id}`);
+  if (pr) paths.push(`/products/${pr.id}`);
+  await page.setViewportSize({ width: 375, height: 800 });
+  try {
+    const wide: string[] = [];
+    for (const loc of ["ro", "en"]) {
+      for (const p of paths) {
+        await page.goto(`/${loc}/admin${p}`);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (overflow > 1) wide.push(`${loc}${p} (+${overflow}px)`);
+      }
+    }
+    expect(wide).toEqual([]);
+  } finally {
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
 });
 
 test("dashboard numbers match the database", async () => {

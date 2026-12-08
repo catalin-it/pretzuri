@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.14.4",
+    date: "2026-12-08",
+    items: {
+      en: ["Wide tables (compare, admin) scroll inside their box on phones instead of widening the whole page."],
+      ro: ["Tabelele late (comparație, administrare) se derulează în interiorul lor pe telefon, fără să lățească toată pagina."],
+    },
+  },
+  {
     version: "0.14.3",
     date: "2026-12-08",
     items: {

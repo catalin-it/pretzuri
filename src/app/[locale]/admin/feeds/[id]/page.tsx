@@ -47,7 +47,7 @@ export default async function AdminFeedRuns({ params, searchParams }: Props) {
       {runs.length === 0 ? (
         <p className={cls.muted}>{t("none")}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className={cls.table}>
             <thead>
               <tr>

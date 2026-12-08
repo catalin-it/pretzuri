@@ -67,7 +67,7 @@ export default async function AdminProduct({ params, searchParams }: Props) {
         <FormContext locale={locale} back={back} />
         <input type="hidden" name="product_id" value={p.id} />
         <h2 className={cls.h2}>{t("offersTitle", { count: offers.length })}</h2>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className={cls.table}>
             <thead>
               <tr>

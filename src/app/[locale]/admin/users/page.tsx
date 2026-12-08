@@ -43,7 +43,7 @@ export default async function AdminUsers({ params, searchParams }: Props) {
         </button>
         <span className={cls.muted}>{t("total", { count: total })}</span>
       </form>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className={cls.table}>
           <thead>
             <tr>

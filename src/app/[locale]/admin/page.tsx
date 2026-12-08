@@ -67,7 +67,7 @@ export default async function AdminDashboard({ params }: Props) {
           {t("lastRuns")}
         </h2>
         {runsRes.data?.length ? (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className={cls.table}>
               <thead>
                 <tr>

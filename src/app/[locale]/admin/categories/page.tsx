@@ -101,7 +101,7 @@ export default async function AdminCategories({ params, searchParams }: Props) {
       ) : (
         <form action={mapCategories} className="flex flex-col gap-3">
           <FormContext locale={locale} back={back} />
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className={cls.table}>
               <thead>
                 <tr>

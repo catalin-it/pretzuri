@@ -24,7 +24,7 @@ export default async function AdminMerchants({ params, searchParams }: Props) {
     <section className="flex flex-col gap-6">
       <h1 className={cls.h1}>{t("title")}</h1>
       <Flash ok={sp.ok} err={sp.err} />
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className={cls.table}>
           <thead>
             <tr>
