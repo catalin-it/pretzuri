@@ -132,7 +132,10 @@ on PROD, so contact and feed-health emails are not sent there (founder's task).
 
 ### Next PROD release (pending, only on the founder's go)
 Changes on DEV since 0.39.1, to list here as they accumulate:
-- (none yet)
+- 0.39.2: migrations 0064-0066 (price_drop_set + pg_cron job `pretzuri_refresh_price_drops` every 15 min, fills the set
+  once while migrating; rpc_throttle; record_search_miss / admin_search_misses / purge_search_misses /
+  alert_current_price / alert_last_known_price replaced). Web only otherwise (types); worker and edge functions
+  unchanged.
 
 ### Released in 0.39.1 (kept for reference)
 Changes on DEV between 0.10.0 and 0.39.1:

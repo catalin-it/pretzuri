@@ -145,6 +145,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Merchant price stats without a full scan (migration 0059, review of 0058) (0.37.0)
 - [x] Merchant page: rating distribution of approved reviews (5..1 stars, counts, shares) (0.38.0)
 - [x] Account alerts page: 30-day lowest-price sparkline per alert (one RPC, migration 0062) (0.39.0)
+- [x] Release review follow-ups: price drop set materialized every 15 min with live re-checks, record_search_miss budget of 60/min, admin search misses only texts searched twice (one-offs deleted after 7 days), alert price functions without definer (migrations 0064-0066) (0.39.2)
 - [x] Scale check of the newer RPCs on a synthetic 50k-offer set (rolled back); price_drops split into price_drops_rows so drop categories compute once (migration 0063, ~5 s -> ~1.2 s) (0.39.1)
 - [x] Keyboard / a11y walk of the newer sections (brand, merchant stats, compare share, alert filters + sparklines, favorites sort) in spec 14: no issue found (0.39.0, test only)
 - [x] Performance budget enforced by E2E spec 15 (home, product, category, brand, merchant, drops, search) (0.39.0, test only)

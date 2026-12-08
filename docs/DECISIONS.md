@@ -619,3 +619,32 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   call, which also computes the whole set, so no new load surface.
 - Later, if a real catalog reaches tens of thousands of offers: materialize price_drops_rows every 15 min (pg_cron
   after imports) and serve the drops pages from that table.
+
+## RPC load and search-miss privacy (2026-12-08, agent; review welcome)
+Follow-ups of the 0.39.1 release review (migration 0064).
+- Anon already has `statement_timeout = 3s` (role setting, applied by PostgREST), so no heavy anon call runs longer.
+  A Kong rate limit was not used: behind the DSM reverse proxy Kong sees one client IP for all public traffic, and
+  the vendored Kong config would drift from upstream. No service-role key in the web app either.
+- Price drops: `price_drop_set` holds the Omnibus drop set, rebuilt every 15 min by pg_cron (`refresh_price_drop_set`,
+  advisory lock, delete + insert in one transaction so readers keep the old set). `price_drops` and
+  `price_drop_categories` read it through `price_drop_set_rows` (definer, every catalog visibility rule written out)
+  and re-check each row live: offer still active, in stock, same price, still the cheapest total of the product,
+  shop and product active, drop period younger than 30 days. So a listed drop is never staler than the offer; a new
+  drop can take up to 15 minutes to appear. `price_drops_rows` is no longer executable by anon / authenticated.
+- `record_search_miss`: a global budget of 60 calls a minute (`rpc_throttle`, per-minute counters kept 1 hour) is
+  taken before the re-check search; calls over the budget return false and record nothing.
+- Search misses: `/admin/synonyms` lists only texts searched at least twice in the period; a text seen on one day
+  only with one hit is deleted after 7 days (90-day retention otherwise). One-off texts are the ones most likely to be
+  personal (a name, an address).
+- `alert_current_price` / `alert_last_known_price` are security invoker with explicit active shop / product filters,
+  so a hidden shop's price can no longer become an alert's reference.
+- Review of 0064 (code-reviewer + sonnet), fixed in 0065: the throttle row lock was held through the re-check
+  search (callers queued, then hit the 3 s timeout); now the budget is read first without a lock, calls over it write
+  nothing, and accepted calls count in one of 32 random slots (a few calls of overshoot accepted). No foreign keys on
+  price_drop_set (a concurrent offer delete aborted the refresh). A drop whose offer had any other price since the
+  drop started is hidden live (A -> B -> A within 15 min). Index on search_misses(query) for the purge.
+  Rejected: "the frozen lowest_30d can overstate the percentage": the 30-day window only loses old points as it
+  slides, so the real lowest can only rise and the shown percentage is at most understated. Calls that time out roll
+  back their count (accepted: the same searches are anon-callable directly and capped by the 3 s timeout). No
+  monitoring of the refresh job yet: an empty set only empties the drops pages.
+  Found by E2E: PostgREST preloads pg-safeupdate, so the refresh's unqualified DELETE failed over REST (0066: `where true`).
