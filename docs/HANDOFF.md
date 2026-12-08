@@ -34,9 +34,9 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   min/avg/max; PWA install button; out-of-range listing pages redirect to page 1; client i18n payload trimmed
   (0.7.1); one-click unsubscribe from alert emails without sign-in (0.8.0, RFC 8058); search with word prefixes
   and typo fallback (0.9.0); mobile header, skip link (0.9.1-0.9.2); DSA emails to reporters and authors (0.10.0).
-- Tests: 175 unit (`npm test`); full E2E suite (specs 01-14) 129 passed / 2 data-dependent skips (home price drops: no
-  recent drops on DEV) on 0.18.2 (
-  `bash infra/nas/e2e.sh dev`, removes its image afterwards). axe-core is MPL-2.0: not allowed (rule 13).
+- Tests: 220 unit (`npm test`); full E2E suite (specs 01-15) 165 passed / 2 data-dependent skips (home price drops:
+  no recent drops on DEV) on 0.41.1 (2026-12-08, `bash infra/nas/e2e.sh dev`, removes its image afterwards).
+  axe-core is MPL-2.0: not allowed (rule 13).
 
 ## 2. Work loop (repeat forever)
 1. **Start of each cycle:** `bash infra/nas/dev-up.sh` if DEV is down; `bash infra/nas/cleanup.sh` (dry run) at the
