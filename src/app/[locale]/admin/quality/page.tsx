@@ -8,6 +8,8 @@ type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams }
 
 const ISSUES = ["no_image", "no_category", "no_brand", "no_code"] as const;
 type Issue = (typeof ISSUES)[number];
+/** Field on the admin product page to jump to; image and codes come from the feeds (no field to edit). */
+const FIELD: Partial<Record<Issue, string>> = { no_category: "#categorie", no_brand: "#brand" };
 
 /** Catalog gaps that hurt visitors or matching (admin_quality_*, migration 0055). Read-only; fixes happen elsewhere. */
 export default async function AdminQuality({ params, searchParams }: Props) {
@@ -58,7 +60,7 @@ export default async function AdminQuality({ params, searchParams }: Props) {
                   {(items?.data ?? []).map((p) => (
                     <tr key={p.id}>
                       <th scope="row" className={`${cls.td} font-medium`}>
-                        <a href={`/${locale}/admin/products/${p.id}`} className="underline">
+                        <a href={`/${locale}/admin/products/${p.id}${FIELD[issue] ?? ""}`} className="underline">
                           {p.title}
                         </a>
                       </th>

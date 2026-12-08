@@ -11,6 +11,7 @@ import {
   retryAfterSeconds,
 } from "./lib/maintenance/page";
 import { canonicalRedirect } from "./lib/security/canonical-host";
+import { badRequestHtml, badRequestLocale } from "./lib/security/bad-request";
 import { isMalformedPath } from "./lib/security/path";
 import { buildCsp, generateNonce } from "./lib/security/csp";
 
@@ -21,6 +22,9 @@ import { buildCsp, generateNonce } from "./lib/security/csp";
 //  3. next-intl locale routing.
 // No DB calls and no auth redirects here; layouts/pages do them.
 const intlMiddleware = createMiddleware(routing);
+
+// Self-contained HTML answers of the proxy (maintenance, bad request): inline styles only, no scripts.
+const STATIC_PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 type CookieToSet = { name: string; value: string; options: Parameters<NextResponse["cookies"]["set"]>[2] };
 
@@ -34,7 +38,15 @@ export default async function proxy(request: NextRequest) {
   });
   if (canonical) return NextResponse.redirect(canonical, 301);
   if (isMalformedPath(request.nextUrl.pathname)) {
-    return new NextResponse("Bad Request", { status: 400, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+    return new NextResponse(badRequestHtml(badRequestLocale(request.nextUrl.pathname)), {
+      status: 400,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex",
+        "Content-Security-Policy": STATIC_PAGE_CSP,
+      },
+    });
   }
 
   // Maintenance mode (admin setting, ends by itself at its end time): public pages answer 503 with the message.
@@ -50,7 +62,7 @@ export default async function proxy(request: NextRequest) {
           "Cache-Control": "no-store",
           "Retry-After": String(retryAfterSeconds(m.ends_at)),
           "X-Robots-Tag": "noindex",
-          "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "Content-Security-Policy": STATIC_PAGE_CSP,
         },
       });
     }

@@ -1902,6 +1902,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_product_details: {
+        Args: {
+          p_brand?: string
+          p_category_path?: string
+          p_product_id: number
+        }
+        Returns: Json
+      }
       admin_set_role: {
         Args: { p_grant: boolean; p_user_id: string }
         Returns: undefined

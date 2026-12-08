@@ -67,6 +67,11 @@
     "body": "Produsul sau pagina căutată nu mai este disponibilă.",
     "home": "Înapoi la pagina principală"
   },
+  "BadRequest": {
+    "title": "Adresă greșită",
+    "body": "Adresa paginii conține caractere care nu pot fi citite. Verifică linkul sau pornește din nou de pe pagina principală.",
+    "home": "Înapoi la pagina principală"
+  },
   "Common": {
     "home": "Acasă",
     "breadcrumb": "Navigare",
@@ -1012,7 +1017,14 @@
       "mergeInto": "Unește acest produs în alt produs",
       "mergeIntoPlaceholder": "ID sau slug produs țintă",
       "mergeHint": "Ofertele, istoricul și favoritele se mută la țintă; adresa veche redirecționează (301).",
-      "merge": "Unește"
+      "merge": "Unește",
+      "detailsTitle": "Categorie și brand",
+      "category": "Categorie",
+      "categoryPlaceholder": "Calea categoriei, de ex. electronice/telefoane",
+      "brand": "Brand",
+      "brandPlaceholder": "Numele brandului",
+      "detailsHint": "Un câmp gol rămâne neschimbat. Un brand nou este creat automat. Importurile nu suprascriu valorile setate aici.",
+      "saveDetails": "Salvează"
     },
     "reviews": {
       "title": "Moderare recenzii",

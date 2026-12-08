@@ -218,6 +218,22 @@ export async function splitProduct(form: FormData) {
   finishDb(form, error, "split", next);
 }
 
+/** Category (path in our tree) and brand of a product; an empty field is left unchanged (migration 0067). */
+export async function saveProductDetails(form: FormData) {
+  const ctx = await guard(form);
+  const id = idSchema.safeParse(str(form, "product_id"));
+  const category = str(form, "category").trim();
+  const brand = str(form, "brand").replace(/\s+/g, " ").trim();
+  if (!id.success || category.length > 300 || brand.length > 80) finish(form, "err", "invalid");
+  if (!category && !brand) finish(form, "err", "invalid");
+  const { error } = await ctx.supabase.rpc("admin_set_product_details", {
+    p_product_id: id.data,
+    ...(category ? { p_category_path: category } : {}),
+    ...(brand ? { p_brand: brand } : {}),
+  });
+  finishDb(form, error, "saved");
+}
+
 // Reviews -----------------------------------------------------------------------------------------------------
 
 export async function moderateReview(form: FormData) {

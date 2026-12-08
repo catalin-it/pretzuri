@@ -8,6 +8,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.40.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "A link with unreadable characters now opens a short page in your language with a way back to the home page, instead of a plain error.",
+        "Admin: set a product's category and brand on its page; the data-quality report links straight to the field.",
+      ],
+      ro: [
+        "Un link cu caractere care nu pot fi citite deschide acum o pagină scurtă în limba ta, cu link spre pagina principală, în loc de o eroare simplă.",
+        "Admin: categoria și brandul unui produs se setează din pagina lui; raportul de calitate duce direct la câmpul de corectat.",
+      ],
+    },
+  },
+  {
     version: "0.39.2",
     date: "2026-12-08",
     items: {

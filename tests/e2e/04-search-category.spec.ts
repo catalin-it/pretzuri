@@ -366,3 +366,19 @@ test("brand page: the brand's listed products, sort, brand param ignored, 404 fo
     await rest(`brands?id=eq.${b.id}`, { method: "DELETE" }).catch(() => undefined);
   }
 });
+
+test("malformed URLs get a localized 400 page with a link home", async ({ request }) => {
+  for (const [u, lang, title, home] of [
+    ["/ro/p/%C0%AF", "ro", "Adresă greșită", 'href="/ro"'],
+    ["/en/c/%FF", "en", "Bad address", 'href="/en"'],
+  ] as const) {
+    const res = await request.get(u);
+    expect(res.status(), u).toBe(400);
+    expect(res.headers()["content-type"]).toContain("text/html");
+    expect(res.headers()["x-robots-tag"]).toBe("noindex");
+    const html = await res.text();
+    expect(html).toContain(`<html lang="${lang}">`);
+    expect(html).toContain(title);
+    expect(html).toContain(home);
+  }
+});

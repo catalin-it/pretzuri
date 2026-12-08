@@ -616,6 +616,10 @@ test("data quality: product gaps listed most-offers first, offers without shippi
     method: "POST",
     json: { slug: `e2e-quality-${RUN}`, name: `E2E QualityShop ${RUN}`, website: "https://shop.example" },
   });
+  const [qcat] = await rest<{ id: number; path: string }[]>("categories", {
+    method: "POST",
+    json: { slug: `e2e-qcat-${RUN}`, name_ro: `E2E QCat ${RUN}`, name_en: `E2E QCat ${RUN}` },
+  });
   try {
     // No image, category, brand or code; offer_count raised so it sorts first among the gaps.
     const [p] = await rest<{ id: number }[]>("products", {
@@ -639,8 +643,58 @@ test("data quality: product gaps listed most-offers first, offers without shippi
     // Unknown issue: no list, no error.
     await page.goto("/ro/admin/quality?problema=drop");
     await expect(page.getByTestId("quality-items")).toHaveCount(0);
+
+    // The product links straight to the field to fix; category and a new brand are saved there.
+    await page.goto("/ro/admin/quality?problema=no_category");
+    await page.getByTestId("quality-items").getByRole("link", { name: `E2E Quality ${RUN}` }).click();
+    await expect(page).toHaveURL((u) => u.pathname === `/ro/admin/products/${p.id}` && u.hash === "#categorie");
+    const form = page.getByTestId("product-details");
+    // React resets an action form after the submit, possibly after the next fill: start each step from a fresh page.
+    const open = () => page.goto(`/ro/admin/products/${p.id}`);
+    const save = async () => {
+      const posted = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/admin/products/"));
+      await form.getByRole("button", { name: "Salvează" }).click();
+      await posted;
+    };
+    const flash = page.locator("p[role=alert], p[role=status]");
+    await form.getByLabel("Categorie").fill("nu-exista-e2e");
+    await save();
+    await expect(flash).toHaveText("Nu a fost găsit.");
+    // Both empty, a placeholder brand, or no letter / digit: refused, nothing saved.
+    await open();
+    await save();
+    await expect(flash).toHaveText("Date invalide. Verifică câmpurile.");
+    for (const junk of ["N/A", "!!!"]) {
+      await open();
+      await form.getByLabel("Brand").fill(junk);
+      await save();
+      await expect(flash, junk).toHaveText("Date invalide. Verifică câmpurile.");
+    }
+    expect((await rest<{ brand_id: number | null }[]>(`products?id=eq.${p.id}&select=brand_id`))[0].brand_id).toBeNull();
+    // Path matched case-insensitively and without surrounding slashes.
+    await open();
+    await form.getByLabel("Categorie").fill(` /${qcat.path.toUpperCase()}/ `);
+    await form.getByLabel("Brand").fill(`  E2E  QBrand ${RUN} `);
+    await save();
+    await expect(flash).toHaveText("Salvat.");
+    const [saved] = await rest<{ category_id: number; brand: { name: string } }[]>(
+      `products?id=eq.${p.id}&select=category_id,brand:brands(name)`,
+    );
+    expect(saved).toEqual({ category_id: qcat.id, brand: { name: `E2E QBrand ${RUN}` } });
+    await open();
+    await expect(form.getByLabel("Categorie")).toHaveValue(qcat.path);
+    // An empty field keeps the saved value.
+    await form.getByLabel("Brand").fill("");
+    await save();
+    await expect(flash).toHaveText("Salvat.");
+    await open();
+    await expect(form.getByLabel("Brand")).toHaveValue(`E2E QBrand ${RUN}`);
+    await page.goto("/ro/admin/quality?problema=no_brand");
+    await expect(page.getByTestId("quality-items").getByRole("link", { name: `E2E Quality ${RUN}` })).toHaveCount(0);
   } finally {
     await rest(`products?slug=eq.e2e-quality-p-${RUN}`, { method: "DELETE" }).catch(() => undefined);
     await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`categories?id=eq.${qcat.id}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`brands?name=eq.${encodeURIComponent(`E2E QBrand ${RUN}`)}`, { method: "DELETE" }).catch(() => undefined);
   }
 });

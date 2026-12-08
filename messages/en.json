@@ -67,6 +67,11 @@
     "body": "The product or page you are looking for is no longer available.",
     "home": "Back to the home page"
   },
+  "BadRequest": {
+    "title": "Bad address",
+    "body": "The page address contains characters that cannot be read. Check the link or start again from the home page.",
+    "home": "Back to the home page"
+  },
   "Common": {
     "home": "Home",
     "breadcrumb": "Breadcrumb",
@@ -1012,7 +1017,14 @@
       "mergeInto": "Merge this product into another product",
       "mergeIntoPlaceholder": "Target product ID or slug",
       "mergeHint": "Offers, history and favorites move to the target; the old URL redirects (301).",
-      "merge": "Merge"
+      "merge": "Merge",
+      "detailsTitle": "Category and brand",
+      "category": "Category",
+      "categoryPlaceholder": "Category path, e.g. electronice/telefoane",
+      "brand": "Brand",
+      "brandPlaceholder": "Brand name",
+      "detailsHint": "An empty field stays unchanged. A new brand is created automatically. Imports do not overwrite the values set here.",
+      "saveDetails": "Save"
     },
     "reviews": {
       "title": "Review moderation",

@@ -2,14 +2,17 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/admin/guard";
-import { mergeProducts, splitProduct } from "@/lib/admin/actions";
+import { mergeProducts, saveProductDetails, splitProduct } from "@/lib/admin/actions";
 import { idSchema } from "@/lib/admin/schemas";
 import { formatPrice } from "@/lib/format";
 import { cls, Flash, FormContext, Pill, type SearchParams } from "@/components/admin/ui";
 
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: SearchParams };
 
-/** Admin view of one product: its offers, split (selected offers -> new product) and manual merge into another. */
+/**
+ * Admin view of one product: category and brand (the data-quality report links to #categorie / #brand), its offers,
+ * split (selected offers -> new product) and manual merge into another.
+ */
 export default async function AdminProduct({ params, searchParams }: Props) {
   const { locale, id: rawId } = await params;
   const sp = await searchParams;
@@ -19,7 +22,7 @@ export default async function AdminProduct({ params, searchParams }: Props) {
   const loc = locale as Locale;
   const t = await getTranslations("Admin.products");
   const tc = await getTranslations("Admin.common");
-  const [pRes, oRes] = await Promise.all([
+  const [pRes, oRes, cRes] = await Promise.all([
     supabase
       .from("products")
       .select("id, slug, title, gtins, mpn_norm, status, merged_into, offer_count, min_price, brand:brands(name), category:categories(path, name_ro, name_en)")
@@ -31,6 +34,7 @@ export default async function AdminProduct({ params, searchParams }: Props) {
       .eq("product_id", id.data)
       .order("is_active", { ascending: false })
       .order("total_price"),
+    supabase.from("categories").select("id, path").order("path"),
   ]);
   const p = pRes.data;
   if (!p) notFound();
@@ -62,6 +66,53 @@ export default async function AdminProduct({ params, searchParams }: Props) {
           </a>
         ) : null}
       </p>
+
+      {!merged ? (
+        // Keyed by the saved values: after a save the inputs show the stored values again (they are uncontrolled).
+        <form key={`${p.category?.path ?? ""}|${p.brand?.name ?? ""}`} action={saveProductDetails} className={`${cls.card} flex flex-col gap-3`} data-testid="product-details">
+          <FormContext locale={locale} back={back} />
+          <input type="hidden" name="product_id" value={p.id} />
+          <h2 className={cls.h2}>{t("detailsTitle")}</h2>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className={`${cls.label} min-w-64 flex-1`}>
+              {t("category")}
+              <input
+                id="categorie"
+                name="category"
+                aria-describedby="product-details-hint"
+                list="product-category-paths"
+                maxLength={300}
+                defaultValue={p.category?.path ?? ""}
+                placeholder={t("categoryPlaceholder")}
+                className={`${cls.input} scroll-mt-24 target:ring-2 target:ring-accent`}
+              />
+            </label>
+            <label className={`${cls.label} min-w-48 flex-1`}>
+              {t("brand")}
+              <input
+                id="brand"
+                name="brand"
+                aria-describedby="product-details-hint"
+                maxLength={80}
+                defaultValue={p.brand?.name ?? ""}
+                placeholder={t("brandPlaceholder")}
+                className={`${cls.input} scroll-mt-24 target:ring-2 target:ring-accent`}
+              />
+            </label>
+            <button type="submit" className={cls.btnSecondary}>
+              {t("saveDetails")}
+            </button>
+          </div>
+          <p id="product-details-hint" className={cls.muted}>
+            {t("detailsHint")}
+          </p>
+          <datalist id="product-category-paths">
+            {(cRes.data ?? []).map((c) => (
+              <option key={c.id} value={c.path} />
+            ))}
+          </datalist>
+        </form>
+      ) : null}
 
       <form action={splitProduct} className="flex flex-col gap-3">
         <FormContext locale={locale} back={back} />
