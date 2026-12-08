@@ -605,3 +605,17 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   from users anyway), so on days when a since-removed offer was cheapest the sparkline can sit slightly higher.
 - Product page, under "Similar products": "Compare this product with: A · B · C" (up to 3) links to
   `/comparare?p=<this>,<similar>`. No new data.
+
+## Scale check of the newer RPCs (2026-12-08, agent; review welcome)
+- Synthetic set inside a rolled-back transaction on DEV: +20 shops, +10k products, +50k offers, +67k history rows,
+  a third of the offers dropped 3 days ago (far more drops than a real catalog), 100 alerts for one user.
+- Fine: merchant_price_stats 48 ms, brand_product_counts 4-8 ms, search_products with a brand 11 ms,
+  alert_price_series (100 alerts) 72 ms. No index needed.
+- price_drops 1.2 s and price_drop_categories 5.1 s: the cost is per candidate offer (three history functions), not
+  a missing index. 0063 moves the CTEs into price_drops_rows (one definition of the Omnibus drop set);
+  price_drops keeps signature, result and order (zero differences old vs new on the synthetic set);
+  price_drop_categories reads it once (5.1 s -> 1.2 s, and it is cached 60 s on the home page).
+  Review: price_drops_rows stays callable by anon (invoker callers need it); it costs the same as one price_drops
+  call, which also computes the whole set, so no new load surface.
+- Later, if a real catalog reaches tens of thousands of offers: materialize price_drops_rows every 15 min (pg_cron
+  after imports) and serve the drops pages from that table.

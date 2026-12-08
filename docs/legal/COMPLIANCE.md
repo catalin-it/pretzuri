@@ -154,6 +154,7 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.39.1: migration 0063 (`price_drops_rows`; `price_drops` and `price_drop_categories` read it; same results).
 - 0.39.0: migration 0062 (`alert_price_series`, own alerts only), web (alert sparklines, compare-with links).
 - 0.38.0: migrations 0060-0061 (`price_drop_categories`, public read), web (rating distribution, home drop categories).
 - 0.37.0: migration 0059 (`merchant_price_stats` rewritten, same result), web (compare share, merchant note).

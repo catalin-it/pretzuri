@@ -2095,6 +2095,22 @@ export type Database = {
           total_count: number
         }[]
       }
+      price_drops_rows: {
+        Args: { p_category_path?: string }
+        Returns: {
+          history_days: number
+          lowest_30d: number
+          merchant_name: string
+          offer_id: number
+          percent: number
+          period_start: string
+          price: number
+          product_id: number
+          product_image_path: string
+          product_slug: string
+          product_title: string
+        }[]
+      }
       product_lowest_30d: { Args: { p_product_id: number }; Returns: number }
       product_offers: {
         Args: { p_product_id: number }
