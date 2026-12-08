@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.42.0",
+    date: "2026-12-09",
+    items: {
+      en: ["A search with no results now suggests the main categories, or offers to search again without the filters."],
+      ro: ["O căutare fără rezultate îți propune acum categoriile principale sau să cauți din nou fără filtre."],
+    },
+  },
+  {
     version: "0.41.1",
     date: "2026-12-08",
     items: {

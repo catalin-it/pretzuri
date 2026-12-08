@@ -108,7 +108,9 @@
     "pageN": "Pagina {n}",
     "availability": "Disponibilitate",
     "inStockOnly": "Doar în stoc",
-    "freeShippingOnly": "Transport gratuit"
+    "freeShippingOnly": "Transport gratuit",
+    "emptyReset": "Caută fără filtre",
+    "emptyCategories": "Sau alege o categorie:"
   },
   "Compare": {
     "toggle": "Compară",

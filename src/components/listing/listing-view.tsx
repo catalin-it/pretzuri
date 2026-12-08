@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { Facets, ListingItem } from "@/lib/catalog/queries";
+import { getCategoryTree, type Facets, type ListingItem } from "@/lib/catalog/queries";
+import { categoryName } from "@/lib/catalog/names";
 import { formatNumber } from "@/lib/format";
 import {
   type ListingParams,
@@ -20,6 +21,8 @@ import { AutoSubmitSelect } from "./auto-submit-select";
 
 /** Cards in the first viewport (one row on desktop, two on phones): their images are not lazy-loaded. */
 const ABOVE_FOLD_CARDS = 4;
+/** Top-level categories offered when a search without filters finds nothing. */
+const EMPTY_CATEGORIES = 8;
 
 type Props = {
   params: ListingParams;
@@ -45,6 +48,16 @@ export async function ListingView({ params, items, total, facets, basePath, defa
   const sorts = SORTS.filter((s) => s !== "relevance" || params.q);
   const href = (over: Partial<ListingParams>) => `${basePath}${toQueryString({ ...params, ...over }, defaultSort)}`;
   const specEntries = Object.entries(facets.specs).filter(([, vals]) => vals.length > 0);
+  const filtered = hasFilters(params);
+  const resetHref = href({ priceMin: null, priceMax: null, brandIds: [], merchantIds: [], inStock: false, freeShipping: false, specs: {}, page: 1 });
+  // A search that finds nothing even without filters: point to the biggest top-level categories instead.
+  const emptyCategories =
+    items.length === 0 && !filtered && basePath === "/cautare"
+      ? (await getCategoryTree())
+          .filter((c) => c.parent_id === null && Number(c.product_count) > 0)
+          .sort((a, b) => Number(b.product_count) - Number(a.product_count))
+          .slice(0, EMPTY_CATEGORIES)
+      : [];
 
   const filters = (
     <form id={FORM_ID} method="get" action={action} className="flex flex-col gap-5">
@@ -124,8 +137,8 @@ export async function ListingView({ params, items, total, facets, basePath, defa
         <button type="submit" className="rounded-lg bg-accent px-4 py-2 font-semibold text-accent-contrast hover:bg-accent-hover">
           {t("apply")}
         </button>
-        {hasFilters(params) ? (
-          <Link href={href({ priceMin: null, priceMax: null, brandIds: [], merchantIds: [], inStock: false, freeShipping: false, specs: {}, page: 1 })} className="underline">
+        {filtered ? (
+          <Link href={resetHref} className="underline">
             {t("reset")}
           </Link>
         ) : null}
@@ -173,9 +186,32 @@ export async function ListingView({ params, items, total, facets, basePath, defa
           </div>
         </div>
         {items.length === 0 ? (
-          <div className="rounded-xl border border-border-subtle bg-surface p-6">
+          <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface p-6" data-testid="listing-empty">
             <h2 className="font-semibold">{t("emptyTitle")}</h2>
-            <p className="text-muted">{hasFilters(params) ? t("emptyFiltered") : t("emptyBody")}</p>
+            <p className="text-muted">{filtered ? t("emptyFiltered") : t("emptyBody")}</p>
+            {filtered ? (
+              <p>
+                <Link href={resetHref} className="font-semibold text-accent-text underline">
+                  {t("emptyReset")}
+                </Link>
+              </p>
+            ) : null}
+            {emptyCategories.length ? (
+              <nav aria-labelledby="empty-categories-h">
+                <h3 id="empty-categories-h" className="text-sm font-semibold">
+                  {t("emptyCategories")}
+                </h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {emptyCategories.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/c/${c.path}`} className="inline-block rounded-full border border-border px-3 py-1 text-sm hover:bg-surface-raised">
+                        {categoryName(c, locale)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
           </div>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

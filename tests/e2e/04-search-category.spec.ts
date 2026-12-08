@@ -394,3 +394,19 @@ test("control characters in search and filter parameters never cause a server er
     expect((await request.get(u)).status(), u).toBe(200);
   }
 });
+
+test("empty search: categories to continue from; with filters, one link removes them", async ({ page }) => {
+  await page.goto("/ro/cautare?q=zqxwvnimic");
+  const empty = page.getByTestId("listing-empty");
+  await expect(empty.getByRole("heading", { name: "Nu am găsit produse" })).toBeVisible();
+  const cats = empty.getByRole("navigation", { name: "Sau alege o categorie:" }).getByRole("link");
+  expect(await cats.count()).toBeGreaterThan(0);
+  expect(await cats.count()).toBeLessThanOrEqual(8);
+  await expect(cats.first()).toHaveAttribute("href", /^\/ro\/c\/[a-z0-9-]+$/);
+  await expect(empty.getByRole("link", { name: "Caută fără filtre" })).toHaveCount(0);
+
+  await page.goto("/ro/cautare?q=telefon&pret_min=999999998&in_stoc=1");
+  await expect(empty.getByRole("navigation")).toHaveCount(0);
+  await empty.getByRole("link", { name: "Caută fără filtre" }).click();
+  await expect(page).toHaveURL((u) => u.pathname === "/ro/cautare" && u.search === "?q=telefon");
+});

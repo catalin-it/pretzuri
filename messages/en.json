@@ -108,7 +108,9 @@
     "pageN": "Page {n}",
     "availability": "Availability",
     "inStockOnly": "In stock only",
-    "freeShippingOnly": "Free shipping"
+    "freeShippingOnly": "Free shipping",
+    "emptyReset": "Search without filters",
+    "emptyCategories": "Or pick a category:"
   },
   "Compare": {
     "toggle": "Compare",
