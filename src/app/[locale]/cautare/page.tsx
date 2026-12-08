@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { ListingView } from "@/components/listing/listing-view";
-import { searchListing } from "@/lib/catalog/queries";
+import { after } from "next/server";
+import { recordSearchMiss, searchListing } from "@/lib/catalog/queries";
 import { outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
 import { localeAlternates } from "@/lib/seo";
 
@@ -30,6 +31,11 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const data = await searchListing(listing, null);
   const fix = outOfRangePage(listing, data.total, data.items.length);
   if (fix !== null) redirect({ href: "/cautare" + toQueryString({ ...listing, page: fix }, defaultSort), locale });
+  // The text itself found nothing (facets count the query alone, before filters): count it for the admins.
+  if (listing.q && data.facets.total === 0 && listing.page === 1) {
+    const q = listing.q;
+    after(() => recordSearchMiss(q));
+  }
 
   return (
     <div className="flex flex-col gap-4">

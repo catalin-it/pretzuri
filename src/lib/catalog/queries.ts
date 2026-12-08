@@ -58,6 +58,19 @@ export type Facets = {
   specs: Record<string, { value: Json; count: number }[]>;
 };
 
+/**
+ * Count a search text that found nothing (migration 0049: aggregate per day, texts that look like personal data are
+ * dropped in the database). Best effort: never throws, so a failure cannot break the search page.
+ */
+export async function recordSearchMiss(query: string): Promise<void> {
+  try {
+    const { error } = await anon().rpc("record_search_miss", { p_query: query });
+    if (error) console.error("record_search_miss failed", error.code ?? "");
+  } catch {
+    // ignore
+  }
+}
+
 export const searchListing = cache(
   async (params: ListingParams, categoryPath: string | null): Promise<{ items: ListingItem[]; total: number; facets: Facets }> => {
     const [items, facets] = await Promise.all([

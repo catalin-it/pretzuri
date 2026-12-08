@@ -455,3 +455,18 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   follow the contact-notification pattern instead.
 - Accepted (review): two overlapping dispatcher runs could send the same summary twice (read, send, mark; same as
   contact notifications). Rare and harmless for an operator inbox; claim with `skip locked` if it ever matters.
+
+## Zero-result searches (2026-12-08, agent; review welcome)
+- When a search text finds no product at all (`search_facets` total, i.e. before filters; page 1), the search page
+  calls `record_search_miss` after the response. The database normalizes the text (`norm_text`, spaces collapsed) and
+  stores only `(day, text, hits)` in `search_misses`. No account, IP, session, user agent or time of day.
+- Texts that could be personal data are never stored: containing `@`, a URL or domain, a run of 6+ digits once
+  spaces/dots/dashes/slashes between digits are removed (phones, CNP, IBAN, cards, order numbers; "s24 512gb 5g"
+  stays), shorter than 2 or longer than 60 characters. Search texts are otherwise free text;
+  the privacy policy asks people not to type personal data, and the list is visible to staff only.
+- The function re-checks that the text finds nothing, caps new texts at 2000 a day, and rows are purged after 90 days
+  (pg_cron). Legal basis: legitimate interest (improving search), stated in the privacy policy. LEGAL-QUESTIONS 18.
+- Shown on /admin/synonyms (top 50 over 30 days) so synonym groups can be added where people actually search.
+- Accepted (review): anyone can call `record_search_miss` with junk texts that find nothing, inflating counts or
+  filling the 2000-a-day cap; crawlers hitting `/cautare?q=` are counted too. Aggregate only and staff-only, so the
+  harm is a noisier list; add a server-only credential or rate limit if it becomes a problem.

@@ -319,7 +319,7 @@
   },
   "PrivacyPage": {
     "title": "Privacy policy",
-    "updated": "2026-12-06",
+    "updated": "2026-12-08",
     "intro": "This page describes which personal data we process when you use Pretzuri, why, how long we keep it, who receives it and what your rights are (Regulation (EU) 2016/679 – GDPR).",
     "sections": [
       {
@@ -347,6 +347,7 @@
           "Requests sent through the contact form: category, name, email address, reason (mandatory) and, optionally, a link. We answer by email.",
           "Technical security logs of the authentication server and the web server (for example IP address, date and time, requested page).",
           "Clicks to shops (/go): only the offer, the type of page the click came from and a bot flag are stored. We do not store IP addresses, user identifiers or full user agents.",
+          "Searches that found no product: we count the normalized search text per day, without account, IP or any other identifier, to improve search. Texts that look like email addresses, phone numbers, other long numbers or web addresses are not stored. Do not type personal data into the search box.",
           "Price history contains no personal data.",
           "We use no analytics, advertising or profiling tools and we do not sell personal data."
         ]
@@ -357,6 +358,7 @@
           "Performance of a contract (Art. 6(1)(b) GDPR): account, favorites, price alerts and view history, i.e. the features you ask for.",
           "Consent (Art. 6(1)(a) GDPR): web push notifications. You can withdraw it at any time in your browser settings or in your account.",
           "Legitimate interest (Art. 6(1)(f) GDPR): service security, abuse prevention and technical logs; review moderation.",
+          "Legitimate interest (Art. 6(1)(f) GDPR): improving search by counting searches without results in aggregate.",
           "Legal obligation (Art. 6(1)(c) GDPR): handling notices of illegal content and requests from authorities (Regulation (EU) 2022/2065 – DSA), answering your GDPR requests."
         ]
       },
@@ -366,6 +368,7 @@
           "Account, favorites and alerts: as long as you have the account; deleted when you delete it.",
           "View history: 90 days, then deleted automatically.",
           "Clicks to shops: raw rows are deleted after 30 days; only aggregated daily totals without personal data remain.",
+          "Searches without results (daily totals, no identifiers): 90 days, then deleted automatically.",
           "Reviews, moderation log and reports: as long as needed for moderation and DSA obligations.",
           "Contact form requests: 12 months after they are handled, then deleted automatically. Follow-up email correspondence: as long as needed to handle it and to show that we answered.",
           "The authentication server's security log (IP address, email, action): 90 days, then deleted automatically.",
@@ -1116,7 +1119,14 @@
       "groups": "Groups ({count})",
       "updated": "updated {date}",
       "groupLabel": "Terms of group {n}",
-      "deleteLabel": "Delete the group {terms}"
+      "deleteLabel": "Delete the group {terms}",
+      "missesTitle": "Searches with no results (last 30 days)",
+      "missesIntro": "Normalized texts that found no product, counted per day, with no data about who searched. Texts that look like emails, phone numbers, long numbers or web addresses are not stored; the data is deleted after 90 days. Add synonyms for the ones that should find products.",
+      "missesNone": "No searches without results in the last 30 days.",
+      "missesQuery": "Search text",
+      "missesHits": "Searches",
+      "missesDays": "Days",
+      "missesLast": "Last day"
     }
   },
   "LegalOperator": {

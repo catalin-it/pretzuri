@@ -1561,6 +1561,25 @@ export type Database = {
           },
         ]
       }
+      search_misses: {
+        Row: {
+          day: string
+          hits: number
+          query: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          hits?: number
+          query: string
+        }
+        Update: {
+          day?: string
+          hits?: number
+          query?: string
+        }
+        Relationships: []
+      }
       search_synonyms: {
         Row: {
           id: number
@@ -1759,6 +1778,15 @@ export type Database = {
       admin_save_synonyms: {
         Args: { p_id: number; p_terms: string[] }
         Returns: number
+      }
+      admin_search_misses: {
+        Args: { p_days?: number; p_limit?: number }
+        Returns: {
+          days: number
+          hits: number
+          last_day: string
+          query: string
+        }[]
       }
       admin_set_maintenance: {
         Args: {
@@ -2006,6 +2034,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      purge_search_misses: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       purge_view_history: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2024,6 +2056,7 @@ export type Database = {
           product_title: string
         }[]
       }
+      record_search_miss: { Args: { p_query: string }; Returns: boolean }
       refresh_product_stats: {
         Args: { p_product_ids: number[] }
         Returns: undefined
@@ -2042,6 +2075,7 @@ export type Database = {
         Args: { p_category_path?: string; p_query?: string }
         Returns: Json
       }
+      search_miss_text: { Args: { p_query: string }; Returns: string }
       search_prefix_tsquery: { Args: { p_query: string }; Returns: unknown }
       search_products: {
         Args: {

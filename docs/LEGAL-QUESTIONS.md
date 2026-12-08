@@ -65,3 +65,7 @@ removed (the texts are the operator's current version, pending lawyer review).
     window of art. 20? Should they appear in the art. 15 data export? (c) Micro-enterprise exemptions (art. 19:
     art. 20 internal complaints, art. 24(5) transparency database). (d) Legal basis of the author email: art.
     6(1)(c) legal obligation or 6(1)(b) contract?
+18. **Zero-result search counts (0.24.0, 2026-12-08):** daily counts of normalized search texts that found nothing
+    (`search_misses`, no identifiers, PII-looking texts dropped, 90 days, legitimate interest). Lawyer to confirm
+    this is outside GDPR or adequately covered by the privacy policy wording, and that no balancing test document
+    (LIA) is needed beyond DECISIONS "Zero-result searches".

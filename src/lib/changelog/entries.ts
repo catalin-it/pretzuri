@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.24.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Searches that find nothing are counted per day, anonymously, so we can teach search the words people use. The privacy policy explains what is kept (no personal data, 90 days)."],
+      ro: ["Căutările care nu găsesc nimic sunt numărate zilnic, anonim, ca să învățăm căutarea cuvintele folosite de oameni. Politica de confidențialitate explică ce păstrăm (fără date personale, 90 de zile)."],
+    },
+  },
+  {
     version: "0.23.0",
     date: "2026-12-08",
     items: {

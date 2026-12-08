@@ -319,7 +319,7 @@
   },
   "PrivacyPage": {
     "title": "Politica de confidențialitate",
-    "updated": "2026-12-06",
+    "updated": "2026-12-08",
     "intro": "Această pagină descrie ce date personale prelucrăm atunci când folosești Pretzuri, de ce, cât timp le păstrăm, cui le dăm și ce drepturi ai (Regulamentul (UE) 2016/679 – GDPR).",
     "sections": [
       {
@@ -347,6 +347,7 @@
           "Cererile trimise prin formularul de contact: categoria, numele, adresa de email, motivul (obligatoriu) și, opțional, un link. Răspundem pe email.",
           "Jurnale tehnice de securitate ale serverului de autentificare și ale serverului web (de exemplu adresa IP, data și ora, pagina cerută).",
           "Clicuri către magazine (/go): se stochează doar oferta, tipul paginii de pe care s-a dat clicul și un indicator de bot. Nu stocăm IP, identificator de utilizator sau user agent complet.",
+          "Căutările care nu au găsit niciun produs: numărăm zilnic textul căutat, normalizat, fără cont, IP sau alt identificator, ca să îmbunătățim căutarea. Nu salvăm textele care seamănă cu adrese de email, numere de telefon sau alte numere lungi ori adrese web. Nu introduce date personale în căutare.",
           "Istoricul prețurilor nu conține date personale.",
           "Nu folosim instrumente de analiză, publicitate sau profilare și nu vindem date personale."
         ]
@@ -357,6 +358,7 @@
           "Executarea contractului (art. 6 alin. 1 lit. b GDPR): contul, favoritele, alertele de preț și istoricul vizualizărilor, adică funcțiile pe care le ceri.",
           "Consimțământ (art. 6 alin. 1 lit. a GDPR): notificările web push. Îl poți retrage oricând din setările browserului sau din cont.",
           "Interes legitim (art. 6 alin. 1 lit. f GDPR): securitatea serviciului, prevenirea abuzurilor și jurnalele tehnice; moderarea recenziilor.",
+          "Interes legitim (art. 6 alin. 1 lit. f GDPR): îmbunătățirea căutării prin numărarea agregată a căutărilor fără rezultat.",
           "Obligație legală (art. 6 alin. 1 lit. c GDPR): tratarea semnalărilor de conținut ilegal și a cererilor autorităților (Regulamentul (UE) 2022/2065 – DSA), răspunsul la cererile tale GDPR."
         ]
       },
@@ -366,6 +368,7 @@
           "Contul, favoritele și alertele: cât timp ai contul; se șterg la ștergerea contului.",
           "Istoricul vizualizărilor: 90 de zile, apoi este șters automat.",
           "Clicurile către magazine: rândurile brute se șterg după 30 de zile; rămân doar totaluri zilnice agregate, fără date personale.",
+          "Căutările fără rezultat (totaluri zilnice, fără identificatori): 90 de zile, apoi sunt șterse automat.",
           "Recenziile, jurnalul de moderare și raportările: cât este necesar pentru moderare și obligațiile DSA.",
           "Cererile din formularul de contact: 12 luni de la rezolvare, apoi sunt șterse automat. Corespondența pe email care urmează: cât este necesar pentru a o rezolva și pentru a putea dovedi că am răspuns.",
           "Jurnalul de securitate al serverului de autentificare (adresa IP, email, acțiune): 90 de zile, apoi este șters automat.",
@@ -1116,7 +1119,14 @@
       "groups": "Grupuri ({count})",
       "updated": "actualizat {date}",
       "groupLabel": "Termenii grupului {n}",
-      "deleteLabel": "Șterge grupul {terms}"
+      "deleteLabel": "Șterge grupul {terms}",
+      "missesTitle": "Căutări fără rezultat (ultimele 30 de zile)",
+      "missesIntro": "Texte normalizate care nu au găsit niciun produs, numărate pe zi, fără date despre cine a căutat. Textele care seamănă cu emailuri, telefoane, numere lungi sau adrese web nu se salvează; datele se șterg după 90 de zile. Adaugă sinonime pentru cele care ar trebui să găsească produse.",
+      "missesNone": "Nicio căutare fără rezultat în ultimele 30 de zile.",
+      "missesQuery": "Text căutat",
+      "missesHits": "Căutări",
+      "missesDays": "Zile",
+      "missesLast": "Ultima zi"
     }
   },
   "LegalOperator": {

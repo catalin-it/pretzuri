@@ -448,6 +448,32 @@ test("search synonyms: add, invalid input, effect on search, edit, delete", asyn
   expect(log.map((l) => l.action)).toEqual(["synonyms_delete", "synonyms_save", "synonyms_save"]);
 });
 
+test("zero-result searches: counted per day without personal data, listed for admins", async ({ browser }) => {
+  // Letters only, so the "6+ digits" rule cannot drop it.
+  const word = `zqmiss${RUN.replace(/\d/g, (d) => "abcdefghij"[Number(d)])}`;
+  const anonCtx = await browser.newContext();
+  const pub = await anonCtx.newPage();
+  for (const q of [word, ` ${word.toUpperCase()} `, `${word}@mail.ro`, `0722 ${word} 123456`]) {
+    await pub.goto(`/ro/cautare?q=${encodeURIComponent(q)}`);
+    await expect(pub.locator("h1")).toBeVisible();
+  }
+  // A text that finds products is never counted.
+  await pub.goto("/ro/cautare?q=iphone");
+  await anonCtx.close();
+
+  type Miss = { query: string; hits: number };
+  await expect
+    .poll(async () => rest<Miss[]>(`search_misses?select=query,hits&query=eq.${word}`), { timeout: 15_000 })
+    .toEqual([{ query: word, hits: 2 }]);
+  const leaked = await rest<Miss[]>(`search_misses?select=query,hits&or=(query.like.*@*,query.like.*123456*,query.eq.iphone)`);
+  expect(leaked.filter((m) => m.query.includes(word) || m.query === "iphone")).toEqual([]);
+
+  await page.goto("/ro/admin/synonyms");
+  const table = page.getByTestId("search-misses");
+  await expect(table.getByRole("row").filter({ hasText: word })).toContainText("2");
+  await rest(`search_misses?query=eq.${word}`, { method: "DELETE" });
+});
+
 test("settings: validation and persistence", async () => {
   await page.goto("/ro/admin/settings");
   const [before] = await rest<{ value: unknown }[]>("settings?select=value&key=eq.mpn_min_length");
