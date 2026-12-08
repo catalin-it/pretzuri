@@ -159,6 +159,18 @@ test("profile: display name limits, locale, email alerts switch", async ({ page 
   );
   expect(prof.display_name).toBeNull();
 
+  // Daily digest: off by default, saved, and disabled while email alerts are off.
+  const digest = page.getByLabel("O dată pe zi, într-un singur email");
+  await expect(digest).not.toBeChecked();
+  await digest.check();
+  await page.getByRole("button", { name: "Salvează", exact: true }).click();
+  await expect
+    .poll(async () => (await rest<{ alert_email_digest: boolean }[]>(`profiles?select=alert_email_digest&id=eq.${u.id}`))[0])
+    .toEqual({ alert_email_digest: true });
+  await page.getByLabel("Primesc alertele de preț pe email").uncheck();
+  await expect(digest).toBeDisabled();
+  await page.getByLabel("Primesc alertele de preț pe email").check();
+
   await page.getByLabel("Primesc alertele de preț pe email").uncheck();
   await page.getByLabel("Limba emailurilor și notificărilor").selectOption("en");
   await page.getByRole("button", { name: "Salvează", exact: true }).click();

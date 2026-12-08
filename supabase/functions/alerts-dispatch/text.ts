@@ -127,6 +127,103 @@ export function emailMessage(
   return { subject: t.subject, text, html, unsubscribeUrl, oneClickUrl };
 }
 
+/** Rows for one digest email: newest row per alert, oldest alert first (stable order in the message). */
+export function digestItems<T extends Pick<AlertRow, "alert_id"> & { outbox_id: number }>(rows: T[]): T[] {
+  const newest = new Map<number, T>();
+  for (const r of rows) {
+    const cur = newest.get(r.alert_id);
+    if (!cur || r.outbox_id > cur.outbox_id) newest.set(r.alert_id, r);
+  }
+  return [...newest.values()].sort((a, b) => a.alert_id - b.alert_id);
+}
+
+/**
+ * Daily digest (profiles.alert_email_digest): one email listing every alert that reached its target since the last
+ * digest. Each item links to the product and to its own one-click "turn off" page; the List-Unsubscribe header is
+ * the account's alerts page (a single header cannot turn off several alerts).
+ */
+export function digestMessage(
+  rows: AlertRow[],
+  siteUrl: string,
+  daily = true,
+): { subject: string; text: string; html: string; unsubscribeUrl: string } {
+  const first = rows[0];
+  const l = resolveLocale(first?.locale);
+  const base = siteUrl.replace(/\/$/, "");
+  const manageUrl = `${base}/${l}/cont/alerte`;
+  const n = rows.length;
+  // Romanian: "de" before the noun for 20-99, 100, 120, ... (not 1-19, 101-119).
+  const de = n % 100 === 0 || n % 100 >= 20 ? "de " : "";
+  const t =
+    l === "en"
+      ? {
+          subject: `Price alerts: ${n} ${n === 1 ? "product reached its" : "products reached their"} target`,
+          intro: daily
+            ? `Your daily price alert summary: ${n === 1 ? "this product reached its" : "these products reached their"} target.`
+            : `Good news: ${n === 1 ? "this product reached its" : "these products reached their"} target.`,
+          now: (price: string, shop: string) => `Lowest total price (incl. shipping): ${price}${shop ? ` at ${shop}` : ""}`,
+          target: (v: string) => `Your target: ${v}`,
+          cta: "See the offers",
+          stop: "Turn off this alert",
+          note: daily
+            ? "Prices change often; check the offer in the shop before you buy. You get this summary once a day; change it in your account."
+            : "Prices change often; check the offer in the shop before you buy.",
+          manage: "Manage your price alerts",
+        }
+      : {
+          subject: `Alerte de preț: ${n === 1 ? "un produs a ajuns" : `${n} ${de}produse au ajuns`} la țintă`,
+          intro: daily
+            ? `Rezumatul zilnic al alertelor tale: ${n === 1 ? "acest produs a ajuns" : "aceste produse au ajuns"} la ținta ta.`
+            : `Vești bune: ${n === 1 ? "acest produs a ajuns" : "aceste produse au ajuns"} la ținta ta.`,
+          now: (price: string, shop: string) => `Cel mai mic preț total (cu livrare): ${price}${shop ? ` la ${shop}` : ""}`,
+          target: (v: string) => `Ținta ta: ${v}`,
+          cta: "Vezi ofertele",
+          stop: "Oprește această alertă",
+          note: daily
+            ? "Prețurile se schimbă des; verifică oferta în magazin înainte să cumperi. Primești acest rezumat o dată pe zi; îl poți schimba din contul tău."
+            : "Prețurile se schimbă des; verifică oferta în magazin înainte să cumperi.",
+          manage: "Gestionează alertele de preț",
+        };
+  const items = rows.map((r) => {
+    const stopUrl = unsubscribePageUrl(r, l, base);
+    return {
+      title: r.product_title,
+      url: `${base}${productPath(r, l)}`,
+      now: t.now(formatLei(r.price, l), r.merchant_name ?? ""),
+      target: t.target(formatLei(r.target_price, l)),
+      stopUrl,
+    };
+  });
+  const text = [
+    t.intro,
+    "",
+    ...items.flatMap((i) => [i.title, i.now, i.target, `${t.cta}: ${i.url}`, ...(i.stopUrl ? [`${t.stop}: ${i.stopUrl}`] : []), ""]),
+    t.note,
+    "",
+    `${t.manage}: ${manageUrl}`,
+  ].join("\n");
+  const e = escapeHtml;
+  const html = `<!doctype html>
+<html lang="${l}"><body style="margin:0;padding:24px;background:#f4f6f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17202a">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px">
+<h1 style="margin:0 0 16px;font-size:24px;color:#0b6e4f">Pretzuri</h1>
+<p>${e(t.intro)}</p>
+${items
+  .map(
+    (i) => `<div style="border-top:1px solid #e5e8eb;padding:12px 0">
+<p style="margin:0 0 4px;font-weight:700"><a href="${e(i.url)}" style="color:#17202a">${e(i.title)}</a></p>
+<p style="margin:0">${e(i.now)}</p>
+<p style="margin:0 0 6px;color:#5d6d7e">${e(i.target)}</p>
+<p style="margin:0;font-size:13px"><a href="${e(i.url)}">${e(t.cta)}</a>${i.stopUrl ? ` · <a href="${e(i.stopUrl)}">${e(t.stop)}</a>` : ""}</p>
+</div>`,
+  )
+  .join("\n")}
+<p style="font-size:13px;color:#5d6d7e">${e(t.note)}</p>
+<p style="font-size:12px;color:#5d6d7e"><a href="${e(manageUrl)}">${e(t.manage)}</a></p>
+</div></body></html>`;
+  return { subject: t.subject, text, html, unsubscribeUrl: manageUrl };
+}
+
 const PUSH_HOST_SUFFIXES = ["fcm.googleapis.com", "push.services.mozilla.com", "notify.windows.com", "push.apple.com"];
 
 /** SSRF guard: only POST to known browser push services. */

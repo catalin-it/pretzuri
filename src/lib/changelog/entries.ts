@@ -8,6 +8,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.16.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Price alerts by email can come once a day: turn on \"Once a day, in one email\" in your account and every triggered alert arrives at 8:00 in a single email. Push notifications stay immediate.",
+      ],
+      ro: [
+        "Alertele de preț pe email pot veni o dată pe zi: activează „O dată pe zi, într-un singur email” în cont și toate alertele declanșate sosesc la ora 8:00 într-un singur email. Notificările push rămân imediate.",
+      ],
+    },
+  },
+  {
     version: "0.15.0",
     date: "2026-12-08",
     items: {

@@ -19,6 +19,8 @@ import { rewriteOrigin } from "@/lib/supabase/env";
 import { loginHref } from "@/lib/auth/links";
 import {
   contactNotifyMessage,
+  digestItems,
+  digestMessage,
   emailMessage,
   noticeMessage,
   formatLei,
@@ -151,7 +153,7 @@ describe("validation schemas", () => {
 describe("GDPR export shaping", () => {
   const input: ExportInput = {
     user: { id: "u1", email: "ana@example.ro", created_at: "2026-11-01T00:00:00Z" },
-    profile: { display_name: "Ana", locale: "ro", email_alerts: true, created_at: "x", updated_at: "y" },
+    profile: { display_name: "Ana", locale: "ro", email_alerts: true, alert_email_digest: false, created_at: "x", updated_at: "y" },
     favorites: [{ created_at: "2026-11-02T00:00:00Z", product: [{ slug: "p1", title: "Produs 1" }] }],
     alerts: [
       {
@@ -226,6 +228,44 @@ describe("alerts-dispatch texts", () => {
     expect(p.tag).toBe("alert-42");
     expect(p.body).toContain(formatLei(1299.5, "ro"));
     expect(JSON.parse(pushPayload({ ...row, locale: "en" })).title).toBe("Price alert");
+  });
+
+  it("digest: newest row per alert, one email listing all, escaped, per-item turn-off links", () => {
+    const tok = "11111111-2222-4333-8444-555555555555";
+    const rows = [
+      { ...row, outbox_id: 5, alert_id: 42, price: 1290, unsubscribe_token: tok },
+      { ...row, outbox_id: 9, alert_id: 42, price: 1250, unsubscribe_token: tok }, // later, lower: wins
+      { ...row, outbox_id: 7, alert_id: 7, product_slug: "tv-y", product_title: "TV Y", price: 999, target_price: 1000 },
+    ];
+    const items = digestItems(rows);
+    expect(items.map((r) => [r.alert_id, r.outbox_id])).toEqual([
+      [7, 7],
+      [42, 9],
+    ]);
+    const m = digestMessage(items, "https://dev.pretzuri.ro/");
+    expect(m.subject).toBe("Alerte de preț: 2 produse au ajuns la țintă");
+    expect(m.text).toContain("https://dev.pretzuri.ro/ro/p/tv-y");
+    expect(m.text).toContain(formatLei(1250, "ro"));
+    expect(m.text).not.toContain(formatLei(1290, "ro"));
+    expect(m.text).toContain(`/ro/alerte/dezabonare?t=${tok}`);
+    expect(m.unsubscribeUrl).toBe("https://dev.pretzuri.ro/ro/cont/alerte");
+    expect(m.html).toContain("Telefon &lt;X&gt;");
+    expect(m.html).not.toContain("Telefon <X>");
+    const en = digestMessage(items.map((r) => ({ ...r, locale: "en" })), "https://x.test");
+    expect(en.subject).toBe("Price alerts: 2 products reached their target");
+    const many = digestMessage(
+      Array.from({ length: 21 }, (_, i) => ({ ...row, alert_id: i, outbox_id: i })),
+      "https://x.test",
+    );
+    expect(many.subject).toBe("Alerte de preț: 21 de produse au ajuns la țintă");
+    const sized = (n: number) => digestMessage(Array.from({ length: n }, (_, i) => ({ ...row, alert_id: i, outbox_id: i })), "https://x.test").subject;
+    expect(sized(19)).toBe("Alerte de preț: 19 produse au ajuns la țintă");
+    expect(sized(101)).toBe("Alerte de preț: 101 produse au ajuns la țintă");
+    expect(sized(120)).toBe("Alerte de preț: 120 de produse au ajuns la țintă");
+    expect(m.text).toContain("Rezumatul zilnic");
+    const notDaily = digestMessage(items, "https://x.test", false);
+    expect(notDaily.text).not.toContain("zilnic");
+    expect(notDaily.text).not.toContain("o dată pe zi");
   });
 
   it("email: product link, manage/unsubscribe link, escaped HTML", () => {

@@ -1310,6 +1310,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          alert_email_digest: boolean
           created_at: string
           display_name: string | null
           email_alerts: boolean
@@ -1319,6 +1320,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alert_email_digest?: boolean
           created_at?: string
           display_name?: string | null
           email_alerts?: boolean
@@ -1327,6 +1329,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          alert_email_digest?: boolean
           created_at?: string
           display_name?: string | null
           email_alerts?: boolean
@@ -1736,6 +1739,11 @@ export type Database = {
         }[]
       }
       admin_update_settings: { Args: { p_values: Json }; Returns: number }
+      alert_digest_due: { Args: { p_at: string }; Returns: string }
+      alert_email_due: {
+        Args: { p_created_at: string; p_user_id: string }
+        Returns: boolean
+      }
       alert_unsubscribe: { Args: { p_token: string }; Returns: boolean }
       alert_unsubscribe_preview: {
         Args: { p_token: string }
@@ -1763,7 +1771,9 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: {
           alert_id: number
+          digest: boolean
           email: string
+          email_deferred: boolean
           locale: string
           merchant_name: string
           outbox_id: number
@@ -1775,6 +1785,7 @@ export type Database = {
           subscriptions: Json
           target_price: number
           unsubscribe_token: string
+          user_id: string
         }[]
       }
       claim_notification_outbox: {
@@ -1809,6 +1820,7 @@ export type Database = {
         Args: { p_id: number; p_result: string }
         Returns: undefined
       }
+      defer_alert_email: { Args: { p_outbox_id: number }; Returns: undefined }
       delete_my_account: {
         Args: Record<PropertyKey, never>
         Returns: undefined

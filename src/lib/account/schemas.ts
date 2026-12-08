@@ -20,6 +20,8 @@ export const profileSchema = z.object({
     .transform((s) => (s === "" ? null : s)),
   locale: localeSchema,
   emailAlerts: z.boolean(),
+  // Optional for older clients: missing = unchanged.
+  alertDigest: z.boolean().optional(),
 });
 
 export const productIdSchema = z.coerce.number().int().positive();

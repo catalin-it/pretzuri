@@ -171,3 +171,44 @@ test("one-click unsubscribe: email link -> confirm page -> alert off; RFC 8058 P
   const [again] = await rest<{ is_active: boolean }[]>(`price_alerts?select=is_active&id=eq.${alertId}`);
   expect(again.is_active).toBe(false);
 });
+
+test("daily digest: emails wait for 08:00, then one email lists every triggered alert", async () => {
+  test.setTimeout(180_000);
+  const u = await createUser("alert-digest");
+  users.push(u);
+  await rest(`profiles?id=eq.${u.id}`, { method: "PATCH", json: { locale: "ro", alert_email_digest: true } });
+  const p1 = await product("dg1", {});
+  const p2 = await product("dg2", { price: 200 });
+  const a1 = await alertFor(u, p1.id, 150);
+  const a2 = await alertFor(u, p2.id, 250);
+  const p3 = await product("dg3", { price: 50 });
+  const a3 = await alertFor(u, p3.id, 80);
+  await clearMail(u.email);
+
+  await runAlerts();
+  await new Promise((r) => setTimeout(r, 8_000));
+  expect(await mailCount(u.email)).toBe(0); // waiting for the digest time
+  const waiting = await rest<{ status: string; attempts: number; email_done: boolean }[]>(
+    `alert_outbox?select=status,attempts,email_done&alert_id=in.(${a1},${a2})`,
+  );
+  expect(waiting).toHaveLength(2); // a1, a2 (a3 is checked separately below)
+  expect(waiting.every((r) => r.status === "pending" && !r.email_done && r.attempts === 0)).toBe(true);
+
+  // The user turns off the third alert before 08:00: it must not be in the digest.
+  await rest(`price_alerts?id=eq.${a3}`, { method: "PATCH", json: { is_active: false } });
+  // Pretend the alerts fired yesterday: the digest time has passed.
+  const yesterday = new Date(Date.now() - 26 * 3_600_000).toISOString();
+  await rest(`alert_outbox?alert_id=in.(${a1},${a2},${a3})`, { method: "PATCH", json: { created_at: yesterday } });
+  await runAlerts();
+  const mail = await waitMail(u.email, { subject: /Alerte de preț: 2 produse/, timeoutMs: 90_000 });
+  expect(mail.Text).toContain(`/ro/p/${p1.slug}`);
+  expect(mail.Text).toContain(`/ro/p/${p2.slug}`);
+  expect(sp(mail.Text)).toContain("200,00 lei");
+  expect(mail.Text).toContain("/ro/alerte/dezabonare?t=");
+  expect(mail.Text).not.toContain(`/ro/p/${p3.slug}`);
+  await expect
+    .poll(async () => (await rest<{ status: string }[]>(`alert_outbox?select=status&alert_id=in.(${a1},${a2},${a3})`)).map((r) => r.status).join())
+    .toBe("sent,sent,sent"); // a3: closed without an email
+  await new Promise((r) => setTimeout(r, 3_000));
+  expect(await mailCount(u.email)).toBe(1); // one email, not two
+});

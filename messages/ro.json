@@ -640,7 +640,9 @@
     "historyIntro": "Produsele pe care le-ai deschis în ultimele 90 de zile (păstrăm doar ultima vizualizare a fiecărui produs).",
     "historyEmpty": "Nu ai vizualizat încă niciun produs.",
     "historyClear": "Șterge tot istoricul",
-    "historyClearConfirm": "Ștergi tot istoricul vizualizărilor?"
+    "historyClearConfirm": "Ștergi tot istoricul vizualizărilor?",
+    "alertDigest": "O dată pe zi, într-un singur email",
+    "alertDigestHint": "Alertele declanșate se adună și pleacă la ora 8:00 într-un singur email. Notificările push rămân imediate."
   },
   "Favorites": {
     "title": "Produse favorite",

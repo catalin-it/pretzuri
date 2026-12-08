@@ -152,7 +152,12 @@ export async function updateProfile(input: z.input<typeof profileSchema>): Promi
   if (!ctx) return fail("auth");
   const { error } = await ctx.supabase
     .from("profiles")
-    .update({ display_name: parsed.data.displayName, locale: parsed.data.locale, email_alerts: parsed.data.emailAlerts })
+    .update({
+      display_name: parsed.data.displayName,
+      locale: parsed.data.locale,
+      email_alerts: parsed.data.emailAlerts,
+      ...(parsed.data.alertDigest === undefined ? {} : { alert_email_digest: parsed.data.alertDigest }),
+    })
     .eq("id", ctx.user.id);
   if (error) return fail("server");
   // Keep the auth metadata in sync: the sign-in email template reads the locale from it.

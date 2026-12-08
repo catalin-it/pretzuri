@@ -8,6 +8,8 @@ import nodemailer from "npm:nodemailer@7.0.10";
 import { z } from "npm:zod@3.25.76";
 import {
   contactNotifyMessage,
+  digestItems,
+  digestMessage,
   emailMessage,
   isAllowedPushEndpoint,
   noticeMessage,
@@ -64,10 +66,13 @@ const Pending = z.object({
 const Row = z.object({
   outbox_id: z.union([z.number(), z.string()]).transform(Number),
   alert_id: z.union([z.number(), z.string()]).transform(Number),
+  user_id: z.string(),
   locale: z.string().nullable(),
   email: z.string().nullable(),
   send_push: z.boolean(),
   send_email: z.boolean(),
+  email_deferred: z.boolean().optional().default(false),
+  digest: z.boolean().optional().default(false),
   product_slug: z.string(),
   product_title: z.string(),
   merchant_name: z.string().nullable(),
@@ -152,6 +157,25 @@ async function sendEmail(transport: Transport, row: Row) {
   }
 }
 
+async function sendDigest(transport: Transport, rows: Row[]) {
+  const to = rows[0]?.email;
+  if (!to) return { ok: true, errors: [] as string[] };
+  const mail = digestMessage(rows, SITE_URL, rows[0]?.digest ?? false);
+  try {
+    await transport.sendMail({
+      from: { name: SMTP_SENDER_NAME, address: SMTP_FROM },
+      to,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      headers: { "List-Unsubscribe": `<${mail.unsubscribeUrl}>` },
+    });
+    return { ok: true, errors: [] as string[] };
+  } catch (e) {
+    return { ok: false, errors: [`email:${(e as { responseCode?: number; code?: string }).responseCode ?? (e as { code?: string }).code ?? "error"}`] };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const provided = req.headers.get("x-alerts-secret") ?? "";
@@ -179,39 +203,64 @@ Deno.serve(async (req: Request) => {
       return json({ error: "bad_batch", ...totals }, 500);
     }
     if (parsed.data.length === 0) break;
+    // 1. Push, per row (always immediate).
+    const state = new Map<number, { pushOk: boolean; emailOk: boolean; errors: string[]; dead: number[]; used: number[] }>();
     for (const row of parsed.data) {
       totals.rows++;
-      const errors: string[] = [];
-      let pushOk = !row.send_push;
-      let dead: number[] = [];
-      let used: number[] = [];
+      const st = { pushOk: !row.send_push, emailOk: !row.send_email && !row.email_deferred, errors: [] as string[], dead: [] as number[], used: [] as number[] };
       if (row.send_push) {
         const r = await sendPush(row);
-        pushOk = r.ok;
-        dead = r.dead;
-        used = r.used;
-        errors.push(...r.errors);
+        st.pushOk = r.ok;
+        st.dead = r.dead;
+        st.used = r.used;
+        st.errors.push(...r.errors);
         totals.push += r.used.length;
         totals.dead += r.dead.length;
       }
-      let emailOk = !row.send_email;
-      if (row.send_email) {
-        if (!transport) errors.push("smtp_missing");
-        else {
-          const r = await sendEmail(transport, row);
-          emailOk = r.ok;
-          errors.push(...r.errors);
-          if (r.ok) totals.email++;
-        }
+      state.set(row.outbox_id, st);
+    }
+    // 2. Email, one message per user: a single alert keeps the regular email (with one-click unsubscribe); several
+    //    alerts of the same user in one batch (the daily digest, or several at once) become one digest email.
+    const byUser = new Map<string, Row[]>();
+    for (const row of parsed.data) {
+      if (!row.send_email) continue;
+      byUser.set(row.user_id, [...(byUser.get(row.user_id) ?? []), row]);
+    }
+    for (const group of byUser.values()) {
+      let ok = false;
+      const errs: string[] = [];
+      if (!transport) errs.push("smtp_missing");
+      else {
+        const items = digestItems(group);
+        const r = items.length === 1 ? await sendEmail(transport, items[0]) : await sendDigest(transport, items);
+        ok = r.ok;
+        errs.push(...r.errors);
+        if (r.ok) totals.email++;
       }
-      if (!pushOk || !emailOk) totals.failed++;
+      for (const row of group) {
+        const st = state.get(row.outbox_id)!;
+        st.emailOk = ok;
+        st.errors.push(...errs);
+      }
+    }
+    // 3. Complete. A deferred digest email gives its attempt back (only when the push part succeeded, so a failing
+    //    push still runs out of attempts instead of being retried every 15 minutes) and the row waits for 08:00.
+    for (const row of parsed.data) {
+      const st = state.get(row.outbox_id)!;
+      if (row.email_deferred && st.pushOk) {
+        const { error: dErr } = await supabase.rpc("defer_alert_email", { p_outbox_id: row.outbox_id });
+        if (dErr) console.error("defer_alert_email failed", dErr.code ?? "");
+      }
+      if (!st.pushOk || !st.emailOk) {
+        if (!row.email_deferred || !st.pushOk) totals.failed++;
+      }
       const { error: cErr } = await supabase.rpc("complete_alert_outbox", {
         p_outbox_id: row.outbox_id,
-        p_push_ok: pushOk,
-        p_email_ok: emailOk,
-        p_error: errors.length ? errors.slice(0, 5).join(",") : null,
-        p_dead_subscription_ids: dead,
-        p_used_subscription_ids: used,
+        p_push_ok: st.pushOk,
+        p_email_ok: row.email_deferred ? false : st.emailOk,
+        p_error: st.errors.length ? st.errors.slice(0, 5).join(",") : null,
+        p_dead_subscription_ids: st.dead,
+        p_used_subscription_ids: st.used,
       });
       if (cErr) console.error("complete_alert_outbox failed", cErr.code ?? "");
     }

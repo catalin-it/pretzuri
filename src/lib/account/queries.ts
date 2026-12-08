@@ -26,7 +26,7 @@ export const getProfile = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, locale, email_alerts, created_at")
+    .select("display_name, locale, email_alerts, alert_email_digest, created_at")
     .eq("id", user.id)
     .maybeSingle();
   return data;
@@ -173,7 +173,7 @@ export async function loadExportInput(): Promise<ExportInput | null> {
   const P = "product:products(slug, title)";
   const [me, profile, favorites, alerts, history, reviews, reports, subs] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("profiles").select("display_name, locale, email_alerts, created_at, updated_at").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("display_name, locale, email_alerts, alert_email_digest, created_at, updated_at").eq("id", user.id).maybeSingle(),
     supabase.from("favorites").select(`created_at, ${P}`).eq("user_id", user.id),
     supabase
       .from("price_alerts")

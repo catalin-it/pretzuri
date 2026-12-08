@@ -323,3 +323,17 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - Category pages show a generated summary from catalog facts (product count, shop count, price range) on the
   unfiltered first page, and the meta description carries the product count. No written marketing copy: invented
   texts per category would need the founder's content and review; a `intro_ro/intro_en` column can be added later.
+
+## Alert email digest (2026-12-08, agent; review welcome)
+- Opt-in per user (`profiles.alert_email_digest`, default off; the toggle is disabled while email alerts are off).
+  When on, the email part of each triggered alert waits until the next 08:00 Europe/Bucharest after it fired
+  (`alert_digest_due`); push stays immediate. Evaluation (when an alert fires, re-notify rules) is unchanged.
+- The dispatcher sends one email per user per batch: one alert = the regular email (with RFC 8058 one-click
+  unsubscribe); several = a digest listing each product with its own "turn off this alert" link, newest row per
+  alert. The digest's List-Unsubscribe header points to the account's alerts page (one header cannot turn off several
+  alerts; no one-click POST for digests). Claims are ordered by user so a batch normally holds a whole digest; a
+  digest larger than one batch (50 rows) is split into two emails (accepted).
+- The email opt-out (email alerts switch, the alert's email channel, the alert being active) is re-checked when the
+  email is sent, so turning something off before 08:00 stops the digest item.
+- Waiting does not use up attempts (`defer_alert_email` gives the attempt back, only when the push part succeeded); the cron only kicks the dispatcher
+  when something is due. Digest delay is at most ~24 h; the outbox keeps rows 30 days.

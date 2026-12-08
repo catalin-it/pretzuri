@@ -640,7 +640,9 @@
     "historyIntro": "Products you opened in the last 90 days (we keep only the latest view of each product).",
     "historyEmpty": "You have not viewed any product yet.",
     "historyClear": "Clear all history",
-    "historyClearConfirm": "Clear your whole viewing history?"
+    "historyClearConfirm": "Clear your whole viewing history?",
+    "alertDigest": "Once a day, in one email",
+    "alertDigestHint": "Triggered alerts are collected and sent at 8:00 (Romanian time) in one email. Push notifications stay immediate."
   },
   "Favorites": {
     "title": "Favorite products",

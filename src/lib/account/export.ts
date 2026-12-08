@@ -10,7 +10,14 @@ type Merchant = { slug: string; name: string } | { slug: string; name: string }[
 
 export type ExportInput = {
   user: { id: string; email: string | null; created_at?: string | null };
-  profile: { display_name: string | null; locale: string; email_alerts: boolean; created_at: string; updated_at: string } | null;
+  profile: {
+    display_name: string | null;
+    locale: string;
+    email_alerts: boolean;
+    alert_email_digest: boolean;
+    created_at: string;
+    updated_at: string;
+  } | null;
   favorites: { created_at: string; product: Product }[];
   alerts: {
     target_price: number | string;

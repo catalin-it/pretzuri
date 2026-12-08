@@ -26,7 +26,7 @@ export default async function AccountPage({ params }: Props) {
         <h2 id="profile-h" className="text-xl font-bold">
           {t("profileTitle")}
         </h2>
-        <ProfileForm profile={profile ?? { display_name: null, locale, email_alerts: true }} />
+        <ProfileForm profile={profile ?? { display_name: null, locale, email_alerts: true, alert_email_digest: false }} />
       </section>
       <section aria-labelledby="password-h" className="flex flex-col gap-3">
         <h2 id="password-h" className="text-xl font-bold">

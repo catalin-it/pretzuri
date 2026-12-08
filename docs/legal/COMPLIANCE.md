@@ -137,3 +137,7 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.14.3: rating a11y, long-word wrapping (web only).
 - 0.14.4: table scroll boxes on phones (web only).
 - 0.15.0: category summary text (web only).
+- 0.16.0: migration 0044 (alert digest: profile column, claim_alert_outbox, defer_alert_email, run_price_alerts),
+  alerts-dispatch edge function (deploy-supabase.sh prod up), web. Order: db-migrate first, then deploy-supabase (the
+  new function needs the new claim_alert_outbox shape; the old function with the new SQL would mark deferred digest
+  emails done), then web.
