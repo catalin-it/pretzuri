@@ -6,6 +6,9 @@ import { DropCard } from "@/components/product/drop-card";
 import { getCategoryTree, getPriceDrops } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { localeAlternates } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_URL } from "@/lib/app-version";
+import { bcp47 } from "@/lib/format";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -65,6 +68,8 @@ export default async function HomePage({ params }: Props) {
           </ul>
         </section>
       ) : null}
+      {/* WebSite: lets search engines show the site name. No SearchAction (Google retired the sitelinks search box). */}
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Pretzuri", url: `${SITE_URL}/${locale}`, inLanguage: bcp47(loc) }} />
       <p className="text-sm text-muted">
         {t("totalProducts", { count: roots.reduce((s, c) => s + Number(c.product_count), 0) })} ·{" "}
         <Link href="/cum-ordonam" className="underline">

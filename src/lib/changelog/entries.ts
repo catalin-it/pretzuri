@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.14.1",
+    date: "2026-12-08",
+    items: {
+      en: ["Search engines get the product description and the site name in the page's structured data."],
+      ro: ["Motoarele de căutare primesc descrierea produsului și numele site-ului în datele structurate ale paginii."],
+    },
+  },
+  {
     version: "0.14.0",
     date: "2026-12-08",
     items: {

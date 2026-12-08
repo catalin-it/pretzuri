@@ -224,6 +224,7 @@ export default async function ProductPage({ params }: Props) {
           name: product.title,
           url,
           ...(image ? { image } : {}),
+          ...(product.description ? { description: product.description.slice(0, 5000) } : {}),
           ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
           ...(product.gtins?.[0] ? { gtin: product.gtins[0] } : {}),
           ...(low !== null && high !== null

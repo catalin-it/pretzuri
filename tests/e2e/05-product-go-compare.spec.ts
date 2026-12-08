@@ -14,7 +14,7 @@ type Row = { id: number };
 
 test.beforeAll(async () => {
   slug = `e2e-fixture-${RUN}`;
-  const [p] = await rest<Row[]>("products", { method: "POST", json: { slug, title: `E2E Fixture ${RUN}` } });
+  const [p] = await rest<Row[]>("products", { method: "POST", json: { slug, title: `E2E Fixture ${RUN}`, description: "Fixture text </script><b>bold</b>" } });
   created.productId = p.id;
   const mk = async (name: string) => {
     const [m] = await rest<Row[]>("merchants", {
@@ -153,6 +153,14 @@ test("price chart, table toggle, headline price range, JSON-LD", async ({ page, 
   expect(product.offers.highPrice).toBe("100.00");
   expect(product.offers.offerCount).toBe(7);
   expect(product.url).toContain(`/ro/p/${slug}`);
+  expect(product.description).toBe("Fixture text </script><b>bold</b>"); // parsed back intact
+  expect(html).not.toContain("Fixture text </script>"); // "<" escaped inside the script element
+  const home = await (await request.get("/ro")).text();
+  const site = [...home.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map((m) => JSON.parse(m[1]))
+    .find((b) => b["@type"] === "WebSite");
+  expect(site).toMatchObject({ name: "Pretzuri", inLanguage: "ro-RO" });
+  expect(site.url).toMatch(/\/ro$/);
   expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*/ro/p/${slug}"`));
   expect(html).toMatch(new RegExp(`<link rel="alternate" hrefLang="en" href="[^"]*/en/p/${slug}"`));
   expect(html).toMatch(new RegExp(`<link rel="alternate" hrefLang="ro" href="[^"]*/ro/p/${slug}"`));

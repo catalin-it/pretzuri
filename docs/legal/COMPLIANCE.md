@@ -132,3 +132,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.12.0: search suggestions (web only, no migration).
 - 0.13.0: compare differences (web only).
 - 0.14.0: migration 0043 (`merchant_shipping_stats`, no index); web.
+- 0.14.1: JSON-LD additions (web only).

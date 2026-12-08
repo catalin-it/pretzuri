@@ -95,6 +95,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   (`?doar=diferente`, no JavaScript needed), lowest best price / 30-day price marked (0.13.0)
 - [x] Merchant pages with delivery info computed from the shop's active offers (free share, paid range, most stated
   delivery time; migration 0043); delivery times shown with their unit ("1-2 zile lucrătoare") (0.14.0)
+- [x] JSON-LD check: Product (+ description), AggregateOffer, BreadcrumbList valid with absolute URLs; WebSite on the
+  home page (no SearchAction: Google retired the sitelinks search box); e2e parses them (0.14.1)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)
