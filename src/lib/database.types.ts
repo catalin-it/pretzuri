@@ -1795,6 +1795,32 @@ export type Database = {
         Args: { p_action: string; p_reason?: string; p_review_id: number }
         Returns: undefined
       }
+      admin_quality_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          issue: string
+          n: number
+        }[]
+      }
+      admin_quality_products: {
+        Args: { p_issue: string; p_limit?: number }
+        Returns: {
+          id: number
+          min_price: number
+          offer_count: number
+          slug: string
+          title: string
+        }[]
+      }
+      admin_quality_shipping: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          merchant_id: number
+          merchant_name: string
+          missing: number
+          total: number
+        }[]
+      }
       admin_reject_match: {
         Args: { p_candidate_ids?: number[]; p_queue_id: number }
         Returns: number

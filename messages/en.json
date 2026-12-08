@@ -674,7 +674,12 @@
     "error": "Could not save. Please try again.",
     "since_down": "{amount} less ({pct}) than when you added it ({date})",
     "since_up": "{amount} more ({pct}) than when you added it ({date})",
-    "since_same": "Same price as when you added it ({date})"
+    "since_same": "Same price as when you added it ({date})",
+    "sortLabel": "Sort favorites",
+    "sort_recente": "Recently added",
+    "sort_scaderi": "Biggest drops since added",
+    "sort_pret": "Price: low to high",
+    "sort_produs": "By product (A–Z)"
   },
   "Alerts": {
     "title": "Price alerts",
@@ -790,7 +795,8 @@
       "role_admin": "admin",
       "role_moderator": "moderator",
       "synonyms": "Synonyms",
-      "clicks": "Clicks"
+      "clicks": "Clicks",
+      "quality": "Data quality"
     },
     "flash": {
       "saved": "Saved.",
@@ -1178,6 +1184,29 @@
       "trend": "Per day",
       "trendLabel": "Clicks per day at {shop}: {values}",
       "note": "Finished days come from the daily totals; today (and a day not yet aggregated) from the raw clicks, kept 30 days."
+    },
+    "quality": {
+      "title": "Catalog data quality",
+      "intro": "Active products with at least one offer: {count}. The issues below are visible to visitors or weaken offer matching.",
+      "issue_no_image": "No image",
+      "issue_no_category": "No category",
+      "issue_no_brand": "No brand",
+      "issue_no_code": "No GTIN and no manufacturer code",
+      "hint_no_image": "The image comes from the feed; check the shop's image field mapping.",
+      "hint_no_category": "Products without a category do not appear in category listings; check the feed's category mapping.",
+      "hint_no_brand": "Without a brand, the brand filter and brand + code matching do not work.",
+      "hint_no_code": "Without a GTIN or manufacturer code, offers are matched by title only.",
+      "product": "Product",
+      "offers": "Offers",
+      "price": "Lowest price",
+      "noneIssue": "No product has this issue.",
+      "limitNote": "The first 100, most offers first.",
+      "shippingTitle": "Offers without a shipping cost",
+      "shippingHint": "Without a shipping cost, ranking uses the product price alone. Active offers per shop.",
+      "noneShipping": "Every active offer has a shipping cost.",
+      "shop": "Shop",
+      "missing": "No shipping cost",
+      "activeOffers": "Active offers"
     }
   },
   "LegalOperator": {

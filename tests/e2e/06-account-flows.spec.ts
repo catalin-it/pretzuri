@@ -457,4 +457,25 @@ test("favorites remember the price when added and show the change since", async 
   await expect(page.getByTestId("price-since")).toHaveText(/^Cu 20,00\slei mai puțin \(10\s%\) decât când l-ai adăugat \(\d{2}\.\d{2}\.\d{4}\)$/);
   await page.goto("/en/cont/favorite");
   await expect(page.getByTestId("price-since")).toHaveText(/less \(10\s%\) than when you added it/);
+
+  // Sort: a second, newer favorite that is cheaper but has not dropped.
+  const [q] = await rest<{ id: number }[]>("products", {
+    method: "POST",
+    json: { slug: `e2e-fav-alpha-${run}`, title: `E2E Fav Alpha ${run}`, min_price: 50 },
+  });
+  fillerProducts.push(q.id);
+  await rest("favorites", { method: "POST", json: { user_id: u.id, product_id: q.id } });
+  const titles = page.getByTestId("favorite-list").locator("li a.font-semibold");
+  const A = `E2E Fav Alpha ${run}`;
+  const S = `E2E Fav Since ${run}`;
+  await page.goto("/ro/cont/favorite");
+  await expect(titles).toHaveText([A, S]);
+  const sorts = page.getByTestId("favorite-sorts");
+  await expect(sorts.getByRole("link", { name: "Adăugate recent" })).toHaveAttribute("aria-current", "page");
+  await sorts.getByRole("link", { name: "Cele mai mari scăderi de când le-ai adăugat" }).click();
+  await expect(page).toHaveURL(/ordine=scaderi/);
+  await expect(titles).toHaveText([S, A]);
+  await sorts.getByRole("link", { name: "Preț crescător" }).click();
+  await expect(page).toHaveURL(/ordine=pret/);
+  await expect(titles).toHaveText([A, S]);
 });

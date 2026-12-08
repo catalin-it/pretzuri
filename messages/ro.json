@@ -674,7 +674,12 @@
     "error": "Nu am putut salva. Încearcă din nou.",
     "since_down": "Cu {amount} mai puțin ({pct}) decât când l-ai adăugat ({date})",
     "since_up": "Cu {amount} mai mult ({pct}) decât când l-ai adăugat ({date})",
-    "since_same": "Același preț ca atunci când l-ai adăugat ({date})"
+    "since_same": "Același preț ca atunci când l-ai adăugat ({date})",
+    "sortLabel": "Ordonează favoritele",
+    "sort_recente": "Adăugate recent",
+    "sort_scaderi": "Cele mai mari scăderi de când le-ai adăugat",
+    "sort_pret": "Preț crescător",
+    "sort_produs": "După produs (A–Z)"
   },
   "Alerts": {
     "title": "Alerte de preț",
@@ -790,7 +795,8 @@
       "role_admin": "admin",
       "role_moderator": "moderator",
       "synonyms": "Sinonime",
-      "clicks": "Clicuri"
+      "clicks": "Clicuri",
+      "quality": "Calitate date"
     },
     "flash": {
       "saved": "Salvat.",
@@ -1178,6 +1184,29 @@
       "trend": "Pe zile",
       "trendLabel": "Clicuri pe zi la {shop}: {values}",
       "note": "Zilele încheiate vin din totalurile zilnice; ziua de azi (și o zi încă neagregată) din clicurile brute, păstrate 30 de zile."
+    },
+    "quality": {
+      "title": "Calitatea datelor din catalog",
+      "intro": "Produse active cu cel puțin o ofertă: {count}. Problemele de mai jos le văd vizitatorii sau încurcă potrivirea ofertelor.",
+      "issue_no_image": "Fără imagine",
+      "issue_no_category": "Fără categorie",
+      "issue_no_brand": "Fără brand",
+      "issue_no_code": "Fără GTIN și fără cod producător",
+      "hint_no_image": "Imaginea vine din feed; verifică maparea câmpului de imagine al magazinului.",
+      "hint_no_category": "Produsele fără categorie nu apar în listările pe categorii; verifică maparea categoriilor feedului.",
+      "hint_no_brand": "Fără brand, filtrul de brand și potrivirea după brand + cod nu funcționează.",
+      "hint_no_code": "Fără GTIN sau cod producător, potrivirea ofertelor se face doar după titlu.",
+      "product": "Produs",
+      "offers": "Oferte",
+      "price": "Cel mai mic preț",
+      "noneIssue": "Niciun produs cu această problemă.",
+      "limitNote": "Primele 100, cele cu cele mai multe oferte întâi.",
+      "shippingTitle": "Oferte fără cost de livrare",
+      "shippingHint": "Fără cost de livrare, clasamentul folosește doar prețul produsului. Pe magazin, ofertele active.",
+      "noneShipping": "Toate ofertele active au cost de livrare.",
+      "shop": "Magazin",
+      "missing": "Fără cost de livrare",
+      "activeOffers": "Oferte active"
     }
   },
   "LegalOperator": {

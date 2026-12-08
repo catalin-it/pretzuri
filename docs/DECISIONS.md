@@ -537,3 +537,11 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - `/cont/favorite` shows one muted line: "N lei less/more (P %) than when you added it (date)" or "same price".
   User-relative information, not a reduction claim (no was/now pair, no badge), so it is outside the Omnibus rule
   for announced reductions. Included in the GDPR export.
+
+## Favorites sort and admin data-quality report (2026-12-08, agent; review welcome)
+- Favorites sort (`?ordine=`): recently added (default), biggest drop since added (signed relative change; favorites
+  without `price_at_add` or without a current price last), price low to high, product A-Z. Same pattern as alerts.
+- `/admin/quality` (admins): counts of active products with at least one offer and no image / category / brand /
+  GTIN+MPN, a list per issue (most offers first, 100 max) and active offers without a shipping cost per shop.
+  RPCs `admin_quality_counts`, `admin_quality_products`, `admin_quality_shipping` (0055): security invoker plus an
+  explicit `is_admin()` check, revoked from anon. The shipping report counts only visitor-visible offers (active shop, active product; 0056). Read-only: fixing stays in feeds, mapping and product editing.

@@ -154,6 +154,7 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.32.0: migrations 0055 (`admin_quality_*` read-only admin RPCs) and 0056 (shipping report: visible offers only), web (favorites sort, admin data quality).
 - 0.31.0: migration 0054 (`favorites.price_at_add` + trigger), web.
 - 0.30.0: web only (alerts page filter/sort).
 - 0.29.0: migrations 0052 (`admin_click_stats`) and 0053 (`rollup_clicks` 7-day window), web (admin clicks page, price history CSV).

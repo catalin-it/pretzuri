@@ -82,7 +82,7 @@ test("access: anonymous and normal users get 404, an admin without TOTP is stepp
 });
 
 test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors", async () => {
-  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms", "/clicks", "/clicks?zile=7"];
+  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms", "/clicks", "/clicks?zile=7", "/quality", "/quality?problema=no_code"];
   for (const loc of ["ro", "en"]) {
     for (const p of paths) {
       const res = await page.goto(`/${loc}/admin${p}`);
@@ -602,6 +602,40 @@ test("clicks per shop: rolled-up days and today's raw clicks, bots apart, admin 
     await expect(page.getByTestId("click-stats").getByRole("row").filter({ hasText: `E2E ClickShop ${RUN}` }).getByRole("cell").nth(0)).toHaveText("7");
   } finally {
     await rest(`products?slug=eq.e2e-clicks-p-${RUN}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
+});
+
+test("data quality: product gaps listed most-offers first, offers without shipping per shop", async () => {
+  const [m] = await rest<{ id: number }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-quality-${RUN}`, name: `E2E QualityShop ${RUN}`, website: "https://shop.example" },
+  });
+  try {
+    // No image, category, brand or code; offer_count raised so it sorts first among the gaps.
+    const [p] = await rest<{ id: number }[]>("products", {
+      method: "POST",
+      json: { slug: `e2e-quality-p-${RUN}`, title: `E2E Quality ${RUN}`, offer_count: 999, min_price: 10 },
+    });
+    await rest("offers", {
+      method: "POST",
+      json: { merchant_id: m.id, product_id: p.id, external_id: `q-${RUN}`, title: "x", url: "https://shop.example/q", price: 10 },
+    });
+
+    await page.goto("/ro/admin/quality");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calitatea datelor din catalog");
+    await page.getByTestId("quality-counts").getByRole("link", { name: /Fără categorie/ }).click();
+    await expect(page).toHaveURL(/problema=no_category$/);
+    const first = page.getByTestId("quality-items").getByRole("row").nth(1);
+    await expect(first.getByRole("rowheader")).toHaveText(`E2E Quality ${RUN}`);
+    await expect(first.getByRole("cell").nth(0)).toHaveText("999");
+    const shop = page.getByTestId("quality-shipping").getByRole("row").filter({ hasText: `E2E QualityShop ${RUN}` });
+    await expect(shop.getByRole("cell")).toHaveText(["1", "1"]);
+    // Unknown issue: no list, no error.
+    await page.goto("/ro/admin/quality?problema=drop");
+    await expect(page.getByTestId("quality-items")).toHaveCount(0);
+  } finally {
+    await rest(`products?slug=eq.e2e-quality-p-${RUN}`, { method: "DELETE" }).catch(() => undefined);
     await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
   }
 });

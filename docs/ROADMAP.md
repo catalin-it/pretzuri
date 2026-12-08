@@ -136,6 +136,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Admin: clicks per shop per day (7/30/90 days; click_daily + today's raw clicks; migration 0052); rollup_clicks re-aggregates the last 7 days (0053) (0.29.0)
 - [x] Account alerts page: filter (all / active / paused / notified) and sort (newest / closest to target / product), server-rendered links (0.30.0)
 - [x] Favorites: price change since added (`favorites.price_at_add`, set by a trigger; migration 0054) (0.31.0)
+- [x] Favorites: sort (recently added / biggest drop since added / price / product) (0.32.0)
+- [x] Admin data-quality report `/admin/quality`: products without image, category, brand or GTIN/MPN; offers without shipping per shop (migrations 0055-0056) (0.32.0)
 - [x] Product page: price history of the period shown as CSV (built in the browser from the chart series) (0.29.0)
 
 ## Later
