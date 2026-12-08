@@ -82,7 +82,7 @@ test("access: anonymous and normal users get 404, an admin without TOTP is stepp
 });
 
 test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors", async () => {
-  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms", "/clicks", "/clicks?zile=7", "/quality", "/quality?problema=no_code"];
+  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms", "/clicks", "/clicks?zile=7", "/quality", "/quality?problema=no_code", "/users?q=a%00b", "/categories?q=a%00b"];
   for (const loc of ["ro", "en"]) {
     for (const p of paths) {
       const res = await page.goto(`/${loc}/admin${p}`);

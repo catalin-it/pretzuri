@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasFilters, outOfRangePage, pageNumber, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
+import { hasFilters, outOfRangePage, pageNumber, pageWindow, parseListingParams, stripControlChars, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
 import { DROPS_PAGE_SIZE, dropsQueryString, dropsTotalPages, parseDropsParams } from "@/lib/listing/drops-params";
 import { parseDayRange } from "@/lib/product/shipping";
 import { foldText, matchCategories, moveActive, parseSuggestQuery } from "@/lib/search/suggest";
@@ -340,5 +340,26 @@ describe("delivery time", () => {
     expect(parseDayRange("")).toBeNull();
     expect(parseDayRange(null)).toBeNull();
     expect(parseDayRange("123")).toBeNull();
+  });
+});
+
+describe("control characters in URL parameters", () => {
+  it("become spaces in the query and spec filters (Postgres text cannot hold NUL)", () => {
+    const p = parseListingParams({ q: "a\u0000b\tc\u007f", spec_culoare: ["ro\u0000su", "\u0001"], ["spec_a\u0000"]: "x" });
+    expect(p.q).toBe("a b c");
+    expect(p.specs.culoare).toEqual(["ro su"]);
+    expect(p.specs["a"]).toEqual(["x"]);
+    expect(JSON.stringify(p)).not.toMatch(/[\u0000-\u001f\u007f]/);
+  });
+  it("suggestions ignore them too", () => {
+    expect(parseSuggestQuery("te\u0000lefon")).toBe("te lefon");
+    expect(parseSuggestQuery("\u0000\u0000")).toBeNull();
+  });
+});
+
+describe("stripControlChars", () => {
+  it("replaces every C0 control and DEL, keeps other text", () => {
+    expect(stripControlChars("a\u0000b\u001fc\u007fd\u0080ș")).toBe("a b c d\u0080ș");
+    expect(stripControlChars("")).toBe("");
   });
 });

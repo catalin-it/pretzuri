@@ -1,4 +1,5 @@
 // Search-as-you-type helpers (pure, unit-tested). Used by /api/search/suggest and the search box combobox.
+import { stripControlChars } from "@/lib/listing/params";
 
 export const SUGGEST_MIN = 2;
 export const SUGGEST_MAX = 120; // same as the input's maxLength
@@ -14,7 +15,7 @@ export type Suggestions = {
 
 /** Trimmed, single-spaced query, or null when it is too short / too long to suggest for. */
 export function parseSuggestQuery(raw: string | null | undefined): string | null {
-  const q = (raw ?? "").replace(/\s+/g, " ").trim();
+  const q = stripControlChars(raw ?? "").replace(/\s+/g, " ").trim();
   if ([...q].length < SUGGEST_MIN || q.length > SUGGEST_MAX) return null;
   return q;
 }

@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.41.1",
+    date: "2026-12-08",
+    items: {
+      en: ["Search, category filters and suggestions no longer fail on links with invisible control characters."],
+      ro: ["Căutarea, filtrele de categorie și sugestiile nu mai dau eroare la linkuri cu caractere de control invizibile."],
+    },
+  },
+  {
     version: "0.41.0",
     date: "2026-12-08",
     items: {

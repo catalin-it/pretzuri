@@ -7,6 +7,7 @@ import { categoryName } from "@/lib/catalog/names";
 import { formatNumber } from "@/lib/format";
 import { SelectAll } from "@/components/admin/select-all";
 import { cls, Flash, FormContext, Pager, pageParam, type SearchParams } from "@/components/admin/ui";
+import { stripControlChars } from "@/lib/listing/params";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 const PAGE = 100;
@@ -21,7 +22,7 @@ export default async function AdminCategories({ params, searchParams }: Props) {
   const tc = await getTranslations("Admin.common");
   const merchantId = idSchema.safeParse(sp.merchant);
   const showAll = sp.show === "all";
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
+  const q = typeof sp.q === "string" ? stripControlChars(sp.q).trim().slice(0, 100) : "";
   const page = pageParam(sp.page);
 
   let query = supabase

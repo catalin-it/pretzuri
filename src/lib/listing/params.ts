@@ -27,9 +27,17 @@ export type ListingParams = {
   page: number;
 };
 
+/**
+ * Control characters (NUL, tabs, newlines, DEL) become spaces. Postgres text cannot hold NUL ("a%00b" in a URL made
+ * the search RPC fail with a 500), and the others have no place in a search or filter value.
+ */
+export function stripControlChars(s: string): string {
+  return s.replace(/[\u0000-\u001f\u007f]/g, " ");
+}
+
 function all(v: string | string[] | undefined): string[] {
   if (v === undefined) return [];
-  return Array.isArray(v) ? v : [v];
+  return (Array.isArray(v) ? v : [v]).map(stripControlChars);
 }
 
 function first(v: string | string[] | undefined): string {
@@ -64,7 +72,7 @@ export function parseListingParams(raw: RawParams, defaultSort: Sort = "relevanc
   const specs: Record<string, string[]> = {};
   for (const [key, value] of Object.entries(raw)) {
     if (!key.startsWith(SPEC_PREFIX)) continue;
-    const name = key.slice(SPEC_PREFIX.length).trim();
+    const name = stripControlChars(key.slice(SPEC_PREFIX.length)).trim();
     if (!name || name.length > 60) continue;
     const values = [...new Set(all(value).map((s) => s.trim()).filter((s) => s && s.length <= 80))];
     if (values.length) specs[name] = values.slice(0, MAX_SPEC_VALUES);

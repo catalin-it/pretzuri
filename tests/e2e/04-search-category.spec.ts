@@ -382,3 +382,15 @@ test("malformed URLs get a localized 400 page with a link home", async ({ reques
     expect(html).toContain(home);
   }
 });
+
+test("control characters in search and filter parameters never cause a server error", async ({ request }) => {
+  for (const u of [
+    "/ro/cautare?q=a%00b",
+    "/ro/cautare?q=%01%7F",
+    "/ro/cautare?q=telefon&spec_culoare=a%00",
+    "/ro/cautare?q=telefon&spec_a%00=b",
+    "/api/search/suggest?q=te%00lefon",
+  ]) {
+    expect((await request.get(u)).status(), u).toBe(200);
+  }
+});

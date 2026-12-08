@@ -5,6 +5,7 @@ import { setAdminRole } from "@/lib/admin/actions";
 import { formatDateTime } from "@/lib/admin/format";
 import { formatNumber } from "@/lib/format";
 import { cls, Flash, FormContext, Pager, pageParam, Pill, type SearchParams } from "@/components/admin/ui";
+import { stripControlChars } from "@/lib/listing/params";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 const PAGE = 50;
@@ -17,7 +18,7 @@ export default async function AdminUsers({ params, searchParams }: Props) {
   const loc = locale as Locale;
   const t = await getTranslations("Admin.users");
   const tc = await getTranslations("Admin.common");
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
+  const q = typeof sp.q === "string" ? stripControlChars(sp.q).trim().slice(0, 100) : "";
   const page = pageParam(sp.page);
   const { data, error } = await supabase.rpc("admin_list_users", {
     p_search: q,
