@@ -216,7 +216,8 @@
     "differs": "differs",
     "diffSummary": "{count, plural, =0 {No specs differ} one {# of {total} specs differs} other {# of {total} specs differ}}",
     "onlyDiff": "Show differences only",
-    "showAll": "Show all specs"
+    "showAll": "Show all specs",
+    "shareTitle": "Comparison: {names}"
   },
   "MerchantPage": {
     "metaDescription": "{name}: offers, rating and reviews on Pretzuri.",
@@ -248,7 +249,7 @@
     "compareOffers": "Compare {count} offers",
     "pricesTitle": "Prices compared",
     "pricesLine": "Lowest total price on {lowest} of {compared, plural, one {# product} other {# products}} also sold by other shops on Pretzuri.",
-    "pricesNote": "Total price = price + shipping (price alone when the shop gives no shipping cost); a tie counts for every tied shop. Computed the same way for every shop from active offers; it does not change the offer order."
+    "pricesNote": "Total price = price + shipping (price alone when the shop gives no shipping cost); a tie counts for every tied shop. Computed the same way for every shop from active offers, out-of-stock ones included (as in the offer list); it does not change the offer order."
   },
   "Error": {
     "title": "Something went wrong",

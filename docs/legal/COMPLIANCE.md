@@ -154,6 +154,7 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.37.0: migration 0059 (`merchant_price_stats` rewritten, same result), web (compare share, merchant note).
 - 0.36.0: migration 0058 (`merchant_price_stats`, public read), web (merchant page).
 - 0.35.0: web only (favorites alert link).
 - 0.34.0: migration 0057 (`brand_product_counts`, public read), web (brand pages, sitemap).

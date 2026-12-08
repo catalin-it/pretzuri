@@ -579,3 +579,7 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   when shipping is unknown); a tie counts for each tied shop. RON offers, active offers/shops/products only.
 - Hidden when nothing is compared. Computed identically for every shop (P2B: a fact, not a ranking or a badge) and
   explained in a note on the page; the offer order is unchanged. `merchant_price_stats` (0058), security invoker.
+- Review: 0059 starts from the shop's own offers (index) instead of scanning every active offer; the note now says
+  out-of-stock offers count too, as in the offer list (the ranking key is unchanged).
+- Compare page share button (0.37.0): shares `/comparare?p=<cleaned slugs>` (unknown and duplicate slugs dropped,
+  "differences only" not carried); the page stays noindex.

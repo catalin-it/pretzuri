@@ -523,3 +523,24 @@ test("merchant page: lowest-price share uses the ranking key (total price), ties
   await page.goto(`/ro/magazin/e2e-hidden-${RUN}`);
   await expect(page.getByTestId("price-stats")).toHaveCount(0);
 });
+
+test("compare page share: the URL carries the compared products (cleaned), the link is copied", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (s: string) => void w.__copied.push(s) } });
+  });
+  const prods = await rest<{ slug: string }[]>("products?select=slug&status=eq.active&offer_count=gt.0&order=id&limit=2");
+  const [a, b] = prods.map((p) => p.slug);
+  // A duplicate and an unknown slug are dropped from the shared link.
+  await page.goto(`/ro/comparare?p=${a},${b},${a},nu-exista-e2e&doar=diferente`);
+  await page.getByRole("button", { name: "Distribuie" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Linkul a fost copiat." })).toBeVisible();
+  const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
+  expect(copied).toHaveLength(1);
+  expect(copied[0].endsWith(`/ro/comparare?p=${a},${b}`)).toBe(true);
+  // With fewer than two products there is nothing to share.
+  await page.goto(`/ro/comparare?p=${a}`);
+  await expect(page.getByRole("button", { name: "Distribuie" })).toHaveCount(0);
+});

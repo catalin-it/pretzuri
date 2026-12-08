@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ProductImage } from "@/components/product/product-image";
+import { ShareButton } from "@/components/product/share-button";
+import { SITE_URL } from "@/lib/app-version";
 import { getProductLowest30d, getProductOffers, getProductsBySlugs } from "@/lib/catalog/queries";
 import { lowestIndexes, parseCompareSlugs, unionSpecKeys, valuesDiffer } from "@/lib/compare/slugs";
 import { formatPrice } from "@/lib/format";
@@ -60,9 +62,15 @@ export default async function ComparePage({ params, searchParams }: Props) {
     <span className="ml-1 rounded bg-surface px-1 text-xs font-semibold text-price-drop">{t("lowestMark")}</span>
   );
 
+  // The comparison is in the URL: sharing it shares the same products (in the same order).
+  const shareUrl = `${SITE_URL}/${locale}/comparare?p=${slugsParam}`;
+
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <ShareButton url={shareUrl} title={t("shareTitle", { names: products.map((p) => p.title).join(" / ") })} />
+      </div>
       {rows.length > 0 ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="text-muted">{t("diffSummary", { count: diffCount, total: rows.length })}</span>
