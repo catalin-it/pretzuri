@@ -4,6 +4,7 @@ import type { Database, Json } from "@/lib/database.types";
 import { getServerCatalogUrl, getSupabaseEnv } from "@/lib/supabase/env";
 import { type ListingParams, toSearchArgs } from "@/lib/listing/params";
 import { DROPS_PAGE_SIZE, type DropSort } from "@/lib/listing/drops-params";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /**
  * Public catalog reads (same for every visitor): cookie-less anon client, RLS applies.
@@ -122,21 +123,20 @@ export const getPriceHistory = cache(async (productId: number, days = 1830) => {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   // PostgREST caps each response at PGRST_DB_MAX_ROWS (1000): read in pages, newest first (so a
   // cap drops the oldest rows, not the recent ones), up to 20k rows, then return them oldest first.
-  const PAGE = 1000;
-  const rows: { offer_id: number; price: number; recorded_at: string }[] = [];
-  for (let from = 0; from < 20_000; from += PAGE) {
-    const res = await anon()
-      .from("price_history")
-      .select("offer_id, price, recorded_at")
-      .eq("product_id", productId)
-      .gte("recorded_at", since)
-      .order("recorded_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(from, from + PAGE - 1);
-    const page = check(res, "price_history") ?? [];
-    rows.push(...page);
-    if (page.length < PAGE) break;
-  }
+  const rows = await fetchAllRows(
+    (from, to) =>
+      anon()
+        .from("price_history")
+        .select("offer_id, price, recorded_at")
+        .eq("product_id", productId)
+        .gte("recorded_at", since)
+        .order("recorded_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, to),
+    { max: 20_000 },
+  ).catch((e: Error) => {
+    throw new Error(`price_history: ${e.message}`);
+  });
   return rows.reverse();
 });
 

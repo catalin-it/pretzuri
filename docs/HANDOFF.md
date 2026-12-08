@@ -14,8 +14,8 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
 ## 1. State (2026-12-08)
-- Version **0.16.1** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
-  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- Version **0.16.2** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0044 applied on DEV.
@@ -34,7 +34,7 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   min/avg/max; PWA install button; out-of-range listing pages redirect to page 1; client i18n payload trimmed
   (0.7.1); one-click unsubscribe from alert emails without sign-in (0.8.0, RFC 8058); search with word prefixes
   and typo fallback (0.9.0); mobile header, skip link (0.9.1-0.9.2); DSA emails to reporters and authors (0.10.0).
-- Tests: 123 unit (`npm test`); full E2E suite 112 passed / 2 data-dependent skips on 0.13.0, specs 03, 04, 05, 06, 08, 09, 13 green on 0.15.0, 06, 07, 10 green on 0.16.0, 03, 05 green on 0.16.1 (
+- Tests: 127 unit (`npm test`); full E2E suite 112 passed / 2 data-dependent skips on 0.13.0, specs 03, 04, 05, 06, 08, 09, 13 green on 0.15.0, 06, 07, 10 green on 0.16.0, 03, 05 green on 0.16.1, 05, 06 green on 0.16.2 (
   `bash infra/nas/e2e.sh dev`, removes its image afterwards). axe-core is MPL-2.0: not allowed (rule 13).
 
 ## 2. Work loop (repeat forever)

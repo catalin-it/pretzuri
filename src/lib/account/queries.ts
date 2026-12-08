@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import type { ExportInput } from "./export";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /** Reads of the signed-in user's own data (session client, RLS). All return empty/null for anonymous visitors. */
 
@@ -171,20 +172,37 @@ export async function loadExportInput(): Promise<ExportInput | null> {
   if (!user) return null;
   const supabase = await createClient();
   const P = "product:products(slug, title)";
+  // Lists without a DB cap (favorites, 90-day history, reports) are read in pages: PostgREST truncates at 1000 rows.
+  const all = <T,>(page: Parameters<typeof fetchAllRows<T>>[0]) =>
+    fetchAllRows<T>(page).then(
+      (data) => ({ data, error: null }),
+      (e: Error) => ({ data: null, error: { message: e.message } }),
+    );
   const [me, profile, favorites, alerts, history, reviews, reports, subs] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("profiles").select("display_name, locale, email_alerts, alert_email_digest, created_at, updated_at").eq("id", user.id).maybeSingle(),
-    supabase.from("favorites").select(`created_at, ${P}`).eq("user_id", user.id),
+    all((from, to) =>
+      supabase.from("favorites").select(`created_at, ${P}`).eq("user_id", user.id).order("product_id").range(from, to),
+    ),
     supabase
       .from("price_alerts")
       .select(`target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price, created_at, updated_at, ${P}`)
       .eq("user_id", user.id),
-    supabase.from("view_history").select(`viewed_at, ${P}`).eq("user_id", user.id),
+    all((from, to) =>
+      supabase.from("view_history").select(`viewed_at, ${P}`).eq("user_id", user.id).order("product_id").range(from, to),
+    ),
     supabase
       .from("reviews")
       .select("rating, title, body, status, moderation_reason, created_at, updated_at, merchant:merchants(slug, name)")
       .eq("user_id", user.id),
-    supabase.from("review_reports").select("reason, details, status, created_at").eq("reporter_id", user.id),
+    all((from, to) =>
+      supabase
+        .from("review_reports")
+        .select("reason, details, status, created_at")
+        .eq("reporter_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("push_subscriptions").select("endpoint, created_at, last_used_at").eq("user_id", user.id),
   ]);
   for (const r of [profile, favorites, alerts, history, reviews, reports, subs]) {

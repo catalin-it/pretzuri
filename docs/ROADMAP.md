@@ -109,6 +109,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   description with the product count. Written SEO copy per category: later, if the founder wants it (0.15.0)
 - [x] Alert email digest: opt-in "once a day" (profile), emails held until 08:00 Europe/Bucharest and sent as one
   message per user; push immediate (migration 0044, alerts-dispatch) (0.16.0)
+- [x] 1000-row API cap audit: GDPR export (favorites, view history, reports) and price history read in pages
+  (`fetchAllRows`); admin lists are paginated or small, the worker uses SQL directly (0.16.2)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

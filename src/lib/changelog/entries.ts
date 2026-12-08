@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.16.2",
+    date: "2026-12-08",
+    items: {
+      en: ["\"Download my data\" now always includes every favorite, viewed product and report, even beyond 1000 entries."],
+      ro: ["„Descarcă datele mele” include mereu toate favoritele, produsele văzute și raportările, chiar și peste 1000 de înregistrări."],
+    },
+  },
+  {
     version: "0.16.1",
     date: "2026-12-08",
     items: {

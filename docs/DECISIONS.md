@@ -347,3 +347,8 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   products despite its 20k limit, and the price history chart could miss recent rows for products with more than
   1000 price changes. Both now read in 1000-row pages; the price history reads newest first (so the 20k-row cap
   drops the oldest rows) and returns them oldest first.
+- Audit of other reads (0.16.2): the GDPR export reads favorites, view history (90 days, no count cap) and review
+  reports with `fetchAllRows` (`src/lib/supabase/fetch-all.ts`, stable order + `.range`, throws instead of returning
+  a partial list). Not changed: price alerts (DB cap 100), the account lists (favorites 500, history 200 newest: UI
+  views; the export is complete), admin lists (paginated or capped on purpose), `category_tree` (~100 rows), the
+  feed worker (direct SQL, no PostgREST).
