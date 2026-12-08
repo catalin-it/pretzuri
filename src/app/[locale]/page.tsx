@@ -5,9 +5,9 @@ import type { Locale } from "@/i18n/routing";
 import { DropCard } from "@/components/product/drop-card";
 import { ProductImage } from "@/components/product/product-image";
 import { getRecentViews } from "@/lib/account/queries";
-import { formatPrice } from "@/lib/format";
+import { formatNumber, formatPrice } from "@/lib/format";
 import { productImageUrl } from "@/lib/storage";
-import { getCategoryTree, getPriceDrops } from "@/lib/catalog/queries";
+import { getCategoryTree, getDropCategories, getPriceDrops } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { localeAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -26,10 +26,11 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
   const loc = locale as Locale;
   const t = await getTranslations("Home");
-  const [tree, drops, recent] = await Promise.all([
+  const [tree, drops, recent, dropCats] = await Promise.all([
     getCategoryTree(),
     getPriceDrops(null, "newest", 1, 8),
     getRecentViews(8), // signed-in users only (view history, 90 days); [] otherwise
+    getDropCategories(6),
   ]);
   const roots = tree.filter((c) => c.depth === 0);
 
@@ -98,6 +99,22 @@ export default async function HomePage({ params }: Props) {
               {t("allDrops")}
             </Link>
           </div>
+          {dropCats.length > 0 ? (
+            <nav aria-label={t("dropCategories")} data-testid="drop-categories">
+              <ul className="flex flex-wrap gap-2">
+                {dropCats.map((c) => (
+                  <li key={c.path}>
+                    <Link
+                      href={`/reduceri?categorie=${encodeURIComponent(c.path)}`}
+                      className="inline-block rounded-full border border-border-subtle bg-surface px-3 py-1 text-sm hover:border-accent"
+                    >
+                      {categoryName(c, locale)} <span className="text-muted">({formatNumber(c.drops, loc)})</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {drops.items.map((d) => (
               <DropCard key={d.offerId} drop={d} locale={loc} />

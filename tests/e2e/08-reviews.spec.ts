@@ -128,3 +128,31 @@ test("report a review (DSA notice): reason, details, stored once", async ({ page
   await page.reload();
   await expect(page.getByText("Ai raportat această recenzie. Îți mulțumim.")).toBeVisible(); // remembered
 });
+
+test("rating distribution: approved reviews only, 5 to 1 stars with counts and shares", async ({ page }) => {
+  const [m] = await rest<{ id: number }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-dist-${RUN}`, name: `E2E Dist Shop ${RUN}`, website: "https://shop.example" },
+  });
+  try {
+    // No approved review yet: no distribution.
+    await page.goto(`/ro/magazin/e2e-dist-${RUN}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("rating-distribution")).toHaveCount(0);
+    for (const [i, rating, status] of [[1, 5, "approved"], [2, 5, "approved"], [3, 2, "approved"], [4, 1, "pending"]] as const) {
+      const u = await createUser(`dist${i}`);
+      users.push(u);
+      // Inserted with their status (reviews_guard resets non-staff UPDATEs to pending).
+      await rest("reviews", {
+        method: "POST",
+        json: { merchant_id: m.id, user_id: u.id, rating, status, body: `Distribution review number ${i} for the test.` },
+      });
+    }
+    await page.goto(`/ro/magazin/e2e-dist-${RUN}`);
+    const dist = page.getByTestId("rating-distribution");
+    await expect(dist).toHaveAttribute("aria-label", "Distribuția notelor din 3 recenzii aprobate");
+    await expect(dist.getByRole("listitem")).toHaveText([/^5 stele\s*2 \(67\s%\)$/, /^4 stele\s*0 \(0\s%\)$/, /^3 stele\s*0 \(0\s%\)$/, /^2 stele\s*1 \(33\s%\)$/, /^1 stea\s*0 \(0\s%\)$/]);
+  } finally {
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
+});

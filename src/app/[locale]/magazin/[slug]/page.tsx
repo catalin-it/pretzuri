@@ -9,6 +9,7 @@ import {
   getMerchantOfferCount,
   getMerchantProducts,
   getMerchantPriceStats,
+  getReviewDistribution,
   getMerchantShippingStats,
   MERCHANT_PAGE_SIZE,
 } from "@/lib/catalog/queries";
@@ -17,6 +18,7 @@ import { pageNumber } from "@/lib/listing/params";
 import { ProductImage } from "@/components/product/product-image";
 import { ListingPager } from "@/components/listing/listing-pager";
 import { parseDayRange } from "@/lib/product/shipping";
+import { distributionRows } from "@/lib/reviews/distribution";
 import { isProductSlug } from "@/lib/compare/slugs";
 import { formatDate, formatNumber, formatPrice } from "@/lib/format";
 import { safeDestination } from "@/lib/go/redirect";
@@ -50,14 +52,16 @@ export default async function MerchantPage({ params, searchParams }: Props) {
   if (!m) notFound();
   const loc = locale as Locale;
   const t = await getTranslations("MerchantPage");
-  const [offerCount, reviews, user, ship, products, prices] = await Promise.all([
+  const [offerCount, reviews, user, ship, products, prices, ratingCounts] = await Promise.all([
     getMerchantOfferCount(m.id),
     getApprovedReviews(m.id),
     getSessionUser(),
     getMerchantShippingStats(m.id),
     getMerchantProducts(m.id, page),
     getMerchantPriceStats(m.id),
+    getReviewDistribution(m.id),
   ]);
+  const dist = distributionRows(ratingCounts);
   const productPages = Math.ceil(products.total / MERCHANT_PAGE_SIZE);
   // Past the last page: go to the last real one (or the page without ?pagina when there are no products).
   if (page > 1 && products.items.length === 0) {
@@ -200,6 +204,19 @@ export default async function MerchantPage({ params, searchParams }: Props) {
           {t("reviewsTitle", { count: reviews.length })}
         </h2>
         <p className="text-sm text-muted">{t("reviewsNote")}</p>
+        {dist.total > 0 ? (
+          <ul className="flex max-w-sm flex-col gap-1 text-sm" data-testid="rating-distribution" aria-label={t("distributionLabel", { count: dist.total })}>
+            {dist.rows.map((r) => (
+              <li key={r.stars} className="grid grid-cols-[5rem_1fr_6rem] items-center gap-2">
+                <span>{t("distributionStars", { stars: r.stars })}</span>
+                <span aria-hidden="true" className="h-2 rounded bg-surface">
+                  <span className="block h-2 rounded bg-accent" style={{ width: `${r.pct}%` }} />
+                </span>
+                <span className="text-right text-muted">{t("distributionCount", { count: r.count, pct: r.pct })}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {user ? (
           <ReviewForm merchantId={m.id} own={own} />
         ) : (

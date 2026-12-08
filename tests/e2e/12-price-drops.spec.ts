@@ -187,3 +187,21 @@ test("category page links to its price drops; the drops page keeps that category
   await page.goto(`/en/c/${CAT}`);
   await expect(page.getByTestId("category-drops")).toHaveText(`2 price drops in E2E Drops ${RUN}`);
 });
+
+test("home page: categories with the most current drops link to the filtered drops page", async ({ page }) => {
+  test.setTimeout(240_000);
+  // The list is cached for 60 s (stale-while-revalidate): reload until the fixtures' category shows up.
+  const link = page.getByTestId("drop-categories").getByRole("link", { name: `E2E Reduceri ${RUN} (2)` });
+  await expect
+    .poll(
+      async () => {
+        await page.goto("/ro");
+        return link.count();
+      },
+      { timeout: 200_000, intervals: [5_000, 10_000, 20_000] },
+    )
+    .toBe(1);
+  await expect(link).toHaveAttribute("href", `/ro/reduceri?categorie=${CAT}`);
+  await link.click();
+  await expect(mine(page)).toHaveCount(2);
+});

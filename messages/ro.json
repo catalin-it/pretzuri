@@ -42,7 +42,8 @@
     "howWeRank": "Cum ordonăm ofertele",
     "allDrops": "Toate reducerile",
     "recentTitle": "Văzute recent",
-    "recentAll": "Tot istoricul"
+    "recentAll": "Tot istoricul",
+    "dropCategories": "Reduceri pe categorii"
   },
   "Footer": {
     "disclosure": "Pretzuri nu vinde produse. Unele linkuri sunt linkuri afiliate: putem primi un comision dacă cumperi, fără cost suplimentar pentru tine. Comisioanele nu influențează ordinea ofertelor.",
@@ -249,7 +250,10 @@
     "compareOffers": "Compară {count, plural, few {# oferte} other {# de oferte}}",
     "pricesTitle": "Prețuri comparate",
     "pricesLine": "Din {compared, plural, one {# produs vândut} few {# produse vândute} other {# de produse vândute}} și de alte magazine de pe Pretzuri, are cel mai mic preț total la {lowest}.",
-    "pricesNote": "Preț total = preț + livrare (doar prețul când magazinul nu indică livrarea); la egalitate, contează pentru fiecare magazin. Calculat la fel pentru toate magazinele, din ofertele active, inclusiv cele fără stoc (ca în lista de oferte); nu schimbă ordinea ofertelor."
+    "pricesNote": "Preț total = preț + livrare (doar prețul când magazinul nu indică livrarea); la egalitate, contează pentru fiecare magazin. Calculat la fel pentru toate magazinele, din ofertele active, inclusiv cele fără stoc (ca în lista de oferte); nu schimbă ordinea ofertelor.",
+    "distributionLabel": "Distribuția notelor din {count, plural, one {# recenzie aprobată} few {# recenzii aprobate} other {# de recenzii aprobate}}",
+    "distributionStars": "{stars, plural, one {# stea} few {# stele} other {# de stele}}",
+    "distributionCount": "{count} ({pct} %)"
   },
   "Error": {
     "title": "Ceva nu a mers",

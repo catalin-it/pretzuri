@@ -583,3 +583,12 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   out-of-stock offers count too, as in the offer list (the ranking key is unchanged).
 - Compare page share button (0.37.0): shares `/comparare?p=<cleaned slugs>` (unknown and duplicate slugs dropped,
   "differences only" not carried); the page stays noindex.
+
+## Rating distribution and drops by category (2026-12-08, agent; review welcome)
+- Merchant page: approved reviews only (pending/rejected/removed never count), 5..1 stars with count and whole-number
+  share; hidden without approved reviews. Five head-count queries (RLS: anon reads approved reviews only).
+- Home page: up to 6 top-level categories with the most current price drops, each linking to
+  `/reduceri?categorie=<path>`. `price_drop_categories` (0061) takes `price_drops(<path>)`'s total per top-level
+  category, so the Omnibus rules stay in one function (0060 read through price_drops' 60-row cap and was replaced).
+  Review: the home page is dynamic (session) and the RPC runs price_drops per top-level category, so the result is
+  cached across requests for 60 s (unstable_cache; Cache Components are not enabled). Up to a minute of staleness.

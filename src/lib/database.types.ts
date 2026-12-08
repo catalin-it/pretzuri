@@ -2057,6 +2057,15 @@ export type Database = {
           state: string
         }[]
       }
+      price_drop_categories: {
+        Args: { p_limit?: number }
+        Returns: {
+          drops: number
+          name_en: string
+          name_ro: string
+          path: string
+        }[]
+      }
       price_drops: {
         Args: {
           p_category_path?: string

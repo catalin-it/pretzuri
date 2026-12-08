@@ -14,11 +14,11 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
 ## 1. State (2026-12-08)
-- Version **0.37.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
-  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button, 0.23.0 feed health email alerts + migration 0048, 0.24.0 zero-result search counts + migration 0049, 0.25.0 phrase synonyms + migration 0050, 0.26.0 price alert variants + migration 0051, 0.27.0 Atom feed of price drops, 0.28.0 recently viewed on the home page, 0.29.0 admin click stats + price history CSV + migrations 0052-0053, 0.30.0 alerts page filter/sort, 0.31.0 favorites price change since added + migration 0054, 0.32.0 favorites sort + admin data quality + migrations 0055-0056, 0.33.0 offers freshness + category drops link, 0.34.0 brand pages + migration 0057, 0.35.0 favorites alert link, 0.36.0 merchant lowest-price share + migration 0058, 0.37.0 compare share + migration 0059), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- Version **0.38.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button, 0.23.0 feed health email alerts + migration 0048, 0.24.0 zero-result search counts + migration 0049, 0.25.0 phrase synonyms + migration 0050, 0.26.0 price alert variants + migration 0051, 0.27.0 Atom feed of price drops, 0.28.0 recently viewed on the home page, 0.29.0 admin click stats + price history CSV + migrations 0052-0053, 0.30.0 alerts page filter/sort, 0.31.0 favorites price change since added + migration 0054, 0.32.0 favorites sort + admin data quality + migrations 0055-0056, 0.33.0 offers freshness + category drops link, 0.34.0 brand pages + migration 0057, 0.35.0 favorites alert link, 0.36.0 merchant lowest-price share + migration 0058, 0.37.0 compare share + migration 0059, 0.38.0 rating distribution + home drop categories + migrations 0060-0061), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
-  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0059 applied on DEV.
+  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0061 applied on DEV.
 - **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.10.0** (released 2026-12-08: migrations 0001-0041, web,
   worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
   only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
@@ -134,9 +134,9 @@ Refreshed 2026-12-08 (0.34.0):
 
 Refreshed 2026-12-08 (0.37.0):
 - Compare page share button (done 0.37.0).
-- Merchant page: distribution of approved review ratings (5..1 stars, counts), own review data.
+- Rating distribution (done 0.38.0).
 - Account alerts page: 30-day price sparkline per alert (same series as the product chart).
-- Home page: categories with the most current price drops (from price_drops), linking to the filtered drops page.
+- Home drop categories (done 0.38.0).
 - Product page: "also compare with" shortcut adding a similar product to the comparison.
 - Favorites alert link (done 0.35.0).
 - Brand-aware facets (shops, availability) on brand pages, if they get traffic.

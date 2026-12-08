@@ -42,7 +42,8 @@
     "howWeRank": "How we rank offers",
     "allDrops": "All price drops",
     "recentTitle": "Recently viewed",
-    "recentAll": "Full history"
+    "recentAll": "Full history",
+    "dropCategories": "Price drops by category"
   },
   "Footer": {
     "disclosure": "Pretzuri does not sell products. Some links are affiliate links: we may earn a commission if you buy, at no extra cost to you. Commissions do not affect the order of offers.",
@@ -249,7 +250,10 @@
     "compareOffers": "Compare {count} offers",
     "pricesTitle": "Prices compared",
     "pricesLine": "Lowest total price on {lowest} of {compared, plural, one {# product} other {# products}} also sold by other shops on Pretzuri.",
-    "pricesNote": "Total price = price + shipping (price alone when the shop gives no shipping cost); a tie counts for every tied shop. Computed the same way for every shop from active offers, out-of-stock ones included (as in the offer list); it does not change the offer order."
+    "pricesNote": "Total price = price + shipping (price alone when the shop gives no shipping cost); a tie counts for every tied shop. Computed the same way for every shop from active offers, out-of-stock ones included (as in the offer list); it does not change the offer order.",
+    "distributionLabel": "Rating distribution of {count, plural, one {# approved review} other {# approved reviews}}",
+    "distributionStars": "{stars, plural, one {# star} other {# stars}}",
+    "distributionCount": "{count} ({pct} %)"
   },
   "Error": {
     "title": "Something went wrong",

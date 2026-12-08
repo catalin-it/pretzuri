@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/database.types";
 import { getServerCatalogUrl, getSupabaseEnv } from "@/lib/supabase/env";
@@ -353,3 +354,36 @@ export const getMerchantPriceStats = cache(async (merchantId: number): Promise<{
   const r = rows[0];
   return r && Number(r.compared) > 0 ? { compared: Number(r.compared), lowest: Number(r.lowest) } : null;
 });
+
+/** Approved review counts per rating, 5 stars first (RLS: anon reads approved reviews only). */
+export const getReviewDistribution = cache(async (merchantId: number): Promise<number[]> => {
+  return Promise.all(
+    [5, 4, 3, 2, 1].map(async (stars) => {
+      const res = await anon()
+        .from("reviews")
+        .select("id", { count: "exact", head: true })
+        .eq("merchant_id", merchantId)
+        .eq("status", "approved")
+        .eq("rating", stars);
+      if (res.error) throw new Error(`reviews count: ${res.error.message}`);
+      return res.count ?? 0;
+    }),
+  );
+});
+
+export type DropCategory = { path: string; name_ro: string; name_en: string; drops: number };
+
+/**
+ * Top-level categories with the most current price drops (price_drop_categories, migrations 0060-0061). The RPC runs
+ * price_drops once per top-level category, and the home page is dynamic (session), so the result is cached across
+ * requests for 60 s (public data, no request input; Cache Components are not enabled, hence unstable_cache).
+ */
+const dropCategoriesCached = unstable_cache(
+  async (limit: number): Promise<DropCategory[]> => {
+    const rows = check(await anon().rpc("price_drop_categories", { p_limit: limit }), "price_drop_categories") ?? [];
+    return rows.map((r) => ({ path: r.path, name_ro: r.name_ro, name_en: r.name_en, drops: Number(r.drops) }));
+  },
+  ["price-drop-categories"],
+  { revalidate: 60 },
+);
+export const getDropCategories = cache((limit = 6) => dropCategoriesCached(limit));
