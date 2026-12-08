@@ -6,6 +6,7 @@ import { appVersion } from "@/lib/app-version";
 const LINKS = [
   ["/reduceri", "drops"],
   ["/cum-ordonam", "ranking"],
+  ["/despre-noi", "about"],
   ["/despre-afiliere", "affiliate"],
   ["/confidentialitate", "privacy"],
   ["/termeni", "terms"],

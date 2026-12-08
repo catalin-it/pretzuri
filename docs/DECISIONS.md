@@ -716,3 +716,11 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   next check is not emailed (the dashboard's "recent errors" shows it); if check_job_health itself raises, nothing is
   emailed (its own job shows "failed" on the dashboard); a "recovered" can be emailed for an outage older than the
   7-day retry window whose "red" email never went out.
+
+## About page (2026-12-09, agent; review welcome)
+- `/despre-noi` ("About us") was added because affiliate networks look for it when approving a site. It is a
+  TextPage (`AboutPage` messages): what Pretzuri does, where offers come from (feeds only, no scraping), fixed
+  ranking, affiliate funding without influence, what we do not do, and who runs it.
+- No personal data: "an independent project from Romania, run by a private individual", plus the same operator block
+  as the legal pages (contact form only), per the founder's 2026-12-01 decision.
+- Linked from the footer and listed in the sitemap. Goes to PROD only after the founder reviews the text.

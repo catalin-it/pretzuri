@@ -17,7 +17,7 @@ test.beforeAll(async () => {
   merchantSlug = (await rest<{ slug: string }[]>("merchants?select=slug&is_active=eq.true&order=id&limit=1"))[0].slug;
 });
 
-const STATIC = ["", "/cum-ordonam", "/despre-afiliere", "/confidentialitate", "/termeni", "/offline", "/autentificare"];
+const STATIC = ["", "/cum-ordonam", "/despre-noi", "/despre-afiliere", "/confidentialitate", "/termeni", "/offline", "/autentificare"];
 
 for (const loc of ["ro", "en"] as const) {
   test.describe(`pages ${loc}`, () => {

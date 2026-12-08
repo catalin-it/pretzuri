@@ -8,6 +8,7 @@ const STATIC_PATHS = [
   "",
   "/reduceri",
   "/cum-ordonam",
+  "/despre-noi",
   "/despre-afiliere",
   "/confidentialitate",
   "/termeni",

@@ -56,7 +56,8 @@
     "legal": "Legal information and contact",
     "anpc": "ANPC (consumer authority)",
     "contact": "Contact",
-    "drops": "Price drops"
+    "drops": "Price drops",
+    "about": "About us"
   },
   "Offline": {
     "title": "You are offline",
@@ -338,6 +339,53 @@
         "p": [
           "When you open an offer, we count the click (the offer, the page it came from and whether it looks like a bot). We do not store your IP address or other personal data."
         ]
+      }
+    ]
+  },
+  "AboutPage": {
+    "title": "About us",
+    "intro": "Pretzuri is a price comparison site for online shops in Romania. We show the offers of several shops for the same product on one page, so you can choose with full information.",
+    "sections": [
+      {
+        "h": "What Pretzuri does",
+        "p": [
+          "For each product you see the shops' offers, the delivery price when the shop provides it, the price history and the lowest price of the last 30 days on reductions.",
+          "You can save favourite products and get an alert when the price drops below a value you choose."
+        ]
+      },
+      {
+        "h": "Where the data comes from",
+        "p": [
+          "Offers come from the product feeds that shops provide, directly or through affiliate networks. We do not automatically copy content from other websites.",
+          "Prices are updated periodically, so the final price is always the one the shop shows when you place the order."
+        ]
+      },
+      {
+        "h": "How we rank offers",
+        "p": [
+          "Offers are ordered by fixed rules, the same for every shop, described on the \"How we rank offers\" page. Paid placements, if there ever are any, are clearly marked \"Promoted\"."
+        ]
+      },
+      {
+        "h": "How the site is funded",
+        "p": [
+          "Pretzuri sells nothing and takes no payments from visitors. Some links to shops are affiliate links: if you buy, the shop may pay us a commission, at no extra cost to you.",
+          "Commissions do not influence the order of offers or the prices shown. See the \"About affiliate links\" page for details."
+        ]
+      },
+      {
+        "h": "What we do not do",
+        "p": [
+          "We do not sell products, process orders or payments, or use advertising cookies. The order, payment, delivery and warranty are the responsibility of the shop you buy from."
+        ]
+      },
+      {
+        "h": "Who runs Pretzuri",
+        "p": [
+          "Pretzuri is an independent project from Romania, run by a private individual.",
+          "For questions, suggestions, reports or shop partnerships, write to us through the \"Contact\" page."
+        ],
+        "operator": true
       }
     ]
   },

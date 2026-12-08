@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.44.0",
+    date: "2026-12-09",
+    items: {
+      en: ["New \"About us\" page: what Pretzuri does, where offers come from, how the site is funded and how to reach us."],
+      ro: ["Pagină nouă „Despre noi”: ce face Pretzuri, de unde vin ofertele, cum se susține site-ul și cum ne poți contacta."],
+    },
+  },
+  {
     version: "0.43.0",
     date: "2026-12-09",
     items: {

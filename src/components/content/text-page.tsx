@@ -9,6 +9,7 @@ type Section = { h: string; p: string[]; operator?: boolean; links?: { label: st
 export type TextNamespace =
   | "RankingPage"
   | "AffiliatePage"
+  | "AboutPage"
   | "PrivacyPage"
   | "TermsPage"
   | "CookiesPage"

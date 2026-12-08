@@ -56,7 +56,8 @@
     "legal": "Informații legale și contact",
     "anpc": "ANPC",
     "contact": "Contact",
-    "drops": "Reduceri"
+    "drops": "Reduceri",
+    "about": "Despre noi"
   },
   "Offline": {
     "title": "Ești offline",
@@ -338,6 +339,53 @@
         "p": [
           "Când deschizi o ofertă, numărăm clicul (oferta, pagina de unde vine și dacă pare a fi un robot). Nu salvăm adresa IP sau alte date personale."
         ]
+      }
+    ]
+  },
+  "AboutPage": {
+    "title": "Despre noi",
+    "intro": "Pretzuri este un comparator de prețuri pentru magazinele online din România. Îți arătăm, pe aceeași pagină, ofertele mai multor magazine pentru același produs, ca să alegi informat.",
+    "sections": [
+      {
+        "h": "Ce face Pretzuri",
+        "p": [
+          "Pentru fiecare produs vezi ofertele magazinelor, prețul de livrare când magazinul îl comunică, istoricul prețului și cel mai mic preț din ultimele 30 de zile la reduceri.",
+          "Îți poți salva produsele favorite și poți primi o alertă când prețul scade sub valoarea aleasă de tine."
+        ]
+      },
+      {
+        "h": "De unde vin datele",
+        "p": [
+          "Ofertele vin din fluxurile de produse puse la dispoziție de magazine, direct sau prin rețele de afiliere. Nu copiem automat conținut de pe alte site-uri.",
+          "Prețurile se actualizează periodic, așa că prețul final este întotdeauna cel afișat de magazin în momentul comenzii."
+        ]
+      },
+      {
+        "h": "Cum ordonăm ofertele",
+        "p": [
+          "Ordinea ofertelor urmează reguli fixe, aceleași pentru toate magazinele, descrise pe pagina „Cum ordonăm ofertele”. Plasările plătite, dacă vor exista, sunt marcate clar cu „Promovat”."
+        ]
+      },
+      {
+        "h": "Cum se susține site-ul",
+        "p": [
+          "Pretzuri nu vinde produse și nu încasează plăți de la vizitatori. Unele linkuri către magazine sunt linkuri afiliate: dacă cumperi, magazinul ne poate plăti un comision, fără cost suplimentar pentru tine.",
+          "Comisioanele nu influențează ordinea ofertelor sau prețurile afișate. Detalii găsești pe pagina „Despre linkurile afiliate”."
+        ]
+      },
+      {
+        "h": "Ce nu facem",
+        "p": [
+          "Nu vindem produse, nu procesăm comenzi sau plăți și nu folosim cookie-uri de publicitate. Comanda, plata, livrarea și garanția sunt responsabilitatea magazinului de la care cumperi."
+        ]
+      },
+      {
+        "h": "Cine administrează Pretzuri",
+        "p": [
+          "Pretzuri este un proiect independent din România, administrat de o persoană fizică.",
+          "Pentru întrebări, sugestii, sesizări sau parteneriate cu magazine, scrie-ne prin pagina „Contact”."
+        ],
+        "operator": true
       }
     ]
   },
