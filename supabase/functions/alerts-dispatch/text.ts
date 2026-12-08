@@ -292,6 +292,55 @@ export function contactNotifyMessage(rows: ContactPending[], siteUrl: string): {
   return { subject, text };
 }
 
+// ---- Feed health alerts (migration 0048): operator email when a feed turns red or recovers.
+
+export type FeedHealthPending = {
+  id: number;
+  feed_source_id: number;
+  feed_name: string;
+  merchant_name: string;
+  state: "bad" | "ok";
+  detail: string;
+  created_at: string;
+};
+
+const FEED_FLAG_RO: Record<string, string> = {
+  failed: "ultimul import a eșuat",
+  late: "importul întârzie (worker oprit sau blocat?)",
+  recovered: "și-a revenit",
+  inactive: "dezactivat",
+};
+
+/** Operator notification (Romanian, the operator's language): red feeds first, then recoveries, with admin links. */
+export function feedHealthMessage(rows: FeedHealthPending[], siteUrl: string): { subject: string; text: string } {
+  const base = siteUrl.replace(/\/$/, "");
+  // Names come from admin input: no control characters in the subject or the lines.
+  const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const name = (r: FeedHealthPending) => `${clean(r.merchant_name)} · ${clean(r.feed_name)}`;
+  const why = (d: string) =>
+    d
+      .split(",")
+      .filter(Boolean)
+      .map((f) => FEED_FLAG_RO[f] ?? clean(f))
+      .join("; ");
+  const line = (r: FeedHealthPending) => `- ${name(r)}: ${why(r.detail)}\n  ${base}/ro/admin/feeds/${r.feed_source_id}`;
+  const bad = rows.filter((r) => r.state === "bad");
+  const ok = rows.filter((r) => r.state === "ok");
+  const subject = bad.length
+    ? bad.length === 1
+      ? `Pretzuri: feedul ${name(bad[0])} are probleme`
+      : `Pretzuri: ${bad.length} feeduri au probleme`
+    : ok.length === 1
+      ? `Pretzuri: feedul ${name(ok[0])} și-a revenit`
+      : `Pretzuri: ${ok.length} feeduri și-au revenit`;
+  const text = [
+    ...(bad.length ? ["Feeduri cu probleme:", ...bad.map(line), ""] : []),
+    ...(ok.length ? ["Feeduri care și-au revenit:", ...ok.map(line), ""] : []),
+    `Starea tuturor feedurilor: ${base}/ro/admin`,
+  ].join("\n");
+  return { subject, text };
+}
+
 // ---- DSA notifications (migration 0040): receipt / decision to the reporter, statement of reasons to the author.
 
 export type NoticeRow = {

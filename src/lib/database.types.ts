@@ -488,6 +488,41 @@ export type Database = {
           },
         ]
       }
+      feed_health_alerts: {
+        Row: {
+          created_at: string
+          detail: string
+          feed_source_id: number
+          id: number
+          notified_at: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail: string
+          feed_source_id: number
+          id?: never
+          notified_at?: string | null
+          state: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          feed_source_id?: number
+          id?: never
+          notified_at?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_health_alerts_feed_source_id_fkey"
+            columns: ["feed_source_id"]
+            referencedRelation: "feed_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feed_run_errors: {
         Row: {
           created_at: string
@@ -1791,6 +1826,7 @@ export type Database = {
           sort_order: number
         }[]
       }
+      check_feed_health: { Args: Record<PropertyKey, never>; Returns: number }
       claim_alert_outbox: {
         Args: { p_limit?: number }
         Returns: {
@@ -1856,6 +1892,10 @@ export type Database = {
       }
       expire_stale_offers: { Args: Record<PropertyKey, never>; Returns: number }
       f_unaccent: { Args: { "": string }; Returns: string }
+      feed_health_flags: {
+        Args: { p_feed_source_id: number; p_now?: string }
+        Returns: string[]
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       kick_alerts_dispatch: {
@@ -1872,6 +1912,7 @@ export type Database = {
         }[]
       }
       mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
+      mark_feed_health_notified: { Args: { p_ids: number[] }; Returns: number }
       merchant_shipping_stats: {
         Args: { p_merchant_id: number }
         Returns: {
@@ -1898,6 +1939,18 @@ export type Database = {
           category: string
           created_at: string
           id: number
+        }[]
+      }
+      pending_feed_health_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          created_at: string
+          detail: string
+          feed_name: string
+          feed_source_id: number
+          id: number
+          merchant_name: string
+          state: string
         }[]
       }
       price_drops: {

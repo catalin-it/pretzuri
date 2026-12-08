@@ -22,6 +22,7 @@ import {
   digestItems,
   digestMessage,
   emailMessage,
+  feedHealthMessage,
   noticeMessage,
   formatLei,
   isAllowedPushEndpoint,
@@ -317,6 +318,41 @@ describe("alert price format matches the web app", () => {
       expect(formatLei(v, "ro")).toBe(formatPrice(v, "ro"));
       expect(formatLei(v, "en")).toBe(formatPrice(v, "en"));
     }
+  });
+});
+
+describe("feed health email", () => {
+  const row = (o: Partial<Parameters<typeof feedHealthMessage>[0][number]>) => ({
+    id: 1, feed_source_id: 5, feed_name: "Principal", merchant_name: "Shop A", state: "bad" as const,
+    detail: "failed", created_at: "2026-12-08T10:00:00Z", ...o,
+  });
+  it("one red feed: names it, translates the flags, links the feed page", () => {
+    const m = feedHealthMessage([row({ detail: "failed,late" })], "https://example.test/");
+    expect(m.subject).toBe("Pretzuri: feedul Shop A · Principal are probleme");
+    expect(m.text).toContain("Feeduri cu probleme:");
+    expect(m.text).toContain("Shop A · Principal: ultimul import a eșuat; importul întârzie");
+    expect(m.text).toContain("https://example.test/ro/admin/feeds/5");
+    expect(m.text).not.toContain("și-au revenit:");
+  });
+  it("red feeds lead the subject; recoveries listed separately; unknown flags pass through", () => {
+    const m = feedHealthMessage(
+      [row({ id: 1 }), row({ id: 2, feed_source_id: 6, detail: "weird" }), row({ id: 3, state: "ok", detail: "recovered" })],
+      "https://example.test",
+    );
+    expect(m.subject).toBe("Pretzuri: 2 feeduri au probleme");
+    expect(m.text).toContain("Principal: weird");
+    expect(m.text).toContain("Feeduri care și-au revenit:\n- Shop A · Principal: și-a revenit");
+    expect(feedHealthMessage([row({ merchant_name: "Evil\r\nBcc: x" })], "x").subject).toBe(
+      "Pretzuri: feedul Evil Bcc: x · Principal are probleme",
+    );
+  });
+  it("recoveries only", () => {
+    expect(feedHealthMessage([row({ state: "ok", detail: "inactive" })], "x").subject).toBe(
+      "Pretzuri: feedul Shop A · Principal și-a revenit",
+    );
+    expect(feedHealthMessage([row({ state: "ok", detail: "recovered" }), row({ id: 2, state: "ok", detail: "recovered" })], "x").subject).toBe(
+      "Pretzuri: 2 feeduri și-au revenit",
+    );
   });
 });
 

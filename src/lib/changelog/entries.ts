@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.23.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Shop feeds are monitored: when an import fails or stops running, we are notified by email and fix it sooner."],
+      ro: ["Feedurile magazinelor sunt monitorizate: când un import eșuează sau nu mai rulează, primim un email și reparăm mai repede."],
+    },
+  },
+  {
     version: "0.22.0",
     date: "2026-12-08",
     items: {

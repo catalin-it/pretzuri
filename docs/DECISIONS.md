@@ -439,3 +439,19 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   the canonical URL is copied to the clipboard and announced in a `role="status"` line. A cancelled share sheet
   does nothing. No third-party share widgets or scripts, no tracking parameters in the shared URL (GDPR, rule 8).
 - Rendered only after hydration (it needs JavaScript), so no dead button without JS.
+
+## Feed health alerts (2026-12-08, agent; review welcome)
+- "Red" = the admin panel's tone "bad" (`src/lib/admin/feed-health.ts`): the newest finished run failed, or an active
+  feed is late (next run over 1 h overdue with nothing running) or stuck ("running" over 2 h). Drops, invalid rows and
+  unmapped categories stay yellow on the panel and send no email. `feed_health_flags()` (migration 0048) mirrors the
+  TS rules; change both together.
+- `check_feed_health()` (pg_cron, every 15 min) writes a row to `feed_health_alerts` only on a state change (red /
+  recovered / deactivated while red), so a feed that stays red sends one email. Only active feeds of active shops are
+  watched. Feeds already red when 0048 ships are recorded as notified (no burst on deploy).
+- alerts-dispatch sends one summary email per run to the operator inbox `CONTACT_NOTIFY_EMAIL` (same inbox as contact
+  requests; no new env var). It carries shop and feed names, reasons and admin links only. Unsent rows are retried by each
+  check for 7 days.
+- Not in notification_outbox: that queue is per-user (`user_id not null`, address from auth.users); operator emails
+  follow the contact-notification pattern instead.
+- Accepted (review): two overlapping dispatcher runs could send the same summary twice (read, send, mark; same as
+  contact notifications). Rare and harmless for an operator inbox; claim with `skip locked` if it ever matters.

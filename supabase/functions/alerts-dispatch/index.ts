@@ -11,6 +11,7 @@ import {
   digestItems,
   digestMessage,
   emailMessage,
+  feedHealthMessage,
   isAllowedPushEndpoint,
   noticeMessage,
   pushPayload,
@@ -61,6 +62,15 @@ const Notice = z.object({
 const Pending = z.object({
   id: z.union([z.number(), z.string()]).transform(Number),
   category: z.string(),
+  created_at: z.string(),
+});
+const FeedHealthRow = z.object({
+  id: z.union([z.number(), z.string()]).transform(Number),
+  feed_source_id: z.union([z.number(), z.string()]).transform(Number),
+  feed_name: z.string(),
+  merchant_name: z.string(),
+  state: z.enum(["bad", "ok"]),
+  detail: z.string(),
   created_at: z.string(),
 });
 const Row = z.object({
@@ -267,7 +277,8 @@ Deno.serve(async (req: Request) => {
   }
   const contact = await notifyContact(supabase, transport);
   const notices = await sendNotices(supabase, transport);
-  return json({ ...totals, contact, notices });
+  const feedHealth = await notifyFeedHealth(supabase, transport);
+  return json({ ...totals, contact, notices, feedHealth });
 });
 
 // One summary email per run for contact requests not yet notified (migration 0036). Marked only after sending.
@@ -297,6 +308,41 @@ async function notifyContact(
   }
   const { error: mErr } = await supabase.rpc("mark_contact_notified", { p_ids: parsed.data.map((r) => r.id) });
   if (mErr) console.error("mark_contact_notified failed", mErr.code ?? "");
+  return parsed.data.length;
+}
+
+// One summary email per run for feed health changes (migration 0048) to the operator inbox. Marked only after
+// sending; without SMTP or an inbox the rows stay pending (retried by check_feed_health for 7 days).
+async function notifyFeedHealth(
+  supabase: ReturnType<typeof createClient>,
+  transport: Transport | null,
+): Promise<number | string> {
+  if (!transport || !CONTACT_NOTIFY_EMAIL) return "off";
+  const { data, error } = await supabase.rpc("pending_feed_health_notifications", { p_limit: 50 });
+  if (error) {
+    console.error("pending_feed_health_notifications failed", error.code ?? "");
+    return "error";
+  }
+  const parsed = z.array(FeedHealthRow).safeParse(data ?? []);
+  if (!parsed.success) {
+    console.error("pending_feed_health_notifications returned an unexpected shape");
+    return "bad_batch";
+  }
+  if (parsed.data.length === 0) return 0;
+  const mail = feedHealthMessage(parsed.data, SITE_URL);
+  try {
+    await transport.sendMail({
+      from: { name: SMTP_SENDER_NAME, address: SMTP_FROM },
+      to: CONTACT_NOTIFY_EMAIL,
+      subject: mail.subject,
+      text: mail.text,
+    });
+  } catch (e) {
+    console.error("feed health email failed", (e as { responseCode?: number }).responseCode ?? "");
+    return "email_failed";
+  }
+  const { error: mErr } = await supabase.rpc("mark_feed_health_notified", { p_ids: parsed.data.map((r) => r.id) });
+  if (mErr) console.error("mark_feed_health_notified failed", mErr.code ?? "");
   return parsed.data.length;
 }
 

@@ -154,3 +154,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.23.0: migration 0048 (`feed_health_alerts`, cron `pretzuri_feed_health`), alerts-dispatch edge function, web (changelog).
