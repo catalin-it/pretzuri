@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Contact form categories (kept in sync with the CHECK in migration 0034). */
+/** Contact form categories (kept in sync with the CHECK in migrations 0034, 0073). */
 export const CONTACT_CATEGORIES = [
   "operator_data",
   "gdpr",
@@ -8,6 +8,7 @@ export const CONTACT_CATEGORIES = [
   "authority",
   "consumer",
   "security",
+  "partnership",
   "other",
 ] as const;
 export type ContactCategory = (typeof CONTACT_CATEGORIES)[number];

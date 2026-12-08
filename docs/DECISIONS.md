@@ -724,3 +724,6 @@ Follow-ups of the 0.39.1 release review (migration 0064).
 - No personal data: "an independent project from Romania, run by a private individual", plus the same operator block
   as the legal pages (contact form only), per the founder's 2026-12-01 decision.
 - Linked from the footer and listed in the sitemap. Goes to PROD only after the founder reviews the text.
+- Contact topic "Partnership" (0.45.0, migration 0073): shops and affiliate networks that want their offers listed
+  pick it instead of "other"; the About page points to it. Same rate limits, retention and notification as every
+  other contact request.

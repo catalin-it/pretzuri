@@ -383,7 +383,7 @@
         "h": "Cine administrează Pretzuri",
         "p": [
           "Pretzuri este un proiect independent din România, administrat de o persoană fizică.",
-          "Pentru întrebări, sugestii, sesizări sau parteneriate cu magazine, scrie-ne prin pagina „Contact”."
+          "Pentru întrebări, sugestii sau sesizări, scrie-ne prin pagina „Contact”. Magazinele și rețelele de afiliere care vor să-și listeze ofertele aleg acolo subiectul „Parteneriat”."
         ],
         "operator": true
       }
@@ -1449,6 +1449,7 @@
     "cat_authority": "Solicitare a unei autorități",
     "cat_consumer": "Reclamație despre Pretzuri",
     "cat_security": "Problemă de securitate",
+    "cat_partnership": "Parteneriat (magazine și rețele de afiliere)",
     "cat_other": "Altceva",
     "name": "Numele tău",
     "email": "Adresa ta de email",

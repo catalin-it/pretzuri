@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.45.0",
+    date: "2026-12-09",
+    items: {
+      en: ["Contact form: new \"Partnership\" topic for shops and affiliate networks that want their offers listed."],
+      ro: ["Formularul de contact: subiect nou „Parteneriat” pentru magazinele și rețelele de afiliere care vor să-și listeze ofertele."],
+    },
+  },
+  {
     version: "0.44.0",
     date: "2026-12-09",
     items: {

@@ -383,7 +383,7 @@
         "h": "Who runs Pretzuri",
         "p": [
           "Pretzuri is an independent project from Romania, run by a private individual.",
-          "For questions, suggestions, reports or shop partnerships, write to us through the \"Contact\" page."
+          "For questions, suggestions or reports, write to us through the \"Contact\" page. Shops and affiliate networks that want their offers listed choose the \"Partnership\" topic there."
         ],
         "operator": true
       }
@@ -1449,6 +1449,7 @@
     "cat_authority": "Request from an authority",
     "cat_consumer": "Complaint about Pretzuri",
     "cat_security": "Security issue",
+    "cat_partnership": "Partnership (shops and affiliate networks)",
     "cat_other": "Something else",
     "name": "Your name",
     "email": "Your email address",

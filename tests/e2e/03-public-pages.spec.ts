@@ -150,3 +150,22 @@ test("keyboard: the first Tab stop skips the header to the main content", async 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
+
+test("contact form: ?subiect=partnership preselects the partnership topic and the request is stored", async ({ page }) => {
+  const email = `e2e-contact-${Date.now()}@example.org`;
+  try {
+    await page.goto("/ro/contact?subiect=partnership");
+    const topic = page.getByLabel("Subiect");
+    await expect(topic).toHaveValue("partnership");
+    await expect(topic.locator("option:checked")).toHaveText("Parteneriat (magazine și rețele de afiliere)");
+    await page.getByLabel("Numele tău").fill("Magazin Test");
+    await page.getByLabel("Adresa ta de email").fill(email);
+    await page.getByLabel("Motivul solicitării (obligatoriu)").fill("Vrem să listăm produsele magazinului nostru prin feed.");
+    await page.getByRole("button", { name: "Trimite", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Am primit cererea" })).toBeVisible();
+    const rows = await rest<{ category: string }[]>(`contact_requests?select=category&email=eq.${encodeURIComponent(email)}`);
+    expect(rows).toEqual([{ category: "partnership" }]);
+  } finally {
+    await rest(`contact_requests?email=eq.${encodeURIComponent(email)}`, { method: "DELETE" });
+  }
+});

@@ -36,7 +36,7 @@ describe("contact form", () => {
   });
 
   it("has a label for every category in both languages", () => {
-    for (const c of ["operator_data", "gdpr", "dsa_notice", "authority", "consumer", "security", "other"]) {
+    for (const c of ["operator_data", "gdpr", "dsa_notice", "authority", "consumer", "security", "partnership", "other"]) {
       expect(ro.Contact).toHaveProperty(`cat_${c}`);
       expect(en.Contact).toHaveProperty(`cat_${c}`);
     }

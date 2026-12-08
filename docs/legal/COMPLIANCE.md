@@ -144,6 +144,8 @@ Changes on DEV since 0.39.1, to list here as they accumulate:
   admin_cron_status with expected_gap_min); alerts-dispatch edge function (deploy-supabase.sh prod up) after
   db-migrate; web.
 - 0.44.0: web only ("Despre noi" page `/despre-noi`, footer and sitemap link; no personal data).
+- 0.45.0: migration 0073 (contact_requests category check gains `partnership`); alerts-dispatch edge function
+  (deploy-supabase.sh prod up) after db-migrate; web.
 
 ### Released in 0.39.1 (kept for reference)
 Changes on DEV between 0.10.0 and 0.39.1:

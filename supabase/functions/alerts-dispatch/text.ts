@@ -331,6 +331,7 @@ const CONTACT_CATEGORY_RO: Record<string, string> = {
   authority: "autoritate",
   consumer: "reclamație consumator",
   security: "securitate",
+  partnership: "parteneriat magazin",
   other: "altele",
 };
 
