@@ -202,7 +202,9 @@
     "similarTitle": "Similar products",
     "offersChecked": "Offers last updated from the shops' feeds on {date}. The final price is the one on the shop's site.",
     "brandLinkLabel": "All {brand} products",
-    "brandLinked": "Brand: <link>{brand}</link>"
+    "brandLinked": "Brand: <link>{brand}</link>",
+    "compareWith": "Compare this product with:",
+    "compareWithLabel": "Compare with a similar product"
   },
   "ComparePage": {
     "title": "Product comparison",
@@ -756,7 +758,9 @@
     "sort_recente": "Newest",
     "sort_aproape": "Closest to target price",
     "sort_produs": "By product (A–Z)",
-    "filterEmpty": "No alerts in this category."
+    "filterEmpty": "No alerts in this category.",
+    "sparkLabel": "Lowest price per day over the last 30 days, between {low} and {high}",
+    "sparkText": "30 days: {low} – {high}"
   },
   "Reviews": {
     "yourReview": "Your review",

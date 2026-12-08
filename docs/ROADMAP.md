@@ -144,6 +144,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Merchant page: lowest total price share among products also sold by other shops (migration 0058) (0.36.0)
 - [x] Merchant price stats without a full scan (migration 0059, review of 0058) (0.37.0)
 - [x] Merchant page: rating distribution of approved reviews (5..1 stars, counts, shares) (0.38.0)
+- [x] Account alerts page: 30-day lowest-price sparkline per alert (one RPC, migration 0062) (0.39.0)
+- [x] Product page: "compare this product with" links to the closest similar products (0.39.0)
 - [x] Home page: top-level categories with the most current price drops (migrations 0060-0061) (0.38.0)
 - [x] Compare page: share button (link with the cleaned product list) (0.37.0)
 - [x] Admin data-quality report `/admin/quality`: products without image, category, brand or GTIN/MPN; offers without shipping per shop (migrations 0055-0056) (0.32.0)

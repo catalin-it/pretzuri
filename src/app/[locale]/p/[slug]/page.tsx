@@ -253,7 +253,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      <SimilarProducts productId={product.id} />
+      <SimilarProducts productId={product.id} slug={product.slug} />
 
       {productLd ? <JsonLd data={productLd} /> : null}
     </article>

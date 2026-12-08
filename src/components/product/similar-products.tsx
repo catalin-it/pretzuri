@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { getSimilarProducts } from "@/lib/catalog/queries";
 import { getFavoriteIds } from "@/lib/account/queries";
 import { ProductCard } from "@/components/listing/product-card";
@@ -7,7 +8,7 @@ import { ProductCard } from "@/components/listing/product-card";
  * "Similar products" below the product details: same category, close title. Its own section and heading, never
  * part of the offers list (offer ranking is unaffected). Renders nothing when there is no close match.
  */
-export async function SimilarProducts({ productId }: { productId: number }) {
+export async function SimilarProducts({ productId, slug }: { productId: number; slug: string }) {
   const items = await getSimilarProducts(productId);
   if (items.length === 0) return null;
   const [t, favorites] = await Promise.all([getTranslations("ProductPage"), getFavoriteIds(items.map((i) => Number(i.id)))]);
@@ -21,6 +22,18 @@ export async function SimilarProducts({ productId }: { productId: number }) {
           <ProductCard key={item.id} item={item} favorite={favorites ? favorites.has(Number(item.id)) : null} />
         ))}
       </ul>
+      {/* Side-by-side comparison with one click: the compare page reads the products from the URL. */}
+      <nav aria-label={t("compareWithLabel")} className="text-sm" data-testid="compare-with">
+        <span className="text-muted">{t("compareWith")} </span>
+        {items.slice(0, 3).map((item, i) => (
+          <span key={item.id}>
+            {i > 0 ? <span className="text-muted"> · </span> : null}
+            <Link href={`/comparare?p=${slug},${item.slug}`} className="underline">
+              {item.title}
+            </Link>
+          </span>
+        ))}
+      </nav>
     </section>
   );
 }

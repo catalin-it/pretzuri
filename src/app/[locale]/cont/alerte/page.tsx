@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { AlertRowActions } from "@/components/account/account-actions";
-import { getAlerts, getProfile } from "@/lib/account/queries";
+import { getAlertPriceSeries, getAlerts, getProfile } from "@/lib/account/queries";
+import { Sparkline } from "@/components/admin/sparkline";
 import { alertStatus } from "@/lib/alerts/rules";
 import {
   ALERT_FILTERS,
@@ -40,10 +41,11 @@ export default async function AlertsPage({ params, searchParams }: Props) {
   const { alert: highlight, stare, ordine } = await searchParams;
   const filter = parseAlertFilter(stare);
   const sort = parseAlertSort(ordine);
-  const [t, alerts, profile] = await Promise.all([
+  const [t, alerts, profile, series] = await Promise.all([
     getTranslations("Alerts"),
     getAlerts(),
     getProfile(),
+    getAlertPriceSeries(),
   ]);
   const loc = locale as Locale;
   const counts = filterCounts(alerts);
@@ -161,6 +163,18 @@ export default async function AlertsPage({ params, searchParams }: Props) {
                       ? ` · ${t("lastNotified", { date: formatDate(a.last_notified_at, loc) })}`
                       : ""}
                   </p>
+                  {(() => {
+                    const s = series.get(a.product.id);
+                    return s && s.values.length >= 2 ? (
+                      <div className="flex items-center gap-2 text-xs text-muted" data-testid="alert-spark">
+                        <Sparkline
+                          values={s.values}
+                          label={t("sparkLabel", { low: formatPrice(s.low, loc), high: formatPrice(s.high, loc) })}
+                        />
+                        <span aria-hidden="true">{t("sparkText", { low: formatPrice(s.low, loc), high: formatPrice(s.high, loc) })}</span>
+                      </div>
+                    ) : null;
+                  })()}
                   <AlertRowActions
                     alertId={a.id}
                     active={a.is_active}

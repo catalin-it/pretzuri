@@ -323,3 +323,19 @@ test("account alerts page: filter by state and sort by closeness to the target o
   await expect(page.getByTestId("alert-list").locator("li")).toHaveCount(1);
   await expect(page.getByTestId("alert-sorts").getByRole("link", { name: "Cele mai noi" })).toHaveAttribute("aria-current", "page");
 });
+
+test("account alerts page: 30-day lowest-price sparkline per alert, from the price history", async ({ page }) => {
+  const u = await createUser("alert-spark");
+  users.push(u);
+  const p = await product("spark", { price: 120 });
+  const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+  for (const [price, h] of [[150, 72], [120, 1]] as const) {
+    await rest("price_history", { method: "POST", json: { offer_id: p.offerId, product_id: p.id, price, availability: "in_stock", recorded_at: ago(h) } });
+  }
+  await alertFor(u, p.id, 100);
+  await signInWithCode(page, u.email);
+  await page.goto("/ro/cont/alerte");
+  const spark = page.getByTestId("alert-spark");
+  await expect(spark.getByRole("img")).toHaveAttribute("aria-label", /^Cel mai mic preț pe zi în ultimele 30 de zile, între 120,00\slei și 150,00\slei$/);
+  await expect(spark).toContainText(/30 de zile: 120,00\slei – 150,00\slei/);
+});

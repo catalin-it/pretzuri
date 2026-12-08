@@ -503,6 +503,13 @@ test("similar products: same category, close title, not the product itself, sepa
   await expect(section.getByRole("listitem")).toHaveCount(similar.length);
   await expect(section.getByRole("link", { name: /iPhone 15 256GB/ }).first()).toHaveAttribute("href", `/ro/p/${similar[0].slug}`);
   await expect(section.getByTestId("offer")).toHaveCount(0); // never mixed with offers
+  // "Compare this product with" the closest matches (up to 3): the compare page with both products.
+  const cmp = section.getByTestId("compare-with").getByRole("link");
+  await expect(cmp).toHaveCount(Math.min(3, similar.length));
+  await expect(cmp.first()).toHaveAttribute("href", `/ro/comparare?p=${p.slug},${similar[0].slug}`);
+  await cmp.first().click();
+  await expect(page.getByRole("table").locator("thead th")).toHaveCount(3);
+  await page.goto(`/ro/p/${p.slug}`);
 
   // A product without a category (the fixture) has no section.
   await page.goto(`/ro/p/${slug}`);

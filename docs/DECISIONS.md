@@ -592,3 +592,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   category, so the Omnibus rules stay in one function (0060 read through price_drops' 60-row cap and was replaced).
   Review: the home page is dynamic (session) and the RPC runs price_drops per top-level category, so the result is
   cached across requests for 60 s (unstable_cache; Cache Components are not enabled). Up to a minute of staleness.
+
+## Alert sparklines and compare-with links (2026-12-08, agent; review welcome)
+- `/cont/alerte`: per alert, a sparkline of the lowest offer price per day over 30 days with its low/high as text.
+  `alert_price_series` (0062) computes every alerted product in one call (security invoker, `auth.uid()`, not for
+  anon), same rule as the product chart: active offers, last recorded price per day, offer price (not total).
+  Hidden with fewer than 2 days of data. If the RPC fails the page still renders without sparklines.
+  Review note: unlike the product chart, offers that are no longer active are left out on every day (RLS hides them
+  from users anyway), so on days when a since-removed offer was cheapest the sparkline can sit slightly higher.
+- Product page, under "Similar products": "Compare this product with: A · B · C" (up to 3) links to
+  `/comparare?p=<this>,<similar>`. No new data.

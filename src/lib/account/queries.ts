@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { groupAlertSeries, type AlertSeries } from "@/lib/alerts/series";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import type { ExportInput } from "./export";
@@ -255,4 +256,14 @@ export async function loadExportInput(): Promise<ExportInput | null> {
     reports: reports.data ?? [],
     pushSubscriptions: subs.data ?? [],
   };
+}
+
+/** Lowest price per day for the products of the user's alerts, last 30 days (alert_price_series, migration 0062). */
+export async function getAlertPriceSeries(): Promise<Map<number, AlertSeries>> {
+  const user = await getSessionUser();
+  if (!user) return new Map();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("alert_price_series", { p_days: 30 });
+  if (error) return new Map(); // the sparklines are an extra: the page works without them
+  return groupAlertSeries(data ?? []);
 }

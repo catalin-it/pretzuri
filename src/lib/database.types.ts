@@ -1889,6 +1889,14 @@ export type Database = {
         Args: { p_product_id: number }
         Returns: number
       }
+      alert_price_series: {
+        Args: { p_days?: number }
+        Returns: {
+          day: string
+          min_price: number
+          product_id: number
+        }[]
+      }
       alert_unsubscribe: { Args: { p_token: string }; Returns: boolean }
       alert_unsubscribe_preview: {
         Args: { p_token: string }

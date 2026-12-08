@@ -202,7 +202,9 @@
     "similarTitle": "Produse similare",
     "offersChecked": "Ofertele au fost actualizate ultima dată din feedurile magazinelor la {date}. Prețul final îl vezi pe site-ul magazinului.",
     "brandLinkLabel": "Toate produsele {brand}",
-    "brandLinked": "Marcă: <link>{brand}</link>"
+    "brandLinked": "Marcă: <link>{brand}</link>",
+    "compareWith": "Compară acest produs cu:",
+    "compareWithLabel": "Compară cu un produs similar"
   },
   "ComparePage": {
     "title": "Comparație produse",
@@ -756,7 +758,9 @@
     "sort_recente": "Cele mai noi",
     "sort_aproape": "Cele mai aproape de preț țintă",
     "sort_produs": "După produs (A–Z)",
-    "filterEmpty": "Nicio alertă în această categorie."
+    "filterEmpty": "Nicio alertă în această categorie.",
+    "sparkLabel": "Cel mai mic preț pe zi în ultimele 30 de zile, între {low} și {high}",
+    "sparkText": "30 de zile: {low} – {high}"
   },
   "Reviews": {
     "yourReview": "Recenzia ta",
