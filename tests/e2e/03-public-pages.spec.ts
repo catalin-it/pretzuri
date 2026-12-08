@@ -112,7 +112,11 @@ test("technical routes: robots, sitemap, manifest, service worker, health", asyn
 
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200); // empty on DEV (NOINDEX), but valid XML
-  expect(await sitemap.text()).toMatch(/<urlset/);
+  expect(sitemap.headers()["content-type"]).toMatch(/xml/);
+  expect(await sitemap.text()).toMatch(/<sitemapindex[^>]*>\s*<\/sitemapindex>/);
+  // Parts are not served while NOINDEX; unknown names are 404 either way.
+  expect((await request.get("/sitemap/pages.xml")).status()).toBe(404);
+  expect((await request.get("/sitemap/nope.xml")).status()).toBe(404);
 
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.status()).toBe(200);

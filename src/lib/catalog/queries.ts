@@ -120,14 +120,24 @@ export const getProductLowest30d = cache(async (productId: number): Promise<numb
 // Full history (price_history stores one row per change only, so this stays small); capped at 5 years.
 export const getPriceHistory = cache(async (productId: number, days = 1830) => {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
-  const res = await anon()
-    .from("price_history")
-    .select("offer_id, price, recorded_at")
-    .eq("product_id", productId)
-    .gte("recorded_at", since)
-    .order("recorded_at")
-    .limit(20000);
-  return check(res, "price_history") ?? [];
+  // PostgREST caps each response at PGRST_DB_MAX_ROWS (1000): read in pages, newest first (so a
+  // cap drops the oldest rows, not the recent ones), up to 20k rows, then return them oldest first.
+  const PAGE = 1000;
+  const rows: { offer_id: number; price: number; recorded_at: string }[] = [];
+  for (let from = 0; from < 20_000; from += PAGE) {
+    const res = await anon()
+      .from("price_history")
+      .select("offer_id, price, recorded_at")
+      .eq("product_id", productId)
+      .gte("recorded_at", since)
+      .order("recorded_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + PAGE - 1);
+    const page = check(res, "price_history") ?? [];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return rows.reverse();
 });
 
 export const getProductsBySlugs = cache(async (slugs: string[]) => {

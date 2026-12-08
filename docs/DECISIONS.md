@@ -337,3 +337,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   email is sent, so turning something off before 08:00 stops the digest item.
 - Waiting does not use up attempts (`defer_alert_email` gives the attempt back, only when the push part succeeded); the cron only kicks the dispatcher
   when something is due. Digest delay is at most ~24 h; the outbox keeps rows 30 days.
+
+## Sitemap index (2026-12-08, agent; review welcome)
+- `/sitemap.xml` is a sitemap index (route handler, `src/lib/sitemap.ts`; Next 16's `generateSitemaps` does not write an index):
+  `/sitemap/pages.xml` (static pages, categories with products, active shops) and `/sitemap/products-<n>.xml`, one
+  per 20,000 products with offers (ordered by id; each URL per locale with hreflang alternates plus x-default = ro, as in the pages' head, so at most 40,000
+  URLs per file). Files past the end and unknown names are 404. While NOINDEX the index is empty and parts are 404.
+- PostgREST caps every response at `PGRST_DB_MAX_ROWS` (1000), so the old single sitemap listed at most 1000
+  products despite its 20k limit, and the price history chart could miss recent rows for products with more than
+  1000 price changes. Both now read in 1000-row pages; the price history reads newest first (so the 20k-row cap
+  drops the oldest rows) and returns them oldest first.

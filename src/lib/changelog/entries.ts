@@ -8,6 +8,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.16.1",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "The price history chart now always includes the latest price changes, even for products with a very long history.",
+        "The sitemap for search engines is split into smaller files, so every product can be listed.",
+      ],
+      ro: [
+        "Graficul istoricului de preț include mereu cele mai recente schimbări de preț, chiar și la produsele cu un istoric foarte lung.",
+        "Harta site-ului pentru motoarele de căutare este împărțită în fișiere mai mici, ca să poată fi listat fiecare produs.",
+      ],
+    },
+  },
+  {
     version: "0.16.0",
     date: "2026-12-08",
     items: {

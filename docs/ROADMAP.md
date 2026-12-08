@@ -45,8 +45,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Merchant profile page + approved reviews
 - [x] "Cum ordonăm" (P2B), legal pages (privacy, terms, cookies, affiliate disclosure) — privacy/terms are drafts
   pending legal review (operator identity placeholder, LEGAL-QUESTIONS 1); cookies are a section of the privacy page
-- [x] SEO: sitemap, robots, canonical, hreflang — one sitemap for now (up to 20k products); split with
-  `generateSitemaps` when the catalog grows
+- [x] SEO: sitemap, robots, canonical, hreflang — `/sitemap.xml` is an index of `/sitemap/pages.xml` and
+  `/sitemap/products-<n>.xml` (20k products each, read in 1000-row batches) (0.16.1)
 - [x] PWA: manifest, service worker, offline page, install prompt (footer button; iOS hint)
 
 ## Phase 4 — Accounts & alerts
