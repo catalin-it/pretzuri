@@ -1129,6 +1129,37 @@ export type Database = {
           },
         ]
       }
+      price_drop_set: {
+        Row: {
+          history_days: number
+          lowest_30d: number
+          offer_id: number
+          percent: number
+          period_start: string
+          price: number
+          product_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          history_days: number
+          lowest_30d: number
+          offer_id: number
+          percent: number
+          period_start: string
+          price: number
+          product_id: number
+        }
+        Update: {
+          history_days?: number
+          lowest_30d?: number
+          offer_id?: number
+          percent?: number
+          period_start?: string
+          price?: number
+          product_id?: number
+        }
+        Relationships: []
+      }
       price_history: {
         Row: {
           availability: string
@@ -1575,6 +1606,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rpc_throttle: {
+        Row: {
+          calls: number
+          minute: string
+          name: string
+          slot: number
+        }
+        ComputedFields: never
+        Insert: {
+          calls: number
+          minute: string
+          name: string
+          slot?: number
+        }
+        Update: {
+          calls?: number
+          minute?: string
+          name?: string
+          slot?: number
+        }
+        Relationships: []
       }
       search_misses: {
         Row: {
@@ -2074,6 +2127,22 @@ export type Database = {
           path: string
         }[]
       }
+      price_drop_set_rows: {
+        Args: { p_category_path?: string }
+        Returns: {
+          history_days: number
+          lowest_30d: number
+          merchant_name: string
+          offer_id: number
+          percent: number
+          period_start: string
+          price: number
+          product_id: number
+          product_image_path: string
+          product_slug: string
+          product_title: string
+        }[]
+      }
       price_drops: {
         Args: {
           p_category_path?: string
@@ -2166,6 +2235,10 @@ export type Database = {
         }[]
       }
       record_search_miss: { Args: { p_query: string }; Returns: boolean }
+      refresh_price_drop_set: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       refresh_product_stats: {
         Args: { p_product_ids: number[] }
         Returns: undefined
@@ -2179,6 +2252,10 @@ export type Database = {
         Returns: undefined
       }
       rollup_clicks: { Args: Record<PropertyKey, never>; Returns: undefined }
+      rpc_throttle_take: {
+        Args: { p_name: string; p_per_minute: number }
+        Returns: boolean
+      }
       run_price_alerts: { Args: Record<PropertyKey, never>; Returns: number }
       search_facets: {
         Args: { p_category_path?: string; p_query?: string }

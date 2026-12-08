@@ -497,10 +497,15 @@ test("zero-result searches: counted per day without personal data, listed for ad
   const leaked = await rest<Miss[]>(`search_misses?select=query,hits&or=(query.like.*@*,query.like.*123456*,query.eq.iphone)`);
   expect(leaked.filter((m) => m.query.includes(word) || m.query === "iphone")).toEqual([]);
 
+  // A text searched only once is not listed (more likely personal: a name, an address).
+  const once = `${word}once`;
+  await rest("search_misses", { method: "POST", json: { query: once, hits: 1 } });
+
   await page.goto("/ro/admin/synonyms");
   const table = page.getByTestId("search-misses");
   await expect(table.getByRole("row").filter({ hasText: word })).toContainText("2");
-  await rest(`search_misses?query=eq.${word}`, { method: "DELETE" });
+  await expect(table.getByRole("row").filter({ hasText: once })).toHaveCount(0);
+  await rest(`search_misses?query=in.(${word},${once})`, { method: "DELETE" });
 });
 
 test("settings: validation and persistence", async () => {

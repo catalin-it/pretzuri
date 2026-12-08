@@ -8,6 +8,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.39.2",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Price drops pages load faster: the list of current drops is rebuilt every 15 minutes, and each drop is still checked against the shop's current price.",
+      ],
+      ro: [
+        "Paginile cu reduceri se încarcă mai repede: lista reducerilor curente se reface la 15 minute, iar fiecare reducere e verificată în continuare cu prețul actual al magazinului.",
+      ],
+    },
+  },
+  {
     version: "0.39.1",
     date: "2026-12-08",
     items: {

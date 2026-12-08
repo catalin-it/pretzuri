@@ -1,12 +1,13 @@
 import { expect, test } from "./helpers/fixtures";
 import { rest } from "./helpers/api";
+import { ANON_KEY, API_URL } from "./helpers/env";
 
 // Price drops (home page + /reduceri, DECISIONS "Price drops"): only Omnibus reductions of the product's best offer,
 // never a shop's old_price alone, never a drop older than 30 days. Own fixtures, deleted in afterAll.
 
 const RUN = Date.now().toString(36);
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
-const created = { merchants: [] as number[], products: [] as number[], category: 0 };
+const created = { merchants: [] as number[], products: [] as number[], category: 0, smallOffer: 0 };
 const CAT = `e2e-drops-${RUN}`;
 const title = (k: string) => `E2E Drop ${k} ${RUN}`;
 
@@ -71,6 +72,7 @@ test.beforeAll(async () => {
   const s = await offer(small, m1.id, "small", { price: 90, first_seen_at: iso(5.05) });
   await hist(s, small, 100, 5.05);
   await hist(s, small, 90, 0.04);
+  created.smallOffer = s;
   // NotBest: reduced 300 -> 250, but another shop sells it for 240. Not listed.
   const notBest = await product("NotBest");
   const nb = await offer(notBest, m1.id, "nb", { price: 250, first_seen_at: iso(20) });
@@ -101,6 +103,8 @@ test.beforeAll(async () => {
   const cl = await offer(closed, m3.id, "closed", { price: 50, first_seen_at: iso(40) });
   await hist(cl, closed, 100, 40);
   await hist(cl, closed, 50, 2);
+  // The drop set is materialized every 15 minutes (migration 0064): rebuild it now.
+  expect(await rest<number>("rpc/refresh_price_drop_set", { method: "POST", json: {} })).toBeGreaterThanOrEqual(2);
 });
 
 test.afterAll(async () => {
@@ -204,4 +208,31 @@ test("home page: categories with the most current drops link to the filtered dro
   await expect(link).toHaveAttribute("href", `/ro/reduceri?categorie=${CAT}`);
   await link.click();
   await expect(mine(page)).toHaveCount(2);
+});
+
+test("the drop set is not callable by anon; a changed price leaves the list before the next refresh", async ({ page }) => {
+  for (const fn of ["price_drops_rows", "refresh_price_drop_set"]) {
+    const res = await fetch(`${API_URL}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}`, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    expect(res.ok, fn).toBe(false);
+  }
+  // Small goes 90 -> 95 -> 90 (A -> B -> A): same price as in the set, but a new price period. Not listed any more.
+  const small = created.products[1];
+  await rest(`offers?id=eq.${created.smallOffer}`, { method: "PATCH", json: { price: 95 } });
+  await page.goto(`/ro/reduceri?categorie=${CAT}`);
+  await expect(mine(page)).toHaveCount(1);
+  await rest("price_history", {
+    method: "POST",
+    json: { offer_id: created.smallOffer, product_id: small, price: 95, availability: "in_stock", recorded_at: iso(0.02) },
+  });
+  await rest("price_history", {
+    method: "POST",
+    json: { offer_id: created.smallOffer, product_id: small, price: 90, availability: "in_stock", recorded_at: iso(0.01) },
+  });
+  await rest(`offers?id=eq.${created.smallOffer}`, { method: "PATCH", json: { price: 90 } });
+  await page.goto(`/ro/reduceri?categorie=${CAT}`);
+  await expect(mine(page)).toHaveCount(1);
 });
