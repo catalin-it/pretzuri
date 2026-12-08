@@ -208,6 +208,8 @@ export type PriceDrop = {
   price: number;
   lowest30d: number;
   historyDays: number;
+  /** Start of the current (reduced) price period. */
+  periodStart: string;
   merchantName: string;
   product: { slug: string; title: string; image_path: string | null };
 };
@@ -240,6 +242,7 @@ export const getPriceDrops = cache(
         price: Number(r.price),
         lowest30d: Number(r.lowest_30d),
         historyDays: Number(r.history_days),
+        periodStart: r.period_start,
         merchantName: r.merchant_name ?? "",
         product: { slug: r.product_slug, title: r.product_title, image_path: r.product_image_path },
       })),

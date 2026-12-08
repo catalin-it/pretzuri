@@ -148,3 +148,30 @@ test("home page shows the same drops and links to /reduceri; English page", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Price drops");
   await expect(mine(page).first()).toContainText(title("Small")); // 90 lei < 100 lei
 });
+
+test("Atom feed of /reduceri: same reductions and Omnibus wording, linked from the page", async ({ page, request }) => {
+  const res = await request.get("/ro/reduceri/atom.xml");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("application/atom+xml");
+  const xml = await res.text();
+  expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ro">');
+  const entry = (k: string) => xml.split("<entry>").find((e) => e.includes(title(k))) ?? "";
+  expect(entry("Big")).toContain("−50%");
+  expect(entry("Big")).toContain("Cel mai mic preț din ultimele 30 de zile: 200,00");
+  expect(entry("Small")).toMatch(/ultimele 5 zile \(de când urmărim oferta\)/);
+  expect(entry("Big")).toMatch(/href="https?:\/\/[^"]+\/ro\/p\/e2e-drop-big-/);
+  expect(entry("Big")).not.toMatch(/utm_|[?&]ref=/);
+  // Not reductions by our rule: never in the feed.
+  expect(entry("OldPrice")).toBe("");
+  // Newest drop first, as on the page.
+  expect(xml.indexOf(title("Small"))).toBeLessThan(xml.indexOf(title("Big")));
+
+  const en = await (await request.get("/en/reduceri/atom.xml")).text();
+  expect(en).toContain('xml:lang="en"');
+  expect(en).toContain("Lowest price in the last 30 days");
+  expect((await request.get("/de/reduceri/atom.xml")).status()).toBe(404);
+
+  await page.goto("/ro/reduceri");
+  await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", /\/ro\/reduceri\/atom\.xml$/);
+  await expect(page.getByRole("link", { name: /Urmărește reducerile/ })).toHaveAttribute("href", "/ro/reduceri/atom.xml");
+});

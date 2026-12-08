@@ -499,3 +499,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   price. A digest that mixes kinds uses a neutral subject ("Alerte de preț: N noutăți").
 - Admin merge moves alerts to the surviving product: drop/stock alerts are switched off there (their reference or stock
   state belonged to the old product); target alerts move as before. Pausing an alert drops its pending outbox rows.
+
+## Price drops feed (2026-12-08, agent; review welcome)
+- `/[locale]/reduceri/atom.xml`: Atom 1.0, the newest 50 drops of `price_drops` (all categories, sort "newest"), only
+  items the page shows as a reduction (`omnibusDisplay`), with the page's exact Omnibus sentence ("Cel mai mic preț din
+  ultimele 30 de zile: …"). Entry id = offer + price period start, so a new drop of the same offer is a new entry.
+- Plain product links (no tracking parameters), no images, no personal data; linked from the page head
+  (`rel="alternate"`) and with a visible link. Rendered per request, cached 15 min by clients (`Cache-Control`).

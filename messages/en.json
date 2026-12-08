@@ -1334,11 +1334,19 @@
     "count": "{count, plural, =0 {No price drops} one {# price drop} other {# price drops}}",
     "emptyTitle": "No price drops right now",
     "emptyBody": "No product is cheaper now than its lowest price of the 30 days before. Check back later or set a price alert on the product page.",
-    "emptyFiltered": "No price drops in this category right now. Pick another category or all categories."
+    "emptyFiltered": "No price drops in this category right now. Pick another category or all categories.",
+    "feedTitle": "Price drops (Atom feed)",
+    "feedLink": "Follow price drops in your feed reader (Atom)"
   },
   "Share": {
     "button": "Share",
     "copied": "Link copied.",
     "failed": "Could not copy the link: {url}"
+  },
+  "DropsFeed": {
+    "title": "Pretzuri: price drops",
+    "subtitle": "Products whose price fell in the last 30 days below the lowest price of the 30 days before (Omnibus rule); only the offer with the lowest total price.",
+    "entryTitle": "{title}: {price}, −{percent}%",
+    "entrySummary": "{merchant}. {lowest}"
   }
 }

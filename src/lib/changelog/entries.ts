@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.27.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Follow price drops in any feed reader: the price drops page now has an Atom feed, with the same rules and wording as the page."],
+      ro: ["Urmărește reducerile în orice cititor de feeduri: pagina de reduceri are acum un feed Atom, cu aceleași reguli și formulări ca pagina."],
+    },
+  },
+  {
     version: "0.26.0",
     date: "2026-12-08",
     items: {

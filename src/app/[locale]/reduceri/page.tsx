@@ -22,7 +22,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     description: t("intro"),
     // Only the unfiltered first page is indexed; filtered/sorted/paged variants change daily and duplicate it.
     robots: filtered ? { index: false, follow: true } : undefined,
-    alternates: localeAlternates(locale, "/reduceri"),
+    alternates: {
+      ...localeAlternates(locale, "/reduceri"),
+      types: { "application/atom+xml": [{ url: `/${locale}/reduceri/atom.xml`, title: t("feedTitle") }] },
+    },
   };
 }
 
@@ -48,6 +51,11 @@ export default async function DropsPage({ params, searchParams }: Props) {
         <Link href="/cum-ordonam" className="underline">
           {t("rules")}
         </Link>
+      </p>
+      <p className="text-sm">
+        <a href={`/${locale}/reduceri/atom.xml`} type="application/atom+xml" className="text-accent-text underline">
+          {t("feedLink")}
+        </a>
       </p>
       <form method="get" action={`/${locale}/reduceri`} className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm">

@@ -1334,11 +1334,19 @@
     "count": "{count, plural, =0 {Nicio reducere} one {# reducere} few {# reduceri} other {# de reduceri}}",
     "emptyTitle": "Nicio reducere acum",
     "emptyBody": "Niciun produs nu are acum un preț mai mic decât minimul din cele 30 de zile dinainte. Revino mai târziu sau setează o alertă de preț pe pagina produsului.",
-    "emptyFiltered": "Nicio reducere în această categorie acum. Alege altă categorie sau toate categoriile."
+    "emptyFiltered": "Nicio reducere în această categorie acum. Alege altă categorie sau toate categoriile.",
+    "feedTitle": "Reduceri (feed Atom)",
+    "feedLink": "Urmărește reducerile în cititorul de feeduri (Atom)"
   },
   "Share": {
     "button": "Distribuie",
     "copied": "Linkul a fost copiat.",
     "failed": "Nu am putut copia linkul: {url}"
+  },
+  "DropsFeed": {
+    "title": "Pretzuri: reduceri",
+    "subtitle": "Produse al căror preț a scăzut în ultimele 30 de zile față de cel mai mic preț din cele 30 de zile dinainte (regula Omnibus); doar oferta cu cel mai mic preț total.",
+    "entryTitle": "{title}: {price}, −{percent}%",
+    "entrySummary": "{merchant}. {lowest}"
   }
 }
