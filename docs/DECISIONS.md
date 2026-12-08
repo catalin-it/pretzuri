@@ -572,3 +572,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - "Popular this week" on the home page is NOT built: clicks cannot be deduplicated without IP (rule 8), so a shop
   could push its own products; needs a founder decision, together with the `register_click` item.
 - "Did you mean" on zero results is dropped: 0039's typo tolerance already matches near words.
+
+## Merchant lowest-price share (2026-12-08, agent; review welcome)
+- Merchant page section "Prices compared": among the shop's listed products that at least one other active shop also
+  sells, on how many it has the lowest total price. Same key as the offer ranking (price + shipping, or price alone
+  when shipping is unknown); a tie counts for each tied shop. RON offers, active offers/shops/products only.
+- Hidden when nothing is compared. Computed identically for every shop (P2B: a fact, not a ranking or a badge) and
+  explained in a note on the page; the offer order is unchanged. `merchant_price_stats` (0058), security invoker.

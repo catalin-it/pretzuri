@@ -508,3 +508,18 @@ test("similar products: same category, close title, not the product itself, sepa
   await page.goto(`/ro/p/${slug}`);
   await expect(page.getByTestId("similar-products")).toHaveCount(0);
 });
+
+test("merchant page: lowest-price share uses the ranking key (total price), ties count for each shop", async ({ page }) => {
+  // Fixture product: Alpha 80 (shipping unknown -> 80) is the lowest; Bbb 100 is not; Zeta 85 + 15 = 100 neither.
+  await page.goto(`/ro/magazin/e2e-alpha-${RUN}`);
+  await expect(page.getByTestId("price-stats")).toHaveText(
+    "Din 1 produs vândut și de alte magazine de pe Pretzuri, are cel mai mic preț total la 1.",
+  );
+  await page.goto(`/ro/magazin/e2e-bbb-${RUN}`);
+  await expect(page.getByTestId("price-stats")).toContainText("are cel mai mic preț total la 0.");
+  await page.goto(`/en/magazin/e2e-alpha-${RUN}`);
+  await expect(page.getByTestId("price-stats")).toHaveText("Lowest total price on 1 of 1 product also sold by other shops on Pretzuri.");
+  // A shop whose only product is sold nowhere else shows nothing.
+  await page.goto(`/ro/magazin/e2e-hidden-${RUN}`);
+  await expect(page.getByTestId("price-stats")).toHaveCount(0);
+});

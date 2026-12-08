@@ -245,7 +245,10 @@
     "shippingFree": "transport gratuit",
     "shippingCost": "+ {cost} transport",
     "outOfStock": "stoc epuizat",
-    "compareOffers": "Compară {count, plural, few {# oferte} other {# de oferte}}"
+    "compareOffers": "Compară {count, plural, few {# oferte} other {# de oferte}}",
+    "pricesTitle": "Prețuri comparate",
+    "pricesLine": "Din {compared, plural, one {# produs vândut} few {# produse vândute} other {# de produse vândute}} și de alte magazine de pe Pretzuri, are cel mai mic preț total la {lowest}.",
+    "pricesNote": "Preț total = preț + livrare (doar prețul când magazinul nu indică livrarea); la egalitate, contează pentru fiecare magazin. Calculat la fel pentru toate magazinele, din ofertele active; nu schimbă ordinea ofertelor."
   },
   "Error": {
     "title": "Ceva nu a mers",

@@ -2010,6 +2010,13 @@ export type Database = {
       }
       mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
       mark_feed_health_notified: { Args: { p_ids: number[] }; Returns: number }
+      merchant_price_stats: {
+        Args: { p_merchant_id: number }
+        Returns: {
+          compared: number
+          lowest: number
+        }[]
+      }
       merchant_shipping_stats: {
         Args: { p_merchant_id: number }
         Returns: {

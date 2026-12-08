@@ -8,6 +8,7 @@ import {
   getMerchantBySlug,
   getMerchantOfferCount,
   getMerchantProducts,
+  getMerchantPriceStats,
   getMerchantShippingStats,
   MERCHANT_PAGE_SIZE,
 } from "@/lib/catalog/queries";
@@ -49,12 +50,13 @@ export default async function MerchantPage({ params, searchParams }: Props) {
   if (!m) notFound();
   const loc = locale as Locale;
   const t = await getTranslations("MerchantPage");
-  const [offerCount, reviews, user, ship, products] = await Promise.all([
+  const [offerCount, reviews, user, ship, products, prices] = await Promise.all([
     getMerchantOfferCount(m.id),
     getApprovedReviews(m.id),
     getSessionUser(),
     getMerchantShippingStats(m.id),
     getMerchantProducts(m.id, page),
+    getMerchantPriceStats(m.id),
   ]);
   const productPages = Math.ceil(products.total / MERCHANT_PAGE_SIZE);
   // Past the last page: go to the last real one (or the page without ?pagina when there are no products).
@@ -101,6 +103,18 @@ export default async function MerchantPage({ params, searchParams }: Props) {
           </Link>
         </p>
       </section>
+
+      {prices ? (
+        <section aria-labelledby="prices-h" className="flex flex-col gap-2">
+          <h2 id="prices-h" className="font-semibold">
+            {t("pricesTitle")}
+          </h2>
+          <p className="text-sm" data-testid="price-stats">
+            {t("pricesLine", { lowest: prices.lowest, compared: prices.compared })}
+          </p>
+          <p className="text-xs text-muted">{t("pricesNote")}</p>
+        </section>
+      ) : null}
 
       {m.shipping_info || (ship && ship.offers > 0) ? (
         <section aria-labelledby="ship-h" className="flex flex-col gap-2">

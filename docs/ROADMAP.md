@@ -141,6 +141,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Category page: link to the category's price drops when there are any; drops page keeps a deeper category selected (0.33.0)
 - [x] Brand pages `/brand/<slug>` (listed products, price filter, sort, pagination; 404 without listed products; in the sitemap; linked from the product page; migration 0057) (0.34.0)
 - [x] Favorites: one-click price alert (`/p/<slug>?alerta=1` opens the alert form; "edit" when an alert exists) (0.35.0)
+- [x] Merchant page: lowest total price share among products also sold by other shops (migration 0058) (0.36.0)
 - [x] Admin data-quality report `/admin/quality`: products without image, category, brand or GTIN/MPN; offers without shipping per shop (migrations 0055-0056) (0.32.0)
 - [x] Product page: price history of the period shown as CSV (built in the browser from the chart series) (0.29.0)
 

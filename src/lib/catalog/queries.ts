@@ -346,3 +346,10 @@ export const getBrandListing = cache(async (params: ListingParams, brandId: numb
   }
   return { items: rows, total };
 });
+
+/** Lowest-price share facts of a shop (merchant_price_stats, migration 0058); null when nothing is compared. */
+export const getMerchantPriceStats = cache(async (merchantId: number): Promise<{ compared: number; lowest: number } | null> => {
+  const rows = check(await anon().rpc("merchant_price_stats", { p_merchant_id: merchantId }), "merchant_price_stats") ?? [];
+  const r = rows[0];
+  return r && Number(r.compared) > 0 ? { compared: Number(r.compared), lowest: Number(r.lowest) } : null;
+});

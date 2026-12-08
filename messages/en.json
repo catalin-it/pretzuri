@@ -245,7 +245,10 @@
     "shippingFree": "free shipping",
     "shippingCost": "+ {cost} shipping",
     "outOfStock": "out of stock",
-    "compareOffers": "Compare {count} offers"
+    "compareOffers": "Compare {count} offers",
+    "pricesTitle": "Prices compared",
+    "pricesLine": "Lowest total price on {lowest} of {compared, plural, one {# product} other {# products}} also sold by other shops on Pretzuri.",
+    "pricesNote": "Total price = price + shipping (price alone when the shop gives no shipping cost); a tie counts for every tied shop. Computed the same way for every shop from active offers; it does not change the offer order."
   },
   "Error": {
     "title": "Something went wrong",
