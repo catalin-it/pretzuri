@@ -648,3 +648,19 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   back their count (accepted: the same searches are anon-callable directly and capped by the 3 s timeout). No
   monitoring of the refresh job yet: an empty set only empties the drops pages.
   Found by E2E: PostgREST preloads pg-safeupdate, so the refresh's unqualified DELETE failed over REST (0066: `where true`).
+
+## Localized 400 page and data-quality links (2026-12-08, agent; review welcome)
+- URLs whose path cannot be decoded (`%FF`, `%C0%AF`) get a small HTML page from the proxy in the language of the
+  path prefix (Romanian otherwise), `noindex`, no scripts, same static CSP as the maintenance page. Escapes that the
+  DSM reverse proxy already rejects (`%E0%A4%A`) never reach the app and keep nginx's own 400 page.
+- Admin product page: category (path from our tree) and brand. An empty field leaves the value unchanged, so the
+  form cannot clear anything by accident. The brand is found by name_norm, then aliases, and created when unknown
+  (same rules as the worker). The worker never overwrites a product's category or brand once set. Every change is in
+  moderation_log. `/admin/quality` links products without a category or brand to `#categorie` / `#brand`; image and
+  GTIN/MPN gaps come from the feeds and link to the product page as before.
+- Review (code-reviewer + sonnet), fixed in 0068: the category path is matched lowercased and without surrounding
+  slashes; brands without a letter or digit and the worker's placeholder names ("n/a", "generic", "fara brand", ...)
+  are refused. The form is keyed by the saved values so it shows them again after a save; inputs point to the hint
+  with aria-describedby. Rejected: "the proxy now bundles the message files" (the maintenance page already imports
+  the same files); "NBSP around the category path" (JS trim removes it before the RPC). Known: the category datalist
+  is capped at PostgREST's 1000 rows (the tree is far smaller; the RPC accepts any path).

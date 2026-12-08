@@ -136,6 +136,7 @@ Changes on DEV since 0.39.1, to list here as they accumulate:
   once while migrating; rpc_throttle; record_search_miss / admin_search_misses / purge_search_misses /
   alert_current_price / alert_last_known_price replaced). Web only otherwise (types); worker and edge functions
   unchanged.
+- 0.40.0: migrations 0067-0068 (admin_set_product_details); web (localized 400 page, admin product details form).
 
 ### Released in 0.39.1 (kept for reference)
 Changes on DEV between 0.10.0 and 0.39.1:
