@@ -11,6 +11,17 @@ import { productImageUrl, specText, storageOrigin } from "@/lib/storage";
 import { installMode } from "@/lib/pwa/install";
 
 describe("listing params", () => {
+  it("in stock / free shipping: only the value 1 counts; round-trips; sent to the RPC only when on", () => {
+    const on = parseListingParams({ in_stoc: "1", transport_gratuit: ["1", "0"] });
+    expect(on).toMatchObject({ inStock: true, freeShipping: true });
+    expect(hasFilters(on)).toBe(true);
+    expect(toQueryString(on)).toBe("?in_stoc=1&transport_gratuit=1");
+    expect(toSearchArgs(on, null)).toMatchObject({ p_in_stock: true, p_free_shipping: true });
+    const off = parseListingParams({ in_stoc: "true", transport_gratuit: "" });
+    expect(off).toMatchObject({ inStock: false, freeShipping: false });
+    expect(hasFilters(off)).toBe(false);
+    expect(toSearchArgs(off, null)).toMatchObject({ p_in_stock: undefined, p_free_shipping: undefined });
+  });
   it("parses filters, specs and page", () => {
     const p = parseListingParams({
       q: "  iphone 15 ",
@@ -30,6 +41,8 @@ describe("listing params", () => {
       priceMax: 3000,
       brandIds: [3, 7, 9],
       merchantIds: [2],
+      inStock: false,
+      freeShipping: false,
       specs: { "Memorie RAM": ["8 GB", "16 GB"] },
       page: 3,
     });

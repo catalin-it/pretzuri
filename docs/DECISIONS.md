@@ -407,3 +407,12 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   --surface) to #808c99 (3.16:1).
 - The header Categories menu stays a native `<details>` (works without JavaScript); `DismissableDetails` adds Escape
   (focus back on the summary), outside click and close-on-navigation.
+
+## Listing availability filters (2026-12-08, agent; review welcome)
+- "Doar în stoc" (`in_stoc=1`): the product has an active offer with availability `in_stock` or `limited`
+  (preorder/unknown/out_of_stock do not count). "Transport gratuit" (`transport_gratuit=1`): an active offer with
+  `shipping_cost = 0` (null = unknown, not free). Only the value 1 turns a filter on.
+- With a shop filter, every offer-level condition must hold for the SAME offer (free shipping AT that shop). The
+  card's "de la" price stays the product's lowest price over all offers (not only the matching ones).
+- Counts next to the filters come from `search_facets` over the unfiltered set (query + category), like brands and
+  shops. Filters never change ordering (ranking unchanged; "Cum ordonăm" needs no update).

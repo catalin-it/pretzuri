@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.19.0",
+    date: "2026-12-08",
+    items: {
+      en: ["New listing filters: \"In stock only\" and \"Free shipping\". Combined with a shop filter, they apply to that shop's offer."],
+      ro: ["Filtre noi în listări: „Doar în stoc” și „Transport gratuit”. Împreună cu filtrul de magazin, se aplică ofertei acelui magazin."],
+    },
+  },
+  {
     version: "0.18.2",
     date: "2026-12-08",
     items: {

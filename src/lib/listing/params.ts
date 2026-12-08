@@ -19,6 +19,10 @@ export type ListingParams = {
   priceMax: number | null;
   brandIds: number[];
   merchantIds: number[];
+  /** Only products with an active offer in stock (in_stock or limited). URL: in_stoc=1 */
+  inStock: boolean;
+  /** Only products with an active offer with free shipping (shipping_cost = 0). URL: transport_gratuit=1 */
+  freeShipping: boolean;
   specs: Record<string, string[]>;
   page: number;
 };
@@ -74,6 +78,8 @@ export function parseListingParams(raw: RawParams, defaultSort: Sort = "relevanc
     priceMax,
     brandIds: ids(raw.brand),
     merchantIds: ids(raw.magazin),
+    inStock: first(raw.in_stoc) === "1",
+    freeShipping: first(raw.transport_gratuit) === "1",
     specs,
     page,
   };
@@ -89,6 +95,8 @@ export function toSearchArgs(p: ListingParams, categoryPath: string | null) {
     p_price_min: p.priceMin ?? undefined,
     p_price_max: p.priceMax ?? undefined,
     p_specs: Object.keys(p.specs).length ? p.specs : undefined,
+    p_in_stock: p.inStock || undefined,
+    p_free_shipping: p.freeShipping || undefined,
     p_sort: p.sort,
     p_limit: PAGE_SIZE,
     p_offset: (p.page - 1) * PAGE_SIZE,
@@ -104,6 +112,8 @@ export function toQueryString(p: ListingParams, defaultSort: Sort = "relevance")
   if (p.priceMax !== null) sp.set("pret_max", String(p.priceMax));
   for (const id of p.brandIds) sp.append("brand", String(id));
   for (const id of p.merchantIds) sp.append("magazin", String(id));
+  if (p.inStock) sp.set("in_stoc", "1");
+  if (p.freeShipping) sp.set("transport_gratuit", "1");
   for (const key of Object.keys(p.specs).sort()) {
     for (const v of p.specs[key]) sp.append(SPEC_PREFIX + key, v);
   }
@@ -119,6 +129,8 @@ export function hasFilters(p: ListingParams): boolean {
     p.priceMax !== null ||
     p.brandIds.length > 0 ||
     p.merchantIds.length > 0 ||
+    p.inStock ||
+    p.freeShipping ||
     Object.keys(p.specs).length > 0
   );
 }

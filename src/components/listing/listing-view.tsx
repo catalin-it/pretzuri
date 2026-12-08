@@ -80,6 +80,16 @@ export async function ListingView({ params, items, total, facets, basePath, defa
           </label>
         </div>
       </fieldset>
+      {facets.inStock > 0 || facets.freeShipping > 0 || params.inStock || params.freeShipping ? (
+        <FacetGroup legend={t("availability")}>
+          <Check name="in_stoc" value="1" checked={params.inStock}>
+            {t("inStockOnly")} <span className="text-muted">({formatNumber(facets.inStock, locale)})</span>
+          </Check>
+          <Check name="transport_gratuit" value="1" checked={params.freeShipping}>
+            {t("freeShippingOnly")} <span className="text-muted">({formatNumber(facets.freeShipping, locale)})</span>
+          </Check>
+        </FacetGroup>
+      ) : null}
       {facets.brands.length > 0 ? (
         <FacetGroup legend={t("brands")}>
           {facets.brands.map((b) => (
@@ -115,7 +125,7 @@ export async function ListingView({ params, items, total, facets, basePath, defa
           {t("apply")}
         </button>
         {hasFilters(params) ? (
-          <Link href={href({ priceMin: null, priceMax: null, brandIds: [], merchantIds: [], specs: {}, page: 1 })} className="underline">
+          <Link href={href({ priceMin: null, priceMax: null, brandIds: [], merchantIds: [], inStock: false, freeShipping: false, specs: {}, page: 1 })} className="underline">
             {t("reset")}
           </Link>
         ) : null}

@@ -122,6 +122,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Accessibility pass without axe: token contrast unit test (WCAG AA text 4.5:1, UI 3:1; `--border` darkened),
   keyboard walk E2E (spec 14: visible focus on every stop, no trap, no positive tabindex, compare/account by keyboard),
   header Categories menu closes on Escape / outside click / navigation (0.18.2)
+- [x] Listing filters "in stock only" / "free shipping" with facet counts; same-offer rule with the shop filter
+  (migration 0046) (0.19.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

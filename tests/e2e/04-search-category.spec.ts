@@ -277,3 +277,44 @@ test("category intro: catalog facts on the unfiltered first page only, meta desc
   await page.goto("/en/c/telefoane-tablete");
   await expect(page.getByTestId("category-intro")).toContainText(/Compare prices for \d+ products? in Phones & Tablets from \d+ shops?\./);
 });
+
+test("availability filters: in stock only, free shipping; counts agree with the results; same-offer rule with shops", async ({ page }) => {
+  type Facets = { total: number; in_stock: number; free_shipping: number };
+  const facets = await rest<Facets>("rpc/search_facets", { method: "POST", json: {} });
+  const total = async (args: Record<string, unknown>) =>
+    Number((await rest<{ total_count: number }[]>("rpc/search_products", { method: "POST", json: { ...args, p_limit: 1 } }))[0]?.total_count ?? 0);
+  const shown = async () => Number((await page.getByRole("status").first().innerText()).replace(/\D/g, ""));
+
+  await page.goto("/ro/cautare");
+  const group = page.getByRole("group", { name: "Disponibilitate" });
+  await expect(group.getByRole("checkbox", { name: /Doar în stoc/ })).toBeVisible();
+  // The labels show the facet counts.
+  await expect(group.getByText(/Doar în stoc/)).toContainText(String(facets.in_stock));
+  await expect(group.getByText(/Transport gratuit/)).toContainText(String(facets.free_shipping));
+
+  await group.getByRole("checkbox", { name: /Doar în stoc/ }).check();
+  await page.getByRole("button", { name: "Aplică filtrele" }).click();
+  await expect(page).toHaveURL(/in_stoc=1/);
+  expect(await shown()).toBe(facets.in_stock);
+  await expect(page.getByRole("group", { name: "Disponibilitate" }).getByRole("checkbox", { name: /Doar în stoc/ })).toBeChecked();
+
+  await page.goto("/ro/cautare?transport_gratuit=1");
+  expect(await shown()).toBe(facets.free_shipping);
+  await page.goto("/ro/cautare?in_stoc=1&transport_gratuit=1");
+  expect(await shown()).toBe(await total({ p_in_stock: true, p_free_shipping: true }));
+
+  // Shop + free shipping: the same offer must be free at that shop.
+  const shops = await rest<{ id: number }[]>("merchants?select=id&is_active=eq.true&order=id");
+  for (const s of shops) {
+    const expected = await total({ p_merchant_ids: [s.id], p_free_shipping: true });
+    await page.goto(`/ro/cautare?magazin=${s.id}&transport_gratuit=1`);
+    if (expected === 0) await expect(page.getByRole("heading", { name: "Nu am găsit produse" })).toBeVisible();
+    else expect(await shown()).toBe(expected);
+  }
+  // Anything but "1" is ignored; reset clears the filters.
+  await page.goto("/ro/cautare?in_stoc=da&transport_gratuit=0");
+  expect(await shown()).toBe(facets.total);
+  await page.goto("/ro/cautare?in_stoc=1");
+  await page.getByRole("link", { name: "Șterge filtrele" }).click();
+  await expect(page).not.toHaveURL(/in_stoc/);
+});

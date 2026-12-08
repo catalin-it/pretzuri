@@ -97,7 +97,10 @@
     "pagination": "Pagini",
     "prev": "Înapoi",
     "next": "Înainte",
-    "pageN": "Pagina {n}"
+    "pageN": "Pagina {n}",
+    "availability": "Disponibilitate",
+    "inStockOnly": "Doar în stoc",
+    "freeShippingOnly": "Transport gratuit"
   },
   "Compare": {
     "toggle": "Compară",

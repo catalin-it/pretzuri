@@ -1994,6 +1994,8 @@ export type Database = {
         Args: {
           p_brand_ids?: number[]
           p_category_path?: string
+          p_free_shipping?: boolean
+          p_in_stock?: boolean
           p_limit?: number
           p_merchant_ids?: number[]
           p_offset?: number

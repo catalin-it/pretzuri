@@ -52,6 +52,9 @@ export type Facets = {
   price: { min: number | null; max: number | null };
   brands: { id: number; name: string; count: number }[];
   merchants: { id: number; name: string; count: number }[];
+  /** Products of the unfiltered set with an offer in stock / with free shipping. */
+  inStock: number;
+  freeShipping: number;
   specs: Record<string, { value: Json; count: number }[]>;
 };
 
@@ -78,6 +81,8 @@ export const searchListing = cache(
         total: Number(f.total ?? 0),
         price: { min: f.price?.min ?? null, max: f.price?.max ?? null },
         brands: f.brands ?? [],
+        inStock: Number((f as { in_stock?: number }).in_stock ?? 0),
+        freeShipping: Number((f as { free_shipping?: number }).free_shipping ?? 0),
         merchants: f.merchants ?? [],
         specs: f.specs ?? {},
       },

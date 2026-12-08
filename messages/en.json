@@ -97,7 +97,10 @@
     "pagination": "Pages",
     "prev": "Previous",
     "next": "Next",
-    "pageN": "Page {n}"
+    "pageN": "Page {n}",
+    "availability": "Availability",
+    "inStockOnly": "In stock only",
+    "freeShippingOnly": "Free shipping"
   },
   "Compare": {
     "toggle": "Compare",
