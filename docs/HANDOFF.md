@@ -34,7 +34,8 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   min/avg/max; PWA install button; out-of-range listing pages redirect to page 1; client i18n payload trimmed
   (0.7.1); one-click unsubscribe from alert emails without sign-in (0.8.0, RFC 8058); search with word prefixes
   and typo fallback (0.9.0); mobile header, skip link (0.9.1-0.9.2); DSA emails to reporters and authors (0.10.0).
-- Tests: 173 unit (`npm test`); full E2E suite 112 passed / 2 data-dependent skips on 0.13.0, specs 03, 04, 05, 06, 08, 09, 13 green on 0.15.0, 06, 07, 10 green on 0.16.0, 03, 05 green on 0.16.1, 05, 06 green on 0.16.2, 04, 05 green on 0.16.3, 09 green on 0.17.0, 03, 04, 09 green on 0.18.0, 05, 08 green on 0.18.1, 03, 14 green on 0.18.2 (
+- Tests: 173 unit (`npm test`); full E2E suite (specs 01-14) 129 passed / 2 data-dependent skips (home price drops: no
+  recent drops on DEV) on 0.18.2 (
   `bash infra/nas/e2e.sh dev`, removes its image afterwards). axe-core is MPL-2.0: not allowed (rule 13).
 
 ## 2. Work loop (repeat forever)
@@ -99,13 +100,22 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   mapping suggestions, matching thresholds, import reports) and do **not** invent "real" offers.
 
 ## 5. Idea backlog (pick, implement on DEV, log in ROADMAP)
-"Price dropped" badges and a "deals today" page (Omnibus-correct:
-reductions only against the 30-day lowest price); merchant pages with delivery info; better search
-(synonyms done 0.18.0, search suggestions); sitemap index (done 0.16.1); compare
-improvements (spec table, highlight differences); accessibility audit (keyboard, contrast; done 0.18.2 without axe); performance budget
-(Lighthouse, image sizes, caching headers; done 0.16.3); offline product page (declined: DECISIONS "Review against
-  the full spec"); alert digest email;
-category landing SEO texts; JSON-LD checks (done 0.18.1); admin import dashboards (done 0.17.0).
+Done in 0.11-0.18 (see ROADMAP): price drops page, merchant delivery info, search suggestions + synonyms, sitemap
+index, compare differences, accessibility (keyboard, contrast, without axe), performance budget, alert digest email,
+category summary text, JSON-LD, admin feed health. Declined: offline product page (DECISIONS "Review against the full
+spec").
+
+Next ideas (small first):
+- Zero-result searches for admins: count normalized queries that found nothing (no user/IP/session data, aggregated
+  per day, 90-day retention) so synonyms can be added where people actually search; check GDPR wording first.
+- Phrase synonyms ("masina de spalat" = "masina spalat rufe"), on top of the single-word groups.
+- Listing filters: "in stock only" and "free shipping".
+- Merchant page: the shop's products (paginated listing filtered by merchant).
+- "Similar products" on the product page (same category, close title), never mixed with offers.
+- Price alert variants: "any drop" and "back in stock" (Omnibus-neutral wording).
+- Admin notification (email) when feed health turns red (failed/late), reusing notification_outbox.
+- Web Share button on product pages (no third-party scripts).
+- Before CPC: the `register_click` p_is_bot fix (§7, needs a decision on a server-only credential).
 
 ## 6. Guardrails (stop and ask me only for these)
 - Anything on PROD, anything that costs money, or any new external service.
