@@ -18,6 +18,9 @@ import { ProductCard } from "./product-card";
 import { getFavoriteIds } from "@/lib/account/queries";
 import { AutoSubmitSelect } from "./auto-submit-select";
 
+/** Cards in the first viewport (one row on desktop, two on phones): their images are not lazy-loaded. */
+const ABOVE_FOLD_CARDS = 4;
+
 type Props = {
   params: ListingParams;
   items: ListingItem[];
@@ -166,8 +169,13 @@ export async function ListingView({ params, items, total, facets, basePath, defa
           </div>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {items.map((item) => (
-              <ProductCard key={item.id} item={item} favorite={favorites ? favorites.has(Number(item.id)) : null} />
+            {items.map((item, i) => (
+              <ProductCard
+                key={item.id}
+                item={item}
+                favorite={favorites ? favorites.has(Number(item.id)) : null}
+                aboveFold={i < ABOVE_FOLD_CARDS}
+              />
             ))}
           </ul>
         )}

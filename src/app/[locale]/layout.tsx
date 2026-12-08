@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { preconnect } from "react-dom";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { pickClientMessages } from "@/i18n/client-messages";
@@ -11,6 +12,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { CompareBar } from "@/components/compare/compare-bar";
+import { storageOrigin } from "@/lib/storage";
 import "../globals.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -51,6 +53,9 @@ export default async function LocaleLayout({
   // Only the namespaces client components use (the full catalog is ~60 KB per page).
   const messages = pickClientMessages(await getMessages());
   const t = await getTranslations("Header");
+  // Product images come from the Storage API host: open the connection early (the product image is the LCP).
+  const imageOrigin = storageOrigin();
+  if (imageOrigin) preconnect(imageOrigin);
 
   return (
     <html lang={locale} className="h-full antialiased">

@@ -167,6 +167,35 @@ test("price chart, table toggle, headline price range, JSON-LD", async ({ page, 
   expect(html).toMatch(/noindex/); // DEV
 });
 
+test("image loading: product image is high priority, first listing cards eager, the rest lazy, preconnect", async ({ page, request }) => {
+  const [p] = await rest<{ slug: string }[]>("products?select=slug&image_path=not.is.null&offer_count=gt.0&limit=1");
+  test.skip(!p, "no product with an image on DEV");
+  // React sends preconnect() as an HTTP Link header.
+  const res = await request.get(`/ro/p/${p.slug}`);
+  expect(res.headersArray().filter((h) => h.name.toLowerCase() === "link").map((h) => h.value).join(", ")).toMatch(
+    /<https:\/\/api[^>]*>; rel=preconnect/,
+  );
+  await page.goto(`/ro/p/${p.slug}`);
+  const main = page.locator("main img").first();
+  await expect(main).toHaveAttribute("fetchpriority", "high");
+  await expect(main).toHaveAttribute("loading", "eager");
+
+  // Card position decides (cards without an image show a placeholder instead of <img>).
+  await page.goto("/ro/c/it-electronice");
+  const cards = page.locator("main ul.grid > li");
+  const n = await cards.count();
+  test.skip(n < 5, "fewer than 5 listing cards");
+  let checked = 0;
+  for (let i = 0; i < n; i++) {
+    const img = cards.nth(i).locator("img");
+    if ((await img.count()) === 0) continue;
+    await expect(img, `card ${i}`).toHaveAttribute("loading", i < 4 ? "eager" : "lazy");
+    expect(await img.getAttribute("fetchpriority"), `card ${i}`).toBeNull();
+    checked++;
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 test("english product page", async ({ page }) => {
   await page.goto(`/en/p/${slug}`);
   await expect(page.getByTestId("offer").first()).toContainText("shipping cost not specified");

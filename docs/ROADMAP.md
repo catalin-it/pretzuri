@@ -111,6 +111,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   message per user; push immediate (migration 0044, alerts-dispatch) (0.16.0)
 - [x] 1000-row API cap audit: GDPR export (favorites, view history, reports) and price history read in pages
   (`fetchAllRows`); admin lists are paginated or small, the worker uses SQL directly (0.16.2)
+- [x] Performance pass: product image high priority (LCP), first 4 listing cards eager, preconnect to the Storage
+  host; measured budget in DECISIONS "Performance budget" (0.16.3)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

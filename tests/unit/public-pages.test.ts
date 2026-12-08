@@ -7,7 +7,7 @@ import { omnibusDisplay } from "@/lib/product/omnibus";
 import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
 import { isBotUserAgent, normalizeSource, parseOfferId, safeDestination } from "@/lib/go/redirect";
 import { lowestIndexes, parseCompareSlugs, toggleCompare, unionSpecKeys, valuesDiffer } from "@/lib/compare/slugs";
-import { productImageUrl, specText } from "@/lib/storage";
+import { productImageUrl, specText, storageOrigin } from "@/lib/storage";
 import { installMode } from "@/lib/pwa/install";
 
 describe("listing params", () => {
@@ -178,6 +178,9 @@ describe("compare + storage helpers", () => {
     expect(productImageUrl("ab/c d.webp")).toBe("https://api.example.ro/storage/v1/object/public/product-images/ab/c%20d.webp");
     expect(productImageUrl("https://shop.ro/x.jpg")).toBeNull();
     expect(productImageUrl(null)).toBeNull();
+    expect(storageOrigin()).toBe("https://api.example.ro");
+    expect(storageOrigin("not a url")).toBeNull();
+    expect(storageOrigin("")).toBeNull();
     expect(specText(["a", 2, true])).toBe("a, 2, true");
   });
 });

@@ -352,3 +352,14 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   a partial list). Not changed: price alerts (DB cap 100), the account lists (favorites 500, history 200 newest: UI
   views; the export is complete), admin lists (paginated or capped on purpose), `category_tree` (~100 rows), the
   feed worker (direct SQL, no PostgREST).
+
+## Performance budget (2026-12-08, agent; review welcome)
+- Measured on DEV 0.16.2 (demo catalog): HTML 13-16 KB gzip per page (55-65 KB raw; dynamic, `no-store` because
+  prices must be fresh and the CSP nonce is per request); JS ~245 KB gzip for all chunks of home + product;
+  `/_next/static` is `public, max-age=31536000, immutable`; product images are WebP from Storage (~3 KB,
+  `max-age=31536000`, paths are content-hashed). Budget to keep: HTML <= 30 KB gzip, JS <= 300 KB gzip per page.
+- Fixed: the product page's main image (the LCP element) was `loading="lazy"`; now eager with
+  `fetchpriority="high"`. The first 4 cards of a listing load eagerly (no high priority, so they do not compete).
+  The layout calls React `preconnect()` for the Storage origin, which React sends as an HTTP `Link: rel=preconnect`
+  header.
+- Not done: next/image (needs remotePatterns per environment; images are already resized WebP at import).

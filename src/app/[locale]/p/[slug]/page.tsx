@@ -121,7 +121,7 @@ export default async function ProductPage({ params }: Props) {
     <article className="flex flex-col gap-6">
       <Breadcrumb items={crumbs} locale={locale} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,20rem)_1fr]">
-        <ProductImage src={image} alt={product.title} size={320} />
+        <ProductImage src={image} alt={product.title} size={320} priority="high" />
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl font-bold">{product.title}</h1>
           {brand ? <p className="text-muted">{t("brand", { brand: brand.name })}</p> : null}

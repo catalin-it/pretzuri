@@ -11,6 +11,15 @@ export function productImageUrl(imagePath: string | null | undefined): string | 
   return `${base}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/${path}`;
 }
 
+/** Origin of the Storage host (for preconnect), or null when not configured. */
+export function storageOrigin(base = process.env.NEXT_PUBLIC_SUPABASE_URL): string | null {
+  try {
+    return base ? new URL(base).origin : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Spec values are jsonb (string, number, boolean, array): shown as text. */
 export function specText(v: unknown): string {
   if (v === null || v === undefined) return "";

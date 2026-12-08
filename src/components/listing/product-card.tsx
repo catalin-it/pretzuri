@@ -9,13 +9,22 @@ import { CompareToggle } from "@/components/compare/compare-toggle";
 import { FavoriteButton } from "@/components/account/favorite-button";
 
 /** `favorite`: null when signed out (the toggle then links to the sign-in page). */
-export async function ProductCard({ item, favorite = null }: { item: ListingItem; favorite?: boolean | null }) {
+/** `aboveFold`: the first cards of a listing load their image eagerly (they are in the first viewport). */
+export async function ProductCard({
+  item,
+  favorite = null,
+  aboveFold = false,
+}: {
+  item: ListingItem;
+  favorite?: boolean | null;
+  aboveFold?: boolean;
+}) {
   const [t, locale] = await Promise.all([getTranslations("Listing"), getLocale() as Promise<Locale>]);
   const min = item.min_price === null ? null : Number(item.min_price);
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface-raised p-3">
       <Link href={`/p/${item.slug}`} className="flex flex-col gap-2 hover:underline">
-        <ProductImage src={productImageUrl(item.image_path)} alt={item.title} size={160} />
+        <ProductImage src={productImageUrl(item.image_path)} alt={item.title} size={160} priority={aboveFold ? "eager" : undefined} />
         <span className="line-clamp-3 font-semibold">{item.title}</span>
       </Link>
       {item.brand_name ? <span className="text-sm text-muted">{item.brand_name}</span> : null}
