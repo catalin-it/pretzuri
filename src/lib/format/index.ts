@@ -39,3 +39,17 @@ export function dropPercent(from: number, to: number): number {
   if (!(from > 0) || !(to < from)) return 0;
   return Math.floor(((from - to) / from) * 100);
 }
+
+/** Date and time, e.g. ro: "24.11.2026, 14:05", en: "24/11/2026, 14:05". Romania's time zone, 24-hour clock. */
+export function formatDateTime(value: Date | string, locale: Locale): string {
+  const d = typeof value === "string" ? new Date(value) : value;
+  return new Intl.DateTimeFormat(BCP47[locale], {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Europe/Bucharest",
+  }).format(d);
+}

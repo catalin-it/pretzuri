@@ -41,7 +41,8 @@ export default async function DropsPage({ params, searchParams }: Props) {
     redirect({ href: "/reduceri" + dropsQueryString({ ...p, page: pages }), locale });
   }
   const href = (over: Partial<DropsParams>) => `/reduceri${dropsQueryString({ ...p, ...over })}`;
-  const cats = tree.filter((c) => c.depth <= 1);
+  // Top two levels, plus the selected category when it is deeper (e.g. arriving from a category page's link).
+  const cats = tree.filter((c) => c.depth <= 1 || c.path === p.category);
 
   return (
     <div className="flex flex-col gap-4">

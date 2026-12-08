@@ -31,7 +31,8 @@ import {
 } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { isProductSlug } from "@/lib/compare/slugs";
-import { formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice } from "@/lib/format";
+import { latestOfferCheck } from "@/lib/product/freshness";
 import { dailyMinSeries, daysSince } from "@/lib/product/price-chart";
 import { localeAlternates } from "@/lib/seo";
 import { productImageUrl, specText } from "@/lib/storage";
@@ -98,6 +99,7 @@ export default async function ProductPage({ params }: Props) {
   }
   crumbs.push({ href: `/p/${product.slug}`, label: product.title });
 
+  const checkedAt = latestOfferCheck(offers);
   const now = new Date();
   const series = dailyMinSeries(
     history.map((h) => ({ offer_id: h.offer_id, price: Number(h.price), recorded_at: h.recorded_at })),
@@ -192,6 +194,11 @@ export default async function ProductPage({ params }: Props) {
           </Link>
         </p>
         <OffersList offers={offers} />
+        {checkedAt ? (
+          <p className="text-sm text-muted" data-testid="offers-checked">
+            {t("offersChecked", { date: formatDateTime(checkedAt, locale as Locale) })}
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="history-h" className="flex flex-col gap-3">

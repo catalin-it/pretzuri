@@ -5,7 +5,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ListingView } from "@/components/listing/listing-view";
-import { type CategoryNode, getCategoryTree, pathPrefixes, searchListing } from "@/lib/catalog/queries";
+import { type CategoryNode, getCategoryTree, getPriceDrops, pathPrefixes, searchListing } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { hasFilters, outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
@@ -59,7 +59,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const children = tree.filter((c) => c.parent_id === node.id && Number(c.product_count) > 0);
 
   const listing = parseListingParams(sp, "offers");
-  const data = await searchListing(listing, path);
+  // Drops count: one row is enough (total_count comes with it); the link only shows when there is something to see.
+  const [data, drops] = await Promise.all([searchListing(listing, path), getPriceDrops(path, "newest", 1, 1)]);
   const fix = outOfRangePage(listing, data.total, data.items.length);
   if (fix !== null) redirect({ href: `/c/${path}` + toQueryString({ ...listing, page: fix }, "offers"), locale });
 
@@ -81,6 +82,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 max: formatPrice(Number(data.facets.price.max), locale as Locale),
               })}`
             : ""}
+        </p>
+      ) : null}
+      {drops.total > 0 ? (
+        <p className="text-sm">
+          <Link href={`/reduceri?categorie=${encodeURIComponent(path)}`} className="underline" data-testid="category-drops">
+            {t("dropsLink", { count: drops.total, name: categoryName(node, locale) })}
+          </Link>
         </p>
       ) : null}
       {children.length > 0 ? (

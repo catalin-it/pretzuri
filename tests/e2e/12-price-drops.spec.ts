@@ -175,3 +175,15 @@ test("Atom feed of /reduceri: same reductions and Omnibus wording, linked from t
   await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", /\/ro\/reduceri\/atom\.xml$/);
   await expect(page.getByRole("link", { name: /Urmărește reducerile/ })).toHaveAttribute("href", "/ro/reduceri/atom.xml");
 });
+
+test("category page links to its price drops; the drops page keeps that category selected", async ({ page }) => {
+  await page.goto(`/ro/c/${CAT}`);
+  const link = page.getByTestId("category-drops");
+  await expect(link).toHaveText(`2 reduceri de preț în E2E Reduceri ${RUN}`);
+  await link.click();
+  await expect(page).toHaveURL((u) => u.pathname === "/ro/reduceri" && u.search === `?categorie=${CAT}`);
+  await expect(page.getByLabel("Categorie")).toHaveValue(CAT);
+  await expect(mine(page)).toHaveCount(2);
+  await page.goto(`/en/c/${CAT}`);
+  await expect(page.getByTestId("category-drops")).toHaveText(`2 price drops in E2E Drops ${RUN}`);
+});

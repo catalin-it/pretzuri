@@ -123,7 +123,8 @@
     "subcategories": "Subcategories",
     "descriptionCount": "Compare prices for {count, plural, one {# product} other {# products}} in {name} from Romanian online shops: price history and alerts.",
     "intro": "Compare prices for {count, plural, one {# product} other {# products}} in {name} from {shops, plural, one {# shop} other {# shops}}.",
-    "priceRange": "Prices from {min} to {max}."
+    "priceRange": "Prices from {min} to {max}.",
+    "dropsLink": "{count, plural, one {# price drop} other {# price drops}} in {name}"
   },
   "Offers": {
     "none": "There are currently no active offers for this product.",
@@ -197,7 +198,8 @@
     "specsTitle": "Specifications",
     "descriptionTitle": "Description",
     "accountsHint": "Favorites and price alerts need a free account.",
-    "similarTitle": "Similar products"
+    "similarTitle": "Similar products",
+    "offersChecked": "Offers last updated from the shops' feeds on {date}. The final price is the one on the shop's site."
   },
   "ComparePage": {
     "title": "Product comparison",

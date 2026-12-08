@@ -237,6 +237,20 @@ test("english product page", async ({ page }) => {
   await expect(page.getByTestId("offer").first()).toContainText(/Lowest price in the last 30 days/i);
 });
 
+test("offers freshness: the latest feed confirmation among active offers, in Romania's time", async ({ page }) => {
+  const rows = await rest<{ last_seen_at: string }[]>(
+    `offers?select=last_seen_at&product_id=eq.${created.productId}&is_active=eq.true&order=last_seen_at.desc&limit=1`,
+  );
+  const fmt = (l: string) =>
+    new Intl.DateTimeFormat(l, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Bucharest" }).format(
+      new Date(rows[0].last_seen_at),
+    );
+  await page.goto(`/ro/p/${slug}`);
+  await expect(page.getByTestId("offers-checked")).toHaveText(`Ofertele au fost actualizate ultima dată din feedurile magazinelor la ${fmt("ro-RO")}. Prețul final îl vezi pe site-ul magazinului.`);
+  await page.goto(`/en/p/${slug}`);
+  await expect(page.getByTestId("offers-checked")).toContainText(`on ${fmt("en-GB")}.`);
+});
+
 test("share button: Web Share API with the canonical URL; copy-link fallback with a status message", async ({ page }) => {
   // 1) Web Share available: called with the title and canonical URL, nothing is copied.
   await page.addInitScript(() => {

@@ -545,3 +545,11 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   GTIN+MPN, a list per issue (most offers first, 100 max) and active offers without a shipping cost per shop.
   RPCs `admin_quality_counts`, `admin_quality_products`, `admin_quality_shipping` (0055): security invoker plus an
   explicit `is_admin()` check, revoked from anon. The shipping report counts only visitor-visible offers (active shop, active product; 0056). Read-only: fixing stays in feeds, mapping and product editing.
+
+## Offers freshness and category drops link (2026-12-08, agent; review welcome)
+- Product page, under the offers: "Offers last updated from the shops' feeds on <date, time>" = the latest
+  `last_seen_at` among the active offers (set by every import that still contains the offer), Romania time, 24-hour
+  clock (`formatDateTime`). It adds that the final price is the one on the shop's site (we are a comparator).
+  The latest, not the oldest: one line stays readable; feed health (admin) covers stale feeds.
+- Category page: "N price drops in <category>" links to `/reduceri?categorie=<path>` (whole subtree, same RPC) only
+  when N > 0 (one extra `price_drops` call with limit 1). The drops page dropdown keeps a deeper selected category.

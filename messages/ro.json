@@ -123,7 +123,8 @@
     "subcategories": "Subcategorii",
     "descriptionCount": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} din {name}, din magazinele online din România: istoric de preț și alerte.",
     "intro": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} din {name}, de la {shops, plural, one {# magazin} few {# magazine} other {# de magazine}}.",
-    "priceRange": "Prețuri între {min} și {max}."
+    "priceRange": "Prețuri între {min} și {max}.",
+    "dropsLink": "{count, plural, one {# reducere de preț} few {# reduceri de preț} other {# de reduceri de preț}} în {name}"
   },
   "Offers": {
     "none": "Momentan nu există oferte active pentru acest produs.",
@@ -197,7 +198,8 @@
     "specsTitle": "Specificații",
     "descriptionTitle": "Descriere",
     "accountsHint": "Favoritele și alertele de preț necesită un cont gratuit.",
-    "similarTitle": "Produse similare"
+    "similarTitle": "Produse similare",
+    "offersChecked": "Ofertele au fost actualizate ultima dată din feedurile magazinelor la {date}. Prețul final îl vezi pe site-ul magazinului."
   },
   "ComparePage": {
     "title": "Comparație produse",
