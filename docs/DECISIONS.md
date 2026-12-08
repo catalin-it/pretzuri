@@ -506,3 +506,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   ultimele 30 de zile: …"). Entry id = offer + price period start, so a new drop of the same offer is a new entry.
 - Plain product links (no tracking parameters), no images, no personal data; linked from the page head
   (`rel="alternate"`) and with a visible link. Rendered per request, cached 15 min by clients (`Cache-Control`).
+
+## Recently viewed on the home page (2026-12-08, agent; review welcome)
+- Signed-in users see their last 8 viewed products ("Văzute recent") above the categories, from `view_history` (same
+  data, purpose and 90-day retention as the account history page, covered by the privacy policy); nothing for
+  signed-out visitors, nothing stored for them. Clearing the history removes the section.
+- Backlog note: "shop rating next to each offer" was already in place (offers list shows rating + count and links to
+  the shop; rating is the documented second tie-breaker in "Ranking", described on "Cum ordonăm").

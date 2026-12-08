@@ -3,6 +3,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { DropCard } from "@/components/product/drop-card";
+import { ProductImage } from "@/components/product/product-image";
+import { getRecentViews } from "@/lib/account/queries";
+import { formatPrice } from "@/lib/format";
+import { productImageUrl } from "@/lib/storage";
 import { getCategoryTree, getPriceDrops } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { localeAlternates } from "@/lib/seo";
@@ -22,7 +26,11 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
   const loc = locale as Locale;
   const t = await getTranslations("Home");
-  const [tree, drops] = await Promise.all([getCategoryTree(), getPriceDrops(null, "newest", 1, 8)]);
+  const [tree, drops, recent] = await Promise.all([
+    getCategoryTree(),
+    getPriceDrops(null, "newest", 1, 8),
+    getRecentViews(8), // signed-in users only (view history, 90 days); [] otherwise
+  ]);
   const roots = tree.filter((c) => c.depth === 0);
 
   return (
@@ -31,6 +39,35 @@ export default async function HomePage({ params }: Props) {
         <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="max-w-2xl text-lg text-muted">{t("intro")}</p>
       </section>
+
+      {recent.length > 0 ? (
+        <section aria-labelledby="recent-h" className="flex flex-col gap-3" data-testid="recent-views">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="recent-h" className="text-xl font-bold">
+              {t("recentTitle")}
+            </h2>
+            <Link href="/cont/istoric" className="text-sm underline">
+              {t("recentAll")}
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {recent.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/p/${p.slug}`}
+                  className="flex h-full flex-col gap-1 rounded-xl border border-border-subtle bg-surface-raised p-2 hover:border-accent"
+                >
+                  <ProductImage src={productImageUrl(p.image_path)} alt="" size={96} />
+                  <span className="line-clamp-2 text-sm font-medium">{p.title}</span>
+                  {p.min_price !== null ? (
+                    <span className="text-sm font-bold">{formatPrice(Number(p.min_price), loc)}</span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="cats-h" className="flex flex-col gap-3">
         <h2 id="cats-h" className="text-xl font-bold">

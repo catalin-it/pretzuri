@@ -127,6 +127,22 @@ export async function getHistory() {
     .filter((r): r is { viewed_at: string; product: UserProduct } => !!r.product);
 }
 
+/** The signed-in user's most recently viewed products (home page), newest first; [] when signed out. */
+export async function getRecentViews(limit = 8): Promise<UserProduct[]> {
+  const user = await getSessionUser();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("view_history")
+    .select(`viewed_at, ${PRODUCT}`)
+    .eq("user_id", user.id)
+    .order("viewed_at", { ascending: false })
+    .limit(limit);
+  return (data ?? [])
+    .map((r) => one(r.product as unknown as UserProduct | UserProduct[] | null))
+    .filter((p): p is UserProduct => !!p);
+}
+
 export async function getAlerts() {
   const user = await getSessionUser();
   if (!user) return [];

@@ -40,7 +40,9 @@
     "lowestPartial": "Lowest price in the last {days, plural, one {# day} other {# days}} (since we track this offer): {price}",
     "totalProducts": "{count, plural, =0 {No products yet} one {# product compared} other {# products compared}}",
     "howWeRank": "How we rank offers",
-    "allDrops": "All price drops"
+    "allDrops": "All price drops",
+    "recentTitle": "Recently viewed",
+    "recentAll": "Full history"
   },
   "Footer": {
     "disclosure": "Pretzuri does not sell products. Some links are affiliate links: we may earn a commission if you buy, at no extra cost to you. Commissions do not affect the order of offers.",

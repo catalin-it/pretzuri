@@ -231,15 +231,25 @@ test("favorites and history: product page, listing card, account pages, clear", 
   await expect
     .poll(async () => (await rest<unknown[]>(`view_history?select=product_id&user_id=eq.${u.id}`)).length)
     .toBeGreaterThanOrEqual(1);
-  await page.goto("/ro/cont/istoric");
+  // The home page shows it under "Văzute recent" (signed-in users only), linking to the full history.
+  await page.goto("/ro");
+  const recent = page.getByTestId("recent-views");
+  await expect(recent.getByRole("heading", { name: "Văzute recent" })).toBeVisible();
+  await expect(recent.getByRole("link", { name: title })).toHaveAttribute("href", `/ro/p/${sampleSlug}`);
+  await recent.getByRole("link", { name: "Tot istoricul" }).click();
+  await expect(page).toHaveURL(/\/ro\/cont\/istoric$/);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Șterge tot istoricul" }).click();
   await expect(page.getByText("Nu ai vizualizat încă niciun produs.")).toBeVisible();
   expect((await rest<unknown[]>(`view_history?select=product_id&user_id=eq.${u.id}`)).length).toBe(0);
+  await page.goto("/ro");
+  await expect(page.getByTestId("recent-views")).toHaveCount(0); // cleared history: no section
 
   // A signed-out visitor is sent to sign-in when favoriting.
   await signOut(page);
+  await page.goto("/ro");
+  await expect(page.getByTestId("recent-views")).toHaveCount(0); // never for signed-out visitors
   await page.goto(`/ro/p/${sampleSlug}`);
   await expect(page.getByRole("link", { name: /favorit/i }).first()).toHaveAttribute("href", /autentificare/);
 });

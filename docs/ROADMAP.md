@@ -132,6 +132,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Phrase synonyms (2-4 word terms, longest match in the query, results only grow; migration 0050) (0.25.0)
 - [x] Price alert variants: "any drop" (1 leu and 1 % below the reference, moving reference) and "back in stock" (one-shot); Omnibus-neutral texts (migration 0051) (0.26.0)
 - [x] Atom feed of the price drops page (`/[locale]/reduceri/atom.xml`, newest 50, same Omnibus wording, linked from the page) (0.27.0)
+- [x] Recently viewed products on the home page for signed-in users (last 8 from view_history) (0.28.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

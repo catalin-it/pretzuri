@@ -40,7 +40,9 @@
     "lowestPartial": "Cel mai mic preț din ultimele {days, plural, one {# zi} few {# zile} other {# de zile}} (de când urmărim oferta): {price}",
     "totalProducts": "{count, plural, =0 {Încă nu avem produse} one {# produs comparat} few {# produse comparate} other {# de produse comparate}}",
     "howWeRank": "Cum ordonăm ofertele",
-    "allDrops": "Toate reducerile"
+    "allDrops": "Toate reducerile",
+    "recentTitle": "Văzute recent",
+    "recentAll": "Tot istoricul"
   },
   "Footer": {
     "disclosure": "Pretzuri nu vinde produse. Unele linkuri sunt linkuri afiliate: putem primi un comision dacă cumperi, fără cost suplimentar pentru tine. Comisioanele nu influențează ordinea ofertelor.",

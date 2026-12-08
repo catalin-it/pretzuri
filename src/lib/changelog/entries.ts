@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.28.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Signed in, the home page shows the products you viewed recently, with a link to your full history."],
+      ro: ["Când ești autentificat, prima pagină arată produsele văzute recent, cu link spre tot istoricul."],
+    },
+  },
+  {
     version: "0.27.0",
     date: "2026-12-08",
     items: {
