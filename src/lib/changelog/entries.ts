@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.18.1",
+    date: "2026-12-08",
+    items: {
+      en: ["Shop pages show a breadcrumb trail; search engines get more accurate product price data."],
+      ro: ["Paginile de magazin afișează calea de navigare; motoarele de căutare primesc date de preț mai exacte despre produse."],
+    },
+  },
+  {
     version: "0.18.0",
     date: "2026-12-08",
     items: {

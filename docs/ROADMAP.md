@@ -117,6 +117,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   invalid/unmapped, success rate, rows trend sparkline; problems first) and on /admin/feeds/[id] (0.17.0)
 - [x] Search synonyms: admin-editable groups (`/admin/synonyms`, migration 0045) expand query words in the prefix
   path of search; starter groups for phones, TVs, laptops, headphones, printers, speakers, watches (0.18.0)
+- [x] JSON-LD check: Product only with active offers, AggregateOffer from item prices (no shipping), gtin format
+  check; BreadcrumbList + visible breadcrumb on merchant pages (0.18.1)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

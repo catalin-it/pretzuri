@@ -155,6 +155,27 @@ test("price chart, table toggle, headline price range, JSON-LD", async ({ page, 
   expect(product.url).toContain(`/ro/p/${slug}`);
   expect(product.description).toBe("Fixture text </script><b>bold</b>"); // parsed back intact
   expect(html).not.toContain("Fixture text </script>"); // "<" escaped inside the script element
+  const ld = async (path: string) =>
+    [...(await (await request.get(path)).text()).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(
+      (m) => JSON.parse(m[1]),
+    );
+  // Without offers: breadcrumb only, never a Product item lacking offers (invalid for Google).
+  const bare = `e2e-bare-${RUN}`;
+  const [bp] = await rest<Row[]>("products", { method: "POST", json: { slug: bare, title: `E2E Bare ${RUN}` } });
+  try {
+    const bareLd = await ld(`/ro/p/${bare}`);
+    expect(bareLd.map((b) => b["@type"])).toEqual(["BreadcrumbList"]);
+  } finally {
+    await rest(`products?id=eq.${bp.id}`, { method: "DELETE" });
+  }
+  // Merchant page: visible breadcrumb + BreadcrumbList ending at the shop.
+  const [m] = await rest<{ slug: string; name: string }[]>(`merchants?select=slug,name&id=eq.${created.merchants[0]}`);
+  const crumbs = (await ld(`/ro/magazin/${m.slug}`)).find((b) => b["@type"] === "BreadcrumbList");
+  expect(crumbs.itemListElement.map((i: { position: number; name: string }) => [i.position, i.name])).toEqual([
+    [1, "Acasă"],
+    [2, m.name],
+  ]);
+  expect(crumbs.itemListElement[1].item).toMatch(new RegExp(`/ro/magazin/${m.slug}$`));
   const home = await (await request.get("/ro")).text();
   const site = [...home.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
     .map((m) => JSON.parse(m[1]))

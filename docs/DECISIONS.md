@@ -386,3 +386,15 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   casti/castile/headphones/headset*, imprimant*/printer*, boxa/boxe/difuzor*/speaker*, ceas/ceasuri/smartwatch*.
 - Synonyms change which products MATCH a search, equally for every shop; they never change offer ranking. The
   "Cum ordonăm" page (Listări și căutare) mentions them (P2B transparency).
+
+## JSON-LD (2026-12-08, agent; review welcome)
+- Checked every ld+json block on DEV (home, category, product, merchant). Product JSON-LD is built by
+  `productJsonLd` (`src/lib/product-jsonld.ts`): emitted only with active offers (Google's Product snippet needs
+  offers, review or aggregateRating; we have no product reviews); `AggregateOffer` low/high = item prices (schema.org
+  Offer.price excludes shipping; the visible offers list shows the item price), `priceCurrency` RON (other currencies
+  are rejected at import), `gtin` only when 8/12/13/14 digits; `mpn` is not emitted (we store only the normalized
+  form). The visible headline range keeps using totals with shipping (ranking basis).
+- Merchant pages get the visible breadcrumb + BreadcrumbList. No Organization JSON-LD for Pretzuri (the operator is a
+  private individual, no public identity yet) and no AggregateRating for shops (Google restricts review snippets for
+  organizations; to be checked against current Google docs before adding).
+  No SearchAction (Google retired the sitelinks search box in 2024).

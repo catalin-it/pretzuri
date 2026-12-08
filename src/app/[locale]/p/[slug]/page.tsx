@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Breadcrumb, type Crumb } from "@/components/ui/breadcrumb";
 import { JsonLd } from "@/components/seo/json-ld";
+import { productJsonLd } from "@/lib/product-jsonld";
 import { OffersList } from "@/components/product/offers-list";
 import { PriceHistory } from "@/components/product/price-history";
 import { ProductImage } from "@/components/product/product-image";
@@ -112,6 +113,15 @@ export default async function ProductPage({ params }: Props) {
   const low = totals.length ? Math.min(...totals) : null;
   const high = totals.length ? Math.max(...totals) : null;
   const url = `${SITE_URL}/${locale}/p/${product.slug}`;
+  const productLd = productJsonLd({
+    title: product.title,
+    url,
+    image,
+    description: product.description,
+    brand: brand?.name ?? null,
+    gtin: product.gtins?.[0] ?? null,
+    prices: offers.map((o) => Number(o.price)),
+  });
   const returnTo = `/${locale}/p/${product.slug}`;
   const alertCurrent = alertPrice(
     offers.map((o) => ({ totalPrice: Number(o.total_price ?? o.price), isActive: true, availability: o.availability })),
@@ -217,29 +227,7 @@ export default async function ProductPage({ params }: Props) {
         </section>
       ) : null}
 
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: product.title,
-          url,
-          ...(image ? { image } : {}),
-          ...(product.description ? { description: product.description.slice(0, 5000) } : {}),
-          ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
-          ...(product.gtins?.[0] ? { gtin: product.gtins[0] } : {}),
-          ...(low !== null && high !== null
-            ? {
-                offers: {
-                  "@type": "AggregateOffer",
-                  priceCurrency: "RON",
-                  lowPrice: low.toFixed(2),
-                  highPrice: high.toFixed(2),
-                  offerCount: offers.length,
-                },
-              }
-            : {}),
-        }}
-      />
+      {productLd ? <JsonLd data={productLd} /> : null}
     </article>
   );
 }

@@ -9,6 +9,7 @@ import { isProductSlug } from "@/lib/compare/slugs";
 import { formatDate, formatNumber, formatPrice } from "@/lib/format";
 import { safeDestination } from "@/lib/go/redirect";
 import { localeAlternates } from "@/lib/seo";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReportReview } from "@/components/reviews/report-review";
 import { getOwnReview, getReportedReviewIds } from "@/lib/account/queries";
@@ -52,6 +53,7 @@ export default async function MerchantPage({ params }: Props) {
 
   return (
     <article className="flex flex-col gap-6">
+      <Breadcrumb items={[{ href: `/magazin/${m.slug}`, label: m.name }]} locale={locale} />
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold">{m.name}</h1>
         {website ? (
