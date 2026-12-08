@@ -178,7 +178,8 @@
     "tableToggle": "Show data as a table",
     "tableCaption": "Changes of the lowest daily price",
     "date": "Date",
-    "lowestPrice": "Lowest price"
+    "lowestPrice": "Lowest price",
+    "downloadCsv": "Download the data for the period shown (CSV)"
   },
   "ProductPage": {
     "metaDescription": "{title}: from {price} in {count, plural, one {# shop} other {# shops}}. Price history and the lowest price of the last 30 days.",
@@ -775,7 +776,8 @@
       "maintenance": "Maintenance",
       "role_admin": "admin",
       "role_moderator": "moderator",
-      "synonyms": "Synonyms"
+      "synonyms": "Synonyms",
+      "clicks": "Clicks"
     },
     "flash": {
       "saved": "Saved.",
@@ -1144,6 +1146,25 @@
       "missesHits": "Searches",
       "missesDays": "Days",
       "missesLast": "Last day"
+    },
+    "clicks": {
+      "title": "Clicks to shops",
+      "intro": "Clicks on \"See offer\" (/go) per shop and day, for reconciliation with the affiliate networks. Numbers only: no IP, user or full user agent is stored. Clicks flagged as bots are counted separately.",
+      "period": "Period",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "total": "Clicks (no bots)",
+      "bots": "Bot clicks",
+      "shops": "Shops with clicks",
+      "perDay": "Clicks per day, all shops",
+      "perDayLabel": "Clicks per day from {from} to {to}: {values}",
+      "none": "No clicks in this period.",
+      "shop": "Shop",
+      "clicks": "Clicks",
+      "share": "Share",
+      "botsCol": "Bots",
+      "trend": "Per day",
+      "trendLabel": "Clicks per day at {shop}: {values}",
+      "note": "Finished days come from the daily totals; today (and a day not yet aggregated) from the raw clicks, kept 30 days."
     }
   },
   "LegalOperator": {

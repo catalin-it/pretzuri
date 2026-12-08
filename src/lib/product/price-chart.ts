@@ -105,6 +105,23 @@ export const PERIODS = [
   { key: "1y", days: 365 },
   { key: "all", days: null },
 ] as const;
+/**
+ * CSV of a daily series (the chart's line): machine-readable on purpose, the same in every language: ISO dates, a
+ * decimal point, no thousands separators. RFC 4180 line endings.
+ */
+export function seriesCsv(points: DailyPoint[]): string {
+  const lines = ["date,lowest_total_price_ron", ...points.map((p) => `${p.date},${p.min.toFixed(2)}`)];
+  return lines.join("\r\n") + "\r\n";
+}
+
+/** File name: pretzuri-<slug>-<from>_<to>.csv (slug limited to safe characters). */
+export function seriesCsvName(slug: string, points: DailyPoint[]): string {
+  const safe = slug.replace(/[^a-z0-9-]+/gi, "-").slice(0, 80) || "produs";
+  const from = points[0]?.date ?? "";
+  const to = points[points.length - 1]?.date ?? "";
+  return `pretzuri-${safe}${from ? `-${from}_${to}` : ""}.csv`;
+}
+
 export type PeriodKey = (typeof PERIODS)[number]["key"];
 
 /** The last `days` days of a daily series (the whole series when `days` is null). */

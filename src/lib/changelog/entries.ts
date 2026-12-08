@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.29.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Product pages: download the price history of the period shown as a CSV file."],
+      ro: ["Paginile de produs: poți descărca istoricul de preț al perioadei afișate ca fișier CSV."],
+    },
+  },
+  {
     version: "0.28.0",
     date: "2026-12-08",
     items: {

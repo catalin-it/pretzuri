@@ -198,7 +198,7 @@ export default async function ProductPage({ params }: Props) {
         <h2 id="history-h" className="text-xl font-bold">
           {t("historyTitle")}
         </h2>
-        <PriceHistory series={series} />
+        <PriceHistory series={series} slug={product.slug} />
       </section>
 
       {specs.length > 0 ? (

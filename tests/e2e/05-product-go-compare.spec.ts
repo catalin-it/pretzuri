@@ -139,6 +139,18 @@ test("price chart, table toggle, headline price range, JSON-LD", async ({ page, 
   const table = page.getByRole("table", { name: "Modificările celui mai mic preț pe zi" });
   await expect(table).toBeVisible();
   expect(await table.locator("tbody tr").count()).toBeGreaterThan(1);
+  // CSV of the period shown: the same daily minimums, machine-readable.
+  const [dl] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Descarcă datele perioadei afișate (CSV)" }).click(),
+  ]);
+  expect(dl.suggestedFilename()).toMatch(new RegExp(`^pretzuri-${slug}-\\d{4}-\\d{2}-\\d{2}_\\d{4}-\\d{2}-\\d{2}\\.csv$`));
+  const csv = await (await import("node:fs/promises")).readFile((await dl.path())!, "utf8");
+  const lines = csv.trim().split("\r\n");
+  expect(lines[0]).toBe("date,lowest_total_price_ron");
+  expect(lines.length).toBeGreaterThan(2);
+  for (const l of lines.slice(1)) expect(l).toMatch(/^\d{4}-\d{2}-\d{2},\d+\.\d{2}$/);
+  expect(lines[lines.length - 1]).toMatch(/,80\.00$/); // today's lowest total price
   await expect(page.locator("article p.text-lg")).toHaveText(/Între 80,00\s+lei și 100,00\s+lei \(7 oferte\)/);
 
   const html = await (await request.get(`/ro/p/${slug}`)).text();

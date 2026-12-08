@@ -513,3 +513,12 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   signed-out visitors, nothing stored for them. Clearing the history removes the section.
 - Backlog note: "shop rating next to each offer" was already in place (offers list shows rating + count and links to
   the shop; rating is the documented second tie-breaker in "Ranking", described on "Cum ordonăm").
+
+## Admin click stats and price history CSV (2026-12-08, agent; review welcome)
+- `/admin/clicks` (admins only): human and bot clicks per shop per day for 7, 30 or 90 days, share and a daily trend,
+  for reconciliation with the affiliate networks. `admin_click_stats` (0052, security invoker, admin RLS) reads
+  `click_daily` for rolled-up days and the raw clicks for days without any rollup row (today). Counts only.
+- `rollup_clicks` (0053) now re-aggregates the last 7 finished days (idempotent upsert), so a missed cron night is
+  filled in instead of being lost after the 30-day raw retention.
+- Price history CSV: built in the browser from the chart's series for the period shown (no request, no tracking);
+  columns `date,lowest_total_price_ron`, ISO dates and a decimal point in every language (machine-readable).

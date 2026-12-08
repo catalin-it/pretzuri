@@ -16,6 +16,7 @@ const SECTIONS = [
   "merchants",
   "categories",
   "synonyms",
+  "clicks",
   "matching",
   "reviews",
   "contact",

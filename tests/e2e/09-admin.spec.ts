@@ -82,7 +82,7 @@ test("access: anonymous and normal users get 404, an admin without TOTP is stepp
 });
 
 test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors", async () => {
-  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms"];
+  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms", "/clicks", "/clicks?zile=7"];
   for (const loc of ["ro", "en"]) {
     for (const p of paths) {
       const res = await page.goto(`/${loc}/admin${p}`);
@@ -568,4 +568,40 @@ test("users: list, search, grant and revoke admin (never your own)", async () =>
   // Every change is logged.
   const log = await rest<{ action: string }[]>(`moderation_log?select=action&actor_id=eq.${admin.user.id}&order=id`);
   expect(log.length).toBeGreaterThan(3);
+});
+
+test("clicks per shop: rolled-up days and today's raw clicks, bots apart, admin only", async () => {
+  const [m] = await rest<{ id: number }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-clicks-${RUN}`, name: `E2E ClickShop ${RUN}`, website: "https://shop.example" },
+  });
+  try {
+    const [p] = await rest<{ id: number }[]>("products", { method: "POST", json: { slug: `e2e-clicks-p-${RUN}`, title: `E2E Click ${RUN}` } });
+    const [o] = await rest<{ id: number }[]>("offers", {
+      method: "POST",
+      json: { merchant_id: m.id, product_id: p.id, external_id: `clk-${RUN}`, title: "x", url: "https://shop.example/x", price: 10 },
+    });
+    // Two days ago (rolled up) and today (raw): 4 + 3 human clicks, 2 bot clicks.
+    const day = (n: number) =>
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date(Date.now() - n * 86_400_000));
+    await rest("click_daily", { method: "POST", json: { day: day(2), offer_id: o.id, merchant_id: m.id, source: "product", clicks: 4, bot_clicks: 1 } });
+    await rest("clicks", {
+      method: "POST",
+      json: [false, false, false, true].map((is_bot) => ({ offer_id: o.id, merchant_id: m.id, product_id: p.id, source: "product", is_bot })),
+    });
+
+    await page.goto("/ro/admin/clicks");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clicuri către magazine");
+    const row = page.getByTestId("click-stats").getByRole("row").filter({ hasText: `E2E ClickShop ${RUN}` });
+    await expect(row.getByRole("cell").nth(0)).toHaveText("7"); // clicks
+    await expect(row.getByRole("cell").nth(2)).toHaveText("2"); // bots
+    await expect(row.getByRole("img")).toHaveAttribute("aria-label", /: (0, )*4, (0, )*3$/);
+    // 7 days still include both; the period links switch.
+    await page.getByRole("link", { name: "7 zile" }).click();
+    await expect(page).toHaveURL(/zile=7$/);
+    await expect(page.getByTestId("click-stats").getByRole("row").filter({ hasText: `E2E ClickShop ${RUN}` }).getByRole("cell").nth(0)).toHaveText("7");
+  } finally {
+    await rest(`products?slug=eq.e2e-clicks-p-${RUN}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
 });

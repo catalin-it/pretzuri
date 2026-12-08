@@ -10,6 +10,8 @@ import {
   PERIODS,
   changePoints,
   chartGeometry,
+  seriesCsv,
+  seriesCsvName,
   seriesStats,
   sliceSeries,
 } from "@/lib/product/price-chart";
@@ -21,7 +23,7 @@ const H = 180;
  * Lowest price per day (all shops) as an inline SVG step line with a period selector, low / high / average for the
  * selected period, a text summary and an accessible data table.
  */
-export function PriceHistory({ series }: { series: DailyPoint[] }) {
+export function PriceHistory({ series, slug }: { series: DailyPoint[]; slug: string }) {
   const t = useTranslations("PriceHistory");
   const locale = useLocale() as Locale;
   const [period, setPeriod] = useState<PeriodKey>("3m");
@@ -47,6 +49,17 @@ export function PriceHistory({ series }: { series: DailyPoint[] }) {
         })
       : t("empty");
   const changes = changePoints(slice);
+  // Download the period shown as CSV, built in the browser from the same series (no request, no tracking).
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([seriesCsv(slice)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = seriesCsvName(slug, slice);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <figure className="flex flex-col gap-3">
@@ -132,6 +145,11 @@ export function PriceHistory({ series }: { series: DailyPoint[] }) {
           </tbody>
         </table>
       </details>
+      {slice.length > 0 ? (
+        <button type="button" onClick={download} className="w-fit text-sm underline">
+          {t("downloadCsv")}
+        </button>
+      ) : null}
     </figure>
   );
 }

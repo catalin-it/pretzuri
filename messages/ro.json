@@ -178,7 +178,8 @@
     "tableToggle": "Vezi datele ca tabel",
     "tableCaption": "Modificările celui mai mic preț pe zi",
     "date": "Data",
-    "lowestPrice": "Cel mai mic preț"
+    "lowestPrice": "Cel mai mic preț",
+    "downloadCsv": "Descarcă datele perioadei afișate (CSV)"
   },
   "ProductPage": {
     "metaDescription": "{title}: de la {price} în {count, plural, one {# magazin} few {# magazine} other {# de magazine}}. Istoric de preț și cel mai mic preț din ultimele 30 de zile.",
@@ -775,7 +776,8 @@
       "maintenance": "Mentenanță",
       "role_admin": "admin",
       "role_moderator": "moderator",
-      "synonyms": "Sinonime"
+      "synonyms": "Sinonime",
+      "clicks": "Clicuri"
     },
     "flash": {
       "saved": "Salvat.",
@@ -1144,6 +1146,25 @@
       "missesHits": "Căutări",
       "missesDays": "Zile",
       "missesLast": "Ultima zi"
+    },
+    "clicks": {
+      "title": "Clicuri către magazine",
+      "intro": "Clicurile pe „Vezi oferta” (/go) pe magazin și pe zi, pentru verificarea cu rețelele de afiliere. Doar numere: nu stocăm IP, utilizator sau user agent complet. Clicurile marcate ca bot sunt numărate separat.",
+      "period": "Perioada",
+      "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+      "total": "Clicuri (fără boți)",
+      "bots": "Clicuri de boți",
+      "shops": "Magazine cu clicuri",
+      "perDay": "Clicuri pe zi, toate magazinele",
+      "perDayLabel": "Clicuri pe zi între {from} și {to}: {values}",
+      "none": "Niciun clic în această perioadă.",
+      "shop": "Magazin",
+      "clicks": "Clicuri",
+      "share": "Pondere",
+      "botsCol": "Boți",
+      "trend": "Pe zile",
+      "trendLabel": "Clicuri pe zi la {shop}: {values}",
+      "note": "Zilele încheiate vin din totalurile zilnice; ziua de azi (și o zi încă neagregată) din clicurile brute, păstrate 30 de zile."
     }
   },
   "LegalOperator": {

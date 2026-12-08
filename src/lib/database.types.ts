@@ -1720,6 +1720,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_click_stats: {
+        Args: { p_days?: number }
+        Returns: {
+          bot_clicks: number
+          clicks: number
+          day: string
+          merchant_id: number
+          merchant_name: string
+        }[]
+      }
       admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_decide_report: {
         Args: {
