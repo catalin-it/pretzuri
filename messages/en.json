@@ -722,7 +722,17 @@
     "targetDrop": "Any drop below {price}",
     "targetStock": "When back in stock",
     "status_waiting_drop": "On, waiting for a price drop",
-    "status_waiting_stock": "On, waiting for it to be back in stock"
+    "status_waiting_stock": "On, waiting for it to be back in stock",
+    "filterLabel": "Filter alerts",
+    "sortLabel": "Sort alerts",
+    "filter_toate": "All ({count})",
+    "filter_active": "Active ({count})",
+    "filter_pauza": "Paused ({count})",
+    "filter_notificate": "Notified ({count})",
+    "sort_recente": "Newest",
+    "sort_aproape": "Closest to target price",
+    "sort_produs": "By product (A–Z)",
+    "filterEmpty": "No alerts in this category."
   },
   "Reviews": {
     "yourReview": "Your review",

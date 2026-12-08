@@ -134,6 +134,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Atom feed of the price drops page (`/[locale]/reduceri/atom.xml`, newest 50, same Omnibus wording, linked from the page) (0.27.0)
 - [x] Recently viewed products on the home page for signed-in users (last 8 from view_history) (0.28.0)
 - [x] Admin: clicks per shop per day (7/30/90 days; click_daily + today's raw clicks; migration 0052); rollup_clicks re-aggregates the last 7 days (0053) (0.29.0)
+- [x] Account alerts page: filter (all / active / paused / notified) and sort (newest / closest to target / product), server-rendered links (0.30.0)
 - [x] Product page: price history of the period shown as CSV (built in the browser from the chart series) (0.29.0)
 
 ## Later

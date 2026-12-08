@@ -722,7 +722,17 @@
     "targetDrop": "Orice scădere sub {price}",
     "targetStock": "Când revine în stoc",
     "status_waiting_drop": "Activă, așteaptă o scădere de preț",
-    "status_waiting_stock": "Activă, așteaptă revenirea în stoc"
+    "status_waiting_stock": "Activă, așteaptă revenirea în stoc",
+    "filterLabel": "Filtrează alertele",
+    "sortLabel": "Ordonează alertele",
+    "filter_toate": "Toate ({count})",
+    "filter_active": "Active ({count})",
+    "filter_pauza": "În pauză ({count})",
+    "filter_notificate": "Cu notificări trimise ({count})",
+    "sort_recente": "Cele mai noi",
+    "sort_aproape": "Cele mai aproape de preț țintă",
+    "sort_produs": "După produs (A–Z)",
+    "filterEmpty": "Nicio alertă în această categorie."
   },
   "Reviews": {
     "yourReview": "Recenzia ta",

@@ -522,3 +522,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   filled in instead of being lost after the 30-day raw retention.
 - Price history CSV: built in the browser from the chart's series for the period shown (no request, no tracking);
   columns `date,lowest_total_price_ron`, ISO dates and a decimal point in every language (machine-readable).
+
+## Account alerts page filter and sort (2026-12-08, agent; review welcome)
+- Filters: all, active, paused, notified (at least one notification sent: `last_notified_at` set). Counts per filter.
+- Sorts: newest (default), closest to the target (relative gap of the current lowest price above the target; only
+  active "target" alerts have one, "any drop" / "back in stock" / paused alerts follow in newest order), product A-Z
+  (Romanian collation). Query params `stare` / `ordine` (unknown values fall back to the defaults); plain links,
+  rendered on the server over the existing 100 newest alerts (no new query, no schema change).

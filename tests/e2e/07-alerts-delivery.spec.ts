@@ -286,3 +286,40 @@ test("variants from the product page: 'any drop' (reference + threshold), then '
     "Produsul este acum disponibil: alege o alertă de preț.",
   );
 });
+
+test("account alerts page: filter by state and sort by closeness to the target or by product", async ({ page }) => {
+  const u = await createUser("alert-list");
+  users.push(u);
+  const near = await product("list-near", { price: 105 });
+  const far = await product("list-far", { price: 300 });
+  const paused = await product("list-paused", { price: 100 });
+  // The listing reads products.min_price (kept by the worker's refresh); set it directly for the fixtures.
+  for (const [p, v] of [[near, 105], [far, 300], [paused, 100]] as const) {
+    await rest(`products?id=eq.${p.id}`, { method: "PATCH", json: { min_price: v } });
+  }
+  await alertFor(u, far.id, 100); // oldest
+  await alertFor(u, near.id, 100);
+  await alertFor(u, paused.id, 90, { is_active: false, last_notified_at: new Date().toISOString() }); // newest
+  await signInWithCode(page, u.email);
+
+  const titles = () => page.getByTestId("alert-list").locator("li > a").allTextContents();
+  await page.goto("/ro/cont/alerte");
+  const filters = page.getByTestId("alert-filters");
+  await expect(filters.getByRole("link", { name: "Toate (3)" })).toHaveAttribute("aria-current", "page");
+  expect(await titles()).toEqual(["list-paused", "list-near", "list-far"].map((k) => `E2E Alert ${k} ${RUN}`));
+
+  await filters.getByRole("link", { name: "În pauză (1)" }).click();
+  await expect(page).toHaveURL(/stare=pauza/);
+  await expect(page.getByTestId("alert-list").locator("li")).toHaveCount(1);
+  await expect(page.getByText(`E2E Alert list-paused ${RUN}`)).toBeVisible();
+
+  await filters.getByRole("link", { name: "Active (2)" }).click();
+  await expect(page).toHaveURL(/stare=active$/);
+  await page.getByTestId("alert-sorts").getByRole("link", { name: "Cele mai aproape de preț țintă" }).click();
+  await expect(page).toHaveURL(/stare=active&ordine=aproape/);
+  await expect(page.getByTestId("alert-list").locator("li > a")).toHaveText([`E2E Alert list-near ${RUN}`, `E2E Alert list-far ${RUN}`]);
+
+  await page.goto("/ro/cont/alerte?stare=notificate&ordine=nonsense");
+  await expect(page.getByTestId("alert-list").locator("li")).toHaveCount(1);
+  await expect(page.getByTestId("alert-sorts").getByRole("link", { name: "Cele mai noi" })).toHaveAttribute("aria-current", "page");
+});

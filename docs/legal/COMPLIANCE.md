@@ -154,6 +154,7 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.30.0: web only (alerts page filter/sort).
 - 0.29.0: migrations 0052 (`admin_click_stats`) and 0053 (`rollup_clicks` 7-day window), web (admin clicks page, price history CSV).
 - 0.28.0: web only (recently viewed on the home page; same view-history data and purpose).
 - 0.27.0: web only (Atom feed of /reduceri).
