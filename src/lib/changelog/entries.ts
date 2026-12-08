@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.17.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Admin: a \"Feed health\" overview shows, per feed, the last runs' trend and signals such as a failed or late import, a sudden drop in rows, many invalid rows or unmapped categories."],
+      ro: ["Administrare: o secțiune „Starea feed-urilor” arată, pentru fiecare feed, tendința ultimelor rulări și semnale precum un import eșuat sau întârziat, o scădere bruscă a rândurilor, multe rânduri invalide sau categorii nemapate."],
+    },
+  },
+  {
     version: "0.16.3",
     date: "2026-12-08",
     items: {

@@ -1071,6 +1071,25 @@
       "endsHint": "La această oră site-ul revine automat. Gol = până îl oprești de aici.",
       "note": "Ora de final apare și în mesajul pentru vizitatori.",
       "save": "Salvează"
+    },
+    "health": {
+      "title": "Starea feed-urilor",
+      "hint": "Pe ultimele 10 rulări; problemele apar primele.",
+      "feed": "Feed",
+      "last": "Ultima rulare",
+      "okRate": "Reușite",
+      "trend": "Rânduri",
+      "trendLabel": "Rânduri citite în ultimele {count} rulări: {values}",
+      "flags": "Semnale",
+      "healthy": "fără probleme",
+      "inactive": "inactiv",
+      "none": "Niciun feed configurat.",
+      "flag_failed": "ultima rulare a eșuat",
+      "flag_late": "întârziat (worker oprit?)",
+      "flag_never": "nu a rulat încă",
+      "flag_drop": "mult mai puține rânduri",
+      "flag_invalid": "peste 10% rânduri invalide",
+      "flag_unmapped": "categorii nemapate"
     }
   },
   "LegalOperator": {

@@ -6,6 +6,9 @@ import { formatDateTime } from "@/lib/admin/format";
 import { idSchema } from "@/lib/admin/schemas";
 import { formatNumber } from "@/lib/format";
 import { cls, Pager, pageParam, Pill, runTone, type SearchParams } from "@/components/admin/ui";
+import { HealthFlags } from "@/components/admin/feed-health-section";
+import { Sparkline } from "@/components/admin/sparkline";
+import { feedHealth } from "@/lib/admin/feed-health";
 
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: SearchParams };
 const PAGE = 30;
@@ -22,7 +25,11 @@ export default async function AdminFeedRuns({ params, searchParams }: Props) {
   const t = await getTranslations("Admin.runs");
   const tc = await getTranslations("Admin.common");
   const [feedRes, runsRes] = await Promise.all([
-    supabase.from("feed_sources").select("id, name, merchant:merchants(id, name)").eq("id", id.data).maybeSingle(),
+    supabase
+      .from("feed_sources")
+      .select("id, name, is_active, next_run_at, merchant:merchants(id, name)")
+      .eq("id", id.data)
+      .maybeSingle(),
     supabase
       .from("feed_runs")
       .select("*")
@@ -35,6 +42,10 @@ export default async function AdminFeedRuns({ params, searchParams }: Props) {
   if (runsRes.error) throw new Error(`feed_runs: ${runsRes.error.message}`);
   const runs = runsRes.data.slice(0, PAGE);
   const n = (v: number) => formatNumber(v, loc);
+  // Health from the newest runs (first page only: older pages are history).
+  const th = await getTranslations("Admin.health");
+  const health = page === 1 ? feedHealth(runs.slice(0, 10), { isActive: feed.is_active, nextRunAt: feed.next_run_at }) : null;
+  const trend = runs.filter((r) => r.status === "ok" || r.status === "partial").reverse();
 
   return (
     <section className="flex flex-col gap-4">
@@ -44,6 +55,19 @@ export default async function AdminFeedRuns({ params, searchParams }: Props) {
         </a>
       </p>
       <h1 className={cls.h1}>{t("titleFeed", { name: feed.name })}</h1>
+      {health ? (
+        <div className="flex flex-wrap items-center gap-3" data-testid="feed-health">
+          <HealthFlags health={health} isActive={feed.is_active} />
+          {trend.length > 1 ? (
+            <Sparkline
+              width={240}
+              height={40}
+              values={trend.map((r) => r.rows_read)}
+              label={th("trendLabel", { count: trend.length, values: trend.map((r) => n(r.rows_read)).join(", ") })}
+            />
+          ) : null}
+        </div>
+      ) : null}
       {runs.length === 0 ? (
         <p className={cls.muted}>{t("none")}</p>
       ) : (

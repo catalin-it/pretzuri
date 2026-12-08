@@ -1071,6 +1071,25 @@
       "endsHint": "At this time the site comes back by itself. Empty = until you turn it off here.",
       "note": "The end time is also shown in the message for visitors.",
       "save": "Save"
+    },
+    "health": {
+      "title": "Feed health",
+      "hint": "Over the last 10 runs; problems first.",
+      "feed": "Feed",
+      "last": "Last run",
+      "okRate": "Succeeded",
+      "trend": "Rows",
+      "trendLabel": "Rows read in the last {count} runs: {values}",
+      "flags": "Signals",
+      "healthy": "no problems",
+      "inactive": "inactive",
+      "none": "No feeds configured.",
+      "flag_failed": "last run failed",
+      "flag_late": "late (worker down?)",
+      "flag_never": "has not run yet",
+      "flag_drop": "far fewer rows",
+      "flag_invalid": "over 10% invalid rows",
+      "flag_unmapped": "unmapped categories"
     }
   },
   "LegalOperator": {

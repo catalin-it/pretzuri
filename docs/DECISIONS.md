@@ -363,3 +363,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   The layout calls React `preconnect()` for the Storage origin, which React sends as an HTTP `Link: rel=preconnect`
   header.
 - Not done: next/image (needs remotePatterns per environment; images are already resized WebP at import).
+
+## Feed health (2026-12-08, agent; review welcome)
+- Admin-only section on /admin and the feed page, computed in the app from the last 10 `feed_runs` per source
+  (`src/lib/admin/feed-health.ts`); no new table or RPC. Signals: `failed` (newest finished run failed), `late`
+  (active and `next_run_at` more than 1 h ago, or a run "running" for over 2 h: the worker is probably down or crashed), `never` (active, no runs),
+  `drop` (newest ok/partial run read < 70% of the median of up to 5 previous ones, median >= 50 rows), `invalid`
+  (> 10% invalid rows), `unmapped` (newest parsed run left categories unmapped). failed/late are red, the rest amber;
+  red rows first. Success rate = finished runs that did not fail (not_modified counts as success). The trend uses
+  rows_read of ok/partial runs only. Thresholds are operational hints, adjustable in code.
+- No email/push to the admin for these signals yet (would need a new notification type); revisit when real feeds run.

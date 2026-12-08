@@ -113,6 +113,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   (`fetchAllRows`); admin lists are paginated or small, the worker uses SQL directly (0.16.2)
 - [x] Performance pass: product image high priority (LCP), first 4 listing cards eager, preconnect to the Storage
   host; measured budget in DECISIONS "Performance budget" (0.16.3)
+- [x] Admin import dashboard: "Feed health" on /admin (last 10 runs per source: signals failed/late/never/drop/
+  invalid/unmapped, success rate, rows trend sparkline; problems first) and on /admin/feeds/[id] (0.17.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

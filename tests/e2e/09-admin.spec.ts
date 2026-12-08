@@ -144,6 +144,52 @@ test("dashboard numbers match the database", async () => {
   await expect(page.getByRole("heading", { name: "Ultimele importuri" })).toBeVisible();
 });
 
+test("feed health: problems first, drop / failed / late signals, trend on the feed page", async () => {
+  const [m] = await rest<{ id: number }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-health-${RUN}`, name: `E2E Health ${RUN}`, website: "https://shop.example" },
+  });
+  merchantIds.push(m.id);
+  const hour = 3_600_000;
+  const at = (h: number) => new Date(Date.now() - h * hour).toISOString();
+  // Active feeds whose next run is far away (the worker leaves them alone) or overdue (late).
+  const feed = async (name: string, nextRunAt: string) =>
+    (
+      await rest<{ id: number }[]>("feed_sources", {
+        method: "POST",
+        json: { merchant_id: m.id, name, type: "direct_xml", url: "https://shop.example/feed.xml", next_run_at: nextRunAt },
+      })
+    )[0].id;
+  const future = new Date(Date.now() + 30 * 24 * hour).toISOString();
+  const shrinking = await feed(`Shrinking ${RUN}`, future);
+  const broken = await feed(`Broken ${RUN}`, at(3));
+  const runs = (feed_source_id: number, list: [string, number, number][]) =>
+    rest("feed_runs", {
+      method: "POST",
+      json: list.map(([status, rows, h]) => ({ feed_source_id, status, rows_read: rows, rows_valid: rows, started_at: at(h), finished_at: at(h) })),
+    });
+  await runs(shrinking, [["ok", 1000, 30], ["ok", 1040, 20], ["not_modified", 0, 15], ["ok", 400, 10]]);
+  await runs(broken, [["ok", 500, 30], ["failed", 0, 5]]);
+
+  await page.goto("/ro/admin");
+  await expect(page.getByRole("heading", { name: "Starea feed-urilor" })).toBeVisible();
+  const rows = page.getByTestId("feed-health");
+  const rowOf = (name: string) => rows.filter({ hasText: name });
+  await expect(rowOf(`Shrinking ${RUN}`)).toContainText("mult mai puține rânduri");
+  await expect(rowOf(`Shrinking ${RUN}`)).toContainText(/100\s%/); // not_modified is not a failure
+  await expect(rowOf(`Broken ${RUN}`)).toContainText(/50\s%/);
+  await expect(rowOf(`Broken ${RUN}`)).toContainText("ultima rulare a eșuat");
+  await expect(rowOf(`Broken ${RUN}`)).toContainText("întârziat");
+  // Problems (bad) come before warnings.
+  const names = await rows.locator("td:first-child").allInnerTexts();
+  expect(names.findIndex((t) => t.includes(`Broken ${RUN}`))).toBeLessThan(names.findIndex((t) => t.includes(`Shrinking ${RUN}`)));
+  await expect(rowOf(`Shrinking ${RUN}`).getByRole("img")).toHaveAttribute("aria-label", /3 rulări: 1\.000, 1\.040, 400/);
+
+  await page.goto(`/en/admin/feeds/${shrinking}`);
+  await expect(page.getByTestId("feed-health")).toContainText("far fewer rows");
+  await expect(page.getByTestId("feed-health").getByRole("img")).toHaveAttribute("aria-label", /Rows read in the last 3 runs: 1,000, 1,040, 400/);
+});
+
 test("merchant: create, server-side validation, edit, deactivate", async () => {
   await page.goto("/ro/admin/merchants");
   const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Adaugă magazin" }) });

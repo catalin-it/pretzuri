@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/admin/guard";
 import { formatNumber } from "@/lib/format";
 import { formatDateTime } from "@/lib/admin/format";
 import { cls, Pill, runTone, Stat } from "@/components/admin/ui";
+import { FeedHealthSection, HEALTH_SELECT, type HealthSource } from "@/components/admin/feed-health-section";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -28,7 +29,7 @@ export default async function AdminDashboard({ params }: Props) {
   const loc = locale as Locale;
   const t = await getTranslations("Admin.dashboard");
   const tr = await getTranslations("Admin.runs");
-  const [countsRes, runsRes, contactRes] = await Promise.all([
+  const [countsRes, runsRes, contactRes, healthRes] = await Promise.all([
     supabase.rpc("admin_dashboard"),
     supabase
       .from("feed_runs")
@@ -36,7 +37,17 @@ export default async function AdminDashboard({ params }: Props) {
       .order("started_at", { ascending: false })
       .limit(10),
     supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+    // Admin only (feed_sources RLS): moderators get no rows and the section is not shown.
+    isAdmin
+      ? supabase
+          .from("feed_sources")
+          .select(HEALTH_SELECT)
+          .order("started_at", { referencedTable: "feed_runs", ascending: false })
+          .limit(10, { referencedTable: "feed_runs" })
+          .order("id")
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  if (healthRes.error) throw new Error(`feed health: ${healthRes.error.message}`);
   if (countsRes.error) throw new Error(`admin_dashboard: ${countsRes.error.message}`);
   const c = countsRes.data as Counts;
   const n = (v: number) => formatNumber(Number(v ?? 0), loc);
@@ -61,6 +72,7 @@ export default async function AdminDashboard({ params }: Props) {
         <Stat label={t("reportsOpen")} value={n(c.reports_open)} href={`${base}/reviews#reports`} />
         <Stat label={t("contactOpen")} value={n(contactRes.count ?? 0)} href={`${base}/contact`} />
       </div>
+      {isAdmin ? <FeedHealthSection sources={(healthRes.data ?? []) as unknown as HealthSource[]} locale={loc} /> : null}
       {isAdmin ? (
       <section aria-labelledby="runs-h" className="flex flex-col gap-2">
         <h2 id="runs-h" className={cls.h2}>
