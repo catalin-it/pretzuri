@@ -293,3 +293,10 @@ export const getMerchantProducts = cache(
     return { items, total: res.count ?? 0 };
   },
 );
+
+export type SimilarProduct = Database["public"]["Functions"]["similar_products"]["Returns"][number];
+
+/** Up to 6 products of the same category with a close title (similar_products RPC); never offers. */
+export const getSimilarProducts = cache(async (productId: number): Promise<SimilarProduct[]> => {
+  return check(await anon().rpc("similar_products", { p_product_id: productId, p_limit: 6 }), "similar_products") ?? [];
+});

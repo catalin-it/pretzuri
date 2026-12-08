@@ -415,3 +415,30 @@ test("merchant page lists the shop's products with THAT shop's price and shippin
   await page.goto(`/ro/magazin/${bySlug("beta").slug}?pagina=40`);
   await expect(page).toHaveURL(new RegExp(`/ro/magazin/${bySlug("beta").slug}(#produse)?$`));
 });
+
+test("similar products: same category, close title, not the product itself, separate from the offers", async ({ page }) => {
+  const [p] = await rest<{ id: number; slug: string; category_id: number }[]>(
+    "products?select=id,slug,category_id&slug=eq.apple-iphone-15-128gb-negru",
+  );
+  test.skip(!p, "demo product missing on DEV");
+  const similar = await rest<{ slug: string; similarity: number }[]>("rpc/similar_products", {
+    method: "POST",
+    json: { p_product_id: p.id },
+  });
+  expect(similar.length).toBeGreaterThan(0);
+  expect(similar.map((s) => s.slug)).not.toContain(p.slug);
+  for (let i = 1; i < similar.length; i++) expect(similar[i - 1].similarity).toBeGreaterThanOrEqual(similar[i].similarity);
+  const cats = await rest<{ category_id: number }[]>(`products?select=category_id&slug=in.(${similar.map((s) => s.slug).join(",")})`);
+  expect(new Set(cats.map((c) => c.category_id))).toEqual(new Set([p.category_id]));
+
+  await page.goto(`/ro/p/${p.slug}`);
+  const section = page.getByTestId("similar-products");
+  await expect(section.getByRole("heading", { name: "Produse similare" })).toBeVisible();
+  await expect(section.getByRole("listitem")).toHaveCount(similar.length);
+  await expect(section.getByRole("link", { name: /iPhone 15 256GB/ }).first()).toHaveAttribute("href", `/ro/p/${similar[0].slug}`);
+  await expect(section.getByTestId("offer")).toHaveCount(0); // never mixed with offers
+
+  // A product without a category (the fixture) has no section.
+  await page.goto(`/ro/p/${slug}`);
+  await expect(page.getByTestId("similar-products")).toHaveCount(0);
+});

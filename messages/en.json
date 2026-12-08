@@ -193,7 +193,8 @@
     "historyTitle": "Price history",
     "specsTitle": "Specifications",
     "descriptionTitle": "Description",
-    "accountsHint": "Favorites and price alerts need a free account."
+    "accountsHint": "Favorites and price alerts need a free account.",
+    "similarTitle": "Similar products"
   },
   "ComparePage": {
     "title": "Product comparison",

@@ -2021,6 +2021,19 @@ export type Database = {
       }
       search_synonym_terms: { Args: { p_terms: string[] }; Returns: string[] }
       search_word_tsq: { Args: { p_word: string }; Returns: string }
+      similar_products: {
+        Args: { p_limit?: number; p_product_id: number }
+        Returns: {
+          brand_name: string
+          id: number
+          image_path: string
+          min_price: number
+          offer_count: number
+          similarity: number
+          slug: string
+          title: string
+        }[]
+      }
       slugify: { Args: { p: string }; Returns: string }
       staff_guard: { Args: Record<PropertyKey, never>; Returns: string }
       submit_contact_request: {

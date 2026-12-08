@@ -426,3 +426,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   the same product shows two cards (rare; accepted).
 - PostgREST answers 416 (PGRST103) for an offset past the end when an exact count is requested: handled by counting
   and redirecting.
+
+## Similar products (2026-12-08, agent; review welcome)
+- `similar_products(p_product_id, p_limit)` (migration 0047, security invoker): active products with offers in the
+  SAME category whose normalized title passes pg_trgm `%` at 0.2 (GIN index; a shared category alone is not
+  enough), then offer count; up to 6 on the page. Products without a category get none.
+- Shown in its own "Produse similare" section after the description, as regular product cards (lowest price, compare,
+  favorite). It is never part of the offers list and never paid; offer ranking is unchanged.

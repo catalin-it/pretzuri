@@ -8,6 +8,7 @@ import { Breadcrumb, type Crumb } from "@/components/ui/breadcrumb";
 import { JsonLd } from "@/components/seo/json-ld";
 import { productJsonLd } from "@/lib/product-jsonld";
 import { OffersList } from "@/components/product/offers-list";
+import { SimilarProducts } from "@/components/product/similar-products";
 import { PriceHistory } from "@/components/product/price-history";
 import { ProductImage } from "@/components/product/product-image";
 import { AlertForm } from "@/components/account/alert-form";
@@ -226,6 +227,8 @@ export default async function ProductPage({ params }: Props) {
           <p className="max-w-3xl whitespace-pre-line text-sm [overflow-wrap:anywhere]">{product.description}</p>
         </section>
       ) : null}
+
+      <SimilarProducts productId={product.id} />
 
       {productLd ? <JsonLd data={productLd} /> : null}
     </article>

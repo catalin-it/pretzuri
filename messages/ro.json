@@ -193,7 +193,8 @@
     "historyTitle": "Istoricul prețului",
     "specsTitle": "Specificații",
     "descriptionTitle": "Descriere",
-    "accountsHint": "Favoritele și alertele de preț necesită un cont gratuit."
+    "accountsHint": "Favoritele și alertele de preț necesită un cont gratuit.",
+    "similarTitle": "Produse similare"
   },
   "ComparePage": {
     "title": "Comparație produse",

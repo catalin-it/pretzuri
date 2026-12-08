@@ -10,12 +10,15 @@ import { FavoriteButton } from "@/components/account/favorite-button";
 
 /** `favorite`: null when signed out (the toggle then links to the sign-in page). */
 /** `aboveFold`: the first cards of a listing load their image eagerly (they are in the first viewport). */
+/** The fields a card needs (search results and similar products both provide them). */
+export type CardItem = Pick<ListingItem, "id" | "slug" | "title" | "brand_name" | "image_path" | "min_price" | "offer_count">;
+
 export async function ProductCard({
   item,
   favorite = null,
   aboveFold = false,
 }: {
-  item: ListingItem;
+  item: CardItem;
   favorite?: boolean | null;
   aboveFold?: boolean;
 }) {
