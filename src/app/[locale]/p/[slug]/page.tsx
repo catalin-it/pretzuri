@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { productJsonLd } from "@/lib/product-jsonld";
 import { OffersList } from "@/components/product/offers-list";
 import { SimilarProducts } from "@/components/product/similar-products";
+import { ShareButton } from "@/components/product/share-button";
 import { PriceHistory } from "@/components/product/price-history";
 import { ProductImage } from "@/components/product/product-image";
 import { AlertForm } from "@/components/account/alert-form";
@@ -174,6 +175,7 @@ export default async function ProductPage({ params }: Props) {
                 {t("alert")}
               </a>
             )}
+            <ShareButton url={url} title={product.title} />
           </div>
           {!user ? <p className="text-xs text-muted">{t("accountsHint")}</p> : null}
         </div>

@@ -126,6 +126,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   (migration 0046) (0.19.0)
 - [x] Merchant page lists the shop's products (its own offer price + shipping, cheapest first, 24 per page) (0.20.0)
 - [x] Similar products on the product page (same category, pg_trgm title similarity >= 0.2, up to 6; migration 0047) (0.21.0)
+- [x] Share button on product pages (Web Share API, copy-link fallback, no third-party scripts) (0.22.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

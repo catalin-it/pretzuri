@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.22.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Share button on product pages: opens your device's share menu, or copies the link where that is not available."],
+      ro: ["Buton „Distribuie” pe paginile de produs: deschide meniul de partajare al dispozitivului sau copiază linkul unde acesta nu există."],
+    },
+  },
+  {
     version: "0.21.0",
     date: "2026-12-08",
     items: {

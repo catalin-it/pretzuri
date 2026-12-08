@@ -1310,5 +1310,10 @@
     "emptyTitle": "Nicio reducere acum",
     "emptyBody": "Niciun produs nu are acum un preț mai mic decât minimul din cele 30 de zile dinainte. Revino mai târziu sau setează o alertă de preț pe pagina produsului.",
     "emptyFiltered": "Nicio reducere în această categorie acum. Alege altă categorie sau toate categoriile."
+  },
+  "Share": {
+    "button": "Distribuie",
+    "copied": "Linkul a fost copiat.",
+    "failed": "Nu am putut copia linkul: {url}"
   }
 }

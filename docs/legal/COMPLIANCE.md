@@ -153,3 +153,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
   working with the new function (new parameters default to false).
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
+- 0.22.0: web only (share button).

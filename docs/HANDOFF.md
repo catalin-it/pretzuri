@@ -14,8 +14,8 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
 ## 1. State (2026-12-08)
-- Version **0.21.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
-  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- Version **0.22.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+  0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0047 applied on DEV.
@@ -114,7 +114,7 @@ Next ideas (small first):
 - "Similar products" on the product page (done 0.21.0).
 - Price alert variants: "any drop" and "back in stock" (Omnibus-neutral wording).
 - Admin notification (email) when feed health turns red (failed/late), reusing notification_outbox.
-- Web Share button on product pages (no third-party scripts).
+- Web Share button on product pages (done 0.22.0).
 - Before CPC: the `register_click` p_is_bot fix (§7, needs a decision on a server-only credential).
 
 ## 6. Guardrails (stop and ask me only for these)

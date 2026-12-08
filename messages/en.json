@@ -1310,5 +1310,10 @@
     "emptyTitle": "No price drops right now",
     "emptyBody": "No product is cheaper now than its lowest price of the 30 days before. Check back later or set a price alert on the product page.",
     "emptyFiltered": "No price drops in this category right now. Pick another category or all categories."
+  },
+  "Share": {
+    "button": "Share",
+    "copied": "Link copied.",
+    "failed": "Could not copy the link: {url}"
   }
 }

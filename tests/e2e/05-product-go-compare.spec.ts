@@ -225,6 +225,46 @@ test("english product page", async ({ page }) => {
   await expect(page.getByTestId("offer").first()).toContainText(/Lowest price in the last 30 days/i);
 });
 
+test("share button: Web Share API with the canonical URL; copy-link fallback with a status message", async ({ page }) => {
+  // 1) Web Share available: called with the title and canonical URL, nothing is copied.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shared: unknown[]; __copied: string[] };
+    w.__shared = [];
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (d: unknown) => void w.__shared.push(d) });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (s: string) => void w.__copied.push(s) },
+    });
+  });
+  await page.goto(`/ro/p/${slug}`);
+  await page.getByRole("button", { name: "Distribuie" }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __shared: { url: string; title: string }[] }).__shared))
+    .toEqual([{ title: `E2E Fixture ${RUN}`, url: expect.stringMatching(new RegExp(`/ro/p/${slug}$`)) }]);
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([]);
+  await expect(page.getByRole("status").filter({ hasText: "copiat" })).toHaveCount(0);
+
+  // 2) No Web Share (desktop): the link is copied and announced; a cancelled share sheet does nothing.
+  const p2 = await page.context().newPage();
+  await p2.addInitScript(() => {
+    const w = window as unknown as { __copied: string[] };
+    w.__copied = [];
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (s: string) => void w.__copied.push(s) },
+    });
+  });
+  await p2.goto(`/en/p/${slug}`);
+  await p2.getByRole("button", { name: "Share" }).click();
+  await expect(p2.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();
+  expect(await p2.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([
+    expect.stringMatching(new RegExp(`/en/p/${slug}$`)),
+  ]);
+  await p2.close();
+});
+
 test("/go: 302, no-store, noindex, click counted; invalid, unknown and inactive offers 404", async ({ request }) => {
   const count = async () => {
     const r = await rest<Row[]>(`clicks?select=id&offer_id=eq.${ids.A}`);

@@ -433,3 +433,9 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   enough), then offer count; up to 6 on the page. Products without a category get none.
 - Shown in its own "Produse similare" section after the description, as regular product cards (lowest price, compare,
   favorite). It is never part of the offers list and never paid; offer ranking is unchanged.
+
+## Share button (2026-12-08, agent; review welcome)
+- Product pages get a "Distribuie" button: `navigator.share({ title, url })` where the Web Share API exists, otherwise
+  the canonical URL is copied to the clipboard and announced in a `role="status"` line. A cancelled share sheet
+  does nothing. No third-party share widgets or scripts, no tracking parameters in the shared URL (GDPR, rule 8).
+- Rendered only after hydration (it needs JavaScript), so no dead button without JS.
