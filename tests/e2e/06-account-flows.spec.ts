@@ -197,7 +197,8 @@ test("favorites and history: product page, listing card, account pages, clear", 
   // From the product page.
   await page.goto(`/ro/p/${sampleSlug}`);
   const title = await page.getByRole("heading", { level: 1 }).innerText();
-  await page.getByRole("button", { name: /la favorite$/ }).click();
+  // The product's own button (similar products below have their own favorite buttons).
+  await page.getByRole("button", { name: `Adaugă ${title} la favorite`, exact: true }).click();
   const remove = page.getByRole("button", { name: /din favorite$/ });
   await expect(remove).toBeVisible();
   await expect(remove).toHaveAttribute("aria-pressed", "true");
@@ -312,12 +313,12 @@ test("price alerts: validation, create, edit, pause, delete, 100 cap, wrong user
   });
   const slugOf = async (id: number) => (await rest<{ slug: string }[]>(`products?select=slug&id=eq.${id}`))[0].slug;
   await page.goto(`/ro/p/${await slugOf(all[99])}`);
-  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
+  await page.getByRole("button", { name: /^Anunță-mă când (scade prețul|revine în stoc)$/ }).click();
   await page.getByLabel("Preț țintă (lei)").fill("10");
   await page.getByRole("button", { name: "Salvează alerta" }).click();
   await expect(page.getByRole("button", { name: "Modifică alerta de preț" })).toBeVisible(); // the 100th is fine
   await page.goto(`/ro/p/${await slugOf(all[100])}`);
-  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
+  await page.getByRole("button", { name: /^Anunță-mă când (scade prețul|revine în stoc)$/ }).click();
   await page.getByLabel("Preț țintă (lei)").fill("10");
   await page.getByRole("button", { name: "Salvează alerta" }).click();
   await expect(page.getByText("Ai atins limita de 100 de alerte.")).toBeVisible();

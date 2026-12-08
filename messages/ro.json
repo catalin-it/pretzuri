@@ -614,7 +614,9 @@
       "server": "A apărut o eroare. Încearcă din nou.",
       "password_mismatch": "Parolele nu coincid.",
       "same_password": "Parola nouă trebuie să fie diferită de cea veche.",
-      "terms": "Pentru a crea contul trebuie să confirmi vârsta și să accepți termenii."
+      "terms": "Pentru a crea contul trebuie să confirmi vârsta și să accepți termenii.",
+      "in_stock": "Produsul este acum disponibil: alege o alertă de preț.",
+      "no_price": "Produsul nu are acum o ofertă disponibilă: alege „Când revine în stoc”."
     }
   },
   "Account": {
@@ -670,7 +672,7 @@
   },
   "Alerts": {
     "title": "Alerte de preț",
-    "intro": "Te anunțăm când cel mai mic preț total (cu livrare) al unui produs în stoc ajunge la ținta ta. Repetăm alerta doar dacă prețul scade și mai mult sau după 7 zile.",
+    "intro": "Te anunțăm când cel mai mic preț total (cu livrare) al unui produs în stoc ajunge la ținta ta. Repetăm alerta doar dacă prețul scade și mai mult sau după 7 zile. Poți alege și „la orice scădere de preț” (cel puțin 1 leu și 1% sub prețul de când ai setat alerta sau de la ultima notificare) sau „când revine în stoc” (o singură notificare).",
     "emailOff": "Alertele pe email sunt oprite din setări.",
     "emailOffLink": "Schimbă setarea",
     "empty": "Nu ai alerte de preț. Creează una din pagina unui produs.",
@@ -704,7 +706,20 @@
     "pushFailed": "Nu am putut activa notificările pe acest dispozitiv.",
     "push_unsupported": "Acest browser nu suportă notificări. Folosește alerta pe email.",
     "push_denied": "Notificările sunt blocate în browser. Le poți permite din setările site-ului.",
-    "push_error": "Nu am putut activa notificările pe acest dispozitiv."
+    "push_error": "Nu am putut activa notificările pe acest dispozitiv.",
+    "kindLegend": "Tip de alertă",
+    "kind_target": "Când prețul ajunge la o țintă",
+    "kind_drop": "La orice scădere de preț",
+    "kind_dropHint": "Te anunțăm când cel mai mic preț total scade cu cel puțin 1 leu și 1% sub {price}; apoi doar la scăderi noi.",
+    "kind_stock": "Când revine în stoc",
+    "kind_stockHint": "Te anunțăm o singură dată, când apare o ofertă disponibilă; apoi alerta se oprește.",
+    "activeSummaryDrop": "Alertă activă: orice scădere sub {price}",
+    "activeSummaryStock": "Alertă activă: când revine în stoc",
+    "createButtonStock": "Anunță-mă când revine în stoc",
+    "targetDrop": "Orice scădere sub {price}",
+    "targetStock": "Când revine în stoc",
+    "status_waiting_drop": "Activă, așteaptă o scădere de preț",
+    "status_waiting_stock": "Activă, așteaptă revenirea în stoc"
   },
   "Reviews": {
     "yourReview": "Recenzia ta",

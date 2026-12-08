@@ -88,6 +88,8 @@ const Row = z.object({
   merchant_name: z.string().nullable(),
   price: z.union([z.number(), z.string()]).transform(Number),
   target_price: z.union([z.number(), z.string()]).transform(Number),
+  kind: z.enum(["target", "drop", "stock"]).optional().default("target"),
+  ref_price: z.union([z.number(), z.string()]).nullable().optional().transform((v) => (v == null ? null : Number(v))),
   subscriptions: z.array(Sub).nullable().transform((v) => v ?? []),
   unsubscribe_token: z.string().nullable().optional(),
 });

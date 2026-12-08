@@ -35,6 +35,8 @@ export const getProfile = cache(async () => {
 
 export type AlertRow = {
   id: number;
+  kind: "target" | "drop" | "stock";
+  ref_price: number | null;
   target_price: number;
   notify_push: boolean;
   notify_email: boolean;
@@ -42,6 +44,8 @@ export type AlertRow = {
   last_notified_at: string | null;
   last_notified_price: number | null;
 };
+
+const alertKindOf = (k: string): AlertRow["kind"] => (k === "drop" || k === "stock" ? k : "target");
 
 export async function getProductUserState(productId: number): Promise<{ favorite: boolean; alert: AlertRow | null } | null> {
   const user = await getSessionUser();
@@ -51,7 +55,7 @@ export async function getProductUserState(productId: number): Promise<{ favorite
     supabase.from("favorites").select("product_id").eq("user_id", user.id).eq("product_id", productId).maybeSingle(),
     supabase
       .from("price_alerts")
-      .select("id, target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price")
+      .select("id, kind, ref_price, target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price")
       .eq("user_id", user.id)
       .eq("product_id", productId)
       .maybeSingle(),
@@ -61,6 +65,8 @@ export async function getProductUserState(productId: number): Promise<{ favorite
     alert: alert.data
       ? {
           ...alert.data,
+          kind: alertKindOf(alert.data.kind),
+          ref_price: alert.data.ref_price === null ? null : Number(alert.data.ref_price),
           target_price: Number(alert.data.target_price),
           last_notified_price: alert.data.last_notified_price === null ? null : Number(alert.data.last_notified_price),
         }
@@ -127,13 +133,15 @@ export async function getAlerts() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("price_alerts")
-    .select(`id, target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price, created_at, ${PRODUCT}`)
+    .select(`id, kind, ref_price, target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price, created_at, ${PRODUCT}`)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(100);
   return (data ?? [])
     .map((r) => ({
       id: r.id,
+      kind: alertKindOf(r.kind),
+      ref_price: r.ref_price === null ? null : Number(r.ref_price),
       target_price: Number(r.target_price),
       notify_push: r.notify_push,
       notify_email: r.notify_email,
@@ -186,7 +194,7 @@ export async function loadExportInput(): Promise<ExportInput | null> {
     ),
     supabase
       .from("price_alerts")
-      .select(`target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price, created_at, updated_at, ${P}`)
+      .select(`kind, ref_price, target_price, notify_push, notify_email, is_active, last_notified_at, last_notified_price, created_at, updated_at, ${P}`)
       .eq("user_id", user.id),
     all((from, to) =>
       supabase.from("view_history").select(`viewed_at, ${P}`).eq("user_id", user.id).order("product_id").range(from, to),

@@ -42,7 +42,7 @@ export default async function AlertsPage({ params, searchParams }: Props) {
           {alerts.map((a) => {
             const current = a.product.min_price === null ? null : Number(a.product.min_price);
             const status = alertStatus(
-              { isActive: a.is_active, targetPrice: a.target_price, lastNotifiedAt: a.last_notified_at, lastNotifiedPrice: a.last_notified_price },
+              { kind: a.kind, isActive: a.is_active, targetPrice: a.target_price, lastNotifiedAt: a.last_notified_at, lastNotifiedPrice: a.last_notified_price },
               current,
             );
             const channels = [a.notify_email ? t("channelEmail") : null, a.notify_push ? t("channelPush") : null].filter(Boolean).join(", ");
@@ -56,7 +56,11 @@ export default async function AlertsPage({ params, searchParams }: Props) {
                   {a.product.title}
                 </Link>
                 <p className="text-sm">
-                  {t("target", { price: formatPrice(a.target_price, loc) })}
+                  {a.kind === "stock"
+                    ? t("targetStock")
+                    : a.kind === "drop"
+                      ? t("targetDrop", { price: formatPrice(a.ref_price ?? a.target_price, loc) })
+                      : t("target", { price: formatPrice(a.target_price, loc) })}
                   {current !== null ? ` · ${t("current", { price: formatPrice(current, loc) })}` : ""}
                 </p>
                 <p className="text-sm text-muted">

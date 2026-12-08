@@ -10,8 +10,12 @@ import { formatPrice } from "@/lib/format";
 import { setupPush } from "@/lib/pwa/push-subscribe";
 import { BTN, BTN_SECONDARY, ErrorText, INPUT } from "./ui";
 
+type Kind = "target" | "drop" | "stock";
+
 export type AlertInitial = {
   id: number;
+  kind: Kind;
+  ref_price: number | null;
   target_price: number;
   notify_push: boolean;
   notify_email: boolean;
@@ -34,7 +38,13 @@ export function AlertForm({
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [price, setPrice] = useState(initial ? String(initial.target_price) : suggested !== null ? String(suggested) : "");
+  // "Any drop" needs a current price; "back in stock" only makes sense without one (the database enforces both).
+  const kinds: Kind[] = currentPrice !== null ? ["target", "drop"] : ["target", "stock"];
+  if (initial && !kinds.includes(initial.kind)) kinds.push(initial.kind);
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? "target");
+  const [price, setPrice] = useState(
+    initial && initial.kind === "target" ? String(initial.target_price) : suggested !== null ? String(suggested) : "",
+  );
   const [push, setPush] = useState(initial?.notify_push ?? false);
   const [email, setEmail] = useState(initial?.notify_email ?? true);
   const [error, setError] = useState<ActionError | null>(null);
@@ -45,8 +55,8 @@ export function AlertForm({
     start(async () => {
       setError(null);
       setInfo(null);
-      const target = parsePriceInput(price);
-      if (target === null || (!push && !email)) {
+      const target = kind === "target" ? parsePriceInput(price) : null;
+      if ((kind === "target" && target === null) || (!push && !email)) {
         setError("invalid");
         return;
       }
@@ -66,7 +76,13 @@ export function AlertForm({
           setPush(false);
         }
       }
-      const res = await saveAlert({ productId, targetPrice: target, notifyPush: usePush, notifyEmail: email });
+      const res = await saveAlert({
+        productId,
+        kind,
+        targetPrice: target ?? undefined,
+        notifyPush: usePush,
+        notifyEmail: email,
+      });
       if (!res.ok) {
         setError(res.error);
         return;
@@ -90,11 +106,17 @@ export function AlertForm({
       <div className="flex flex-col gap-1">
         <button type="button" className={BTN} onClick={() => setOpen(true)} aria-expanded={false}>
           <span aria-hidden="true">🔔 </span>
-          {initial ? t("editButton") : t("createButton")}
+          {initial ? t("editButton") : currentPrice === null ? t("createButtonStock") : t("createButton")}
         </button>
         {initial ? (
           <span className="text-xs text-muted">
-            {initial.is_active ? t("activeSummary", { price: formatPrice(initial.target_price, locale) }) : t("pausedSummary")}
+            {!initial.is_active
+              ? t("pausedSummary")
+              : initial.kind === "stock"
+                ? t("activeSummaryStock")
+                : initial.kind === "drop"
+                  ? t("activeSummaryDrop", { price: formatPrice(initial.ref_price ?? initial.target_price, locale) })
+                  : t("activeSummary", { price: formatPrice(initial.target_price, locale) })}
           </span>
         ) : null}
       </div>
@@ -111,11 +133,35 @@ export function AlertForm({
     >
       <p className="font-semibold">{initial ? t("editTitle") : t("createTitle")}</p>
       {currentPrice !== null ? <p className="text-sm text-muted">{t("currentPrice", { price: formatPrice(currentPrice, locale) })}</p> : null}
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{t("targetPrice")}</span>
-        <input inputMode="decimal" required value={price} onChange={(e) => setPrice(e.target.value)} className={INPUT} />
-        <span className="text-xs text-muted">{t("targetHint")}</span>
-      </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">{t("kindLegend")}</legend>
+        {kinds.map((k) => (
+          <label key={k} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="alert-kind"
+              value={k}
+              checked={kind === k}
+              onChange={() => setKind(k)}
+              className="h-4 w-4 accent-accent"
+            />
+            {t(`kind_${k}`)}
+          </label>
+        ))}
+      </fieldset>
+      {kind === "target" ? (
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium">{t("targetPrice")}</span>
+          <input inputMode="decimal" required value={price} onChange={(e) => setPrice(e.target.value)} className={INPUT} />
+          <span className="text-xs text-muted">{t("targetHint")}</span>
+        </label>
+      ) : kind === "drop" ? (
+        <p className="text-xs text-muted">
+          {t("kind_dropHint", { price: currentPrice !== null ? formatPrice(currentPrice, locale) : "—" })}
+        </p>
+      ) : (
+        <p className="text-xs text-muted">{t("kind_stockHint")}</p>
+      )}
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">{t("channels")}</legend>
         <label className="flex items-center gap-2 text-sm">

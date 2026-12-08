@@ -130,6 +130,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Operator email when a feed's health turns red (failed / late or stuck) and when it recovers (migration 0048, pg_cron every 15 min, alerts-dispatch to `CONTACT_NOTIFY_EMAIL`) (0.23.0)
 - [x] Zero-result searches for admins: daily counts of normalized texts, PII-looking texts dropped, 90-day retention, list on /admin/synonyms (migration 0049) (0.24.0)
 - [x] Phrase synonyms (2-4 word terms, longest match in the query, results only grow; migration 0050) (0.25.0)
+- [x] Price alert variants: "any drop" (1 leu and 1 % below the reference, moving reference) and "back in stock" (one-shot); Omnibus-neutral texts (migration 0051) (0.26.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

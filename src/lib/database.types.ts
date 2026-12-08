@@ -61,11 +61,13 @@ export type Database = {
           created_at: string
           email_done: boolean
           id: number
+          kind: string
           last_error: string | null
           offer_id: number | null
           price: number
           product_id: number
           push_done: boolean
+          ref_price: number | null
           send_email: boolean
           send_push: boolean
           sent_at: string | null
@@ -81,11 +83,13 @@ export type Database = {
           created_at?: string
           email_done?: boolean
           id?: never
+          kind?: string
           last_error?: string | null
           offer_id?: number | null
           price: number
           product_id: number
           push_done?: boolean
+          ref_price?: number | null
           send_email: boolean
           send_push: boolean
           sent_at?: string | null
@@ -100,11 +104,13 @@ export type Database = {
           created_at?: string
           email_done?: boolean
           id?: never
+          kind?: string
           last_error?: string | null
           offer_id?: number | null
           price?: number
           product_id?: number
           push_done?: boolean
+          ref_price?: number | null
           send_email?: boolean
           send_push?: boolean
           sent_at?: string | null
@@ -1066,11 +1072,13 @@ export type Database = {
           created_at: string
           id: number
           is_active: boolean
+          kind: string
           last_notified_at: string | null
           last_notified_price: number | null
           notify_email: boolean
           notify_push: boolean
           product_id: number
+          ref_price: number | null
           target_price: number
           unsubscribe_token: string
           updated_at: string
@@ -1081,11 +1089,13 @@ export type Database = {
           created_at?: string
           id?: never
           is_active?: boolean
+          kind?: string
           last_notified_at?: string | null
           last_notified_price?: number | null
           notify_email?: boolean
           notify_push?: boolean
           product_id: number
+          ref_price?: number | null
           target_price: number
           unsubscribe_token?: string
           updated_at?: string
@@ -1095,11 +1105,13 @@ export type Database = {
           created_at?: string
           id?: never
           is_active?: boolean
+          kind?: string
           last_notified_at?: string | null
           last_notified_price?: number | null
           notify_email?: boolean
           notify_push?: boolean
           product_id?: number
+          ref_price?: number | null
           target_price?: number
           unsubscribe_token?: string
           updated_at?: string
@@ -1826,10 +1838,17 @@ export type Database = {
         }[]
       }
       admin_update_settings: { Args: { p_values: Json }; Returns: number }
+      alert_cancel_pending: { Args: { p_alert_id: number }; Returns: undefined }
+      alert_current_price: { Args: { p_product_id: number }; Returns: number }
       alert_digest_due: { Args: { p_at: string }; Returns: string }
+      alert_drop_threshold: { Args: { p_ref: number }; Returns: number }
       alert_email_due: {
         Args: { p_created_at: string; p_user_id: string }
         Returns: boolean
+      }
+      alert_last_known_price: {
+        Args: { p_product_id: number }
+        Returns: number
       }
       alert_unsubscribe: { Args: { p_token: string }; Returns: boolean }
       alert_unsubscribe_preview: {
@@ -1862,12 +1881,14 @@ export type Database = {
           digest: boolean
           email: string
           email_deferred: boolean
+          kind: string
           locale: string
           merchant_name: string
           outbox_id: number
           price: number
           product_slug: string
           product_title: string
+          ref_price: number
           send_email: boolean
           send_push: boolean
           subscriptions: Json

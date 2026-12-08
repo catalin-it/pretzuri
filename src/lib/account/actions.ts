@@ -37,9 +37,18 @@ export type ActionError =
   | "terms"
   | "limit"
   | "not_found"
+  | "in_stock"
+  | "no_price"
   | "server";
 
 const OK: ActionResult = { ok: true };
+
+/** Errors raised by the price_alerts_kind trigger (migration 0051) for alert variants. */
+function alertWriteError(message: string): ActionError {
+  if (message.includes("alert_in_stock")) return "in_stock";
+  if (message.includes("alert_no_price")) return "no_price";
+  return message.includes("limit") ? "limit" : "server";
+}
 const fail = (error: ActionError): ActionResult => ({ ok: false, error });
 
 function authError(e: { status?: number; code?: string; message?: string } | null): ActionError {
@@ -241,7 +250,14 @@ export async function saveAlert(input: z.input<typeof alertSchema>): Promise<Act
   const ctx = await requireUser();
   if (!ctx) return fail("auth");
   const a = parsed.data;
-  const values = { target_price: a.targetPrice, notify_push: a.notifyPush, notify_email: a.notifyEmail, is_active: true };
+  // For "drop" / "stock" the trigger replaces target_price with the computed threshold / last known price.
+  const values = {
+    kind: a.kind,
+    target_price: a.targetPrice ?? 1,
+    notify_push: a.notifyPush,
+    notify_email: a.notifyEmail,
+    is_active: true,
+  };
   const existing = await ctx.supabase
     .from("price_alerts")
     .select("id")
@@ -252,7 +268,7 @@ export async function saveAlert(input: z.input<typeof alertSchema>): Promise<Act
   const { error } = existing.data
     ? await ctx.supabase.from("price_alerts").update(values).eq("id", existing.data.id)
     : await ctx.supabase.from("price_alerts").insert({ ...values, user_id: ctx.user.id, product_id: a.productId });
-  if (error) return fail(error.message.includes("limit") ? "limit" : "server");
+  if (error) return fail(alertWriteError(error.message));
   return OK;
 }
 
@@ -262,7 +278,7 @@ export async function setAlertActive(input: { alertId: number; active: boolean }
   const ctx = await requireUser();
   if (!ctx) return fail("auth");
   const { error } = await ctx.supabase.from("price_alerts").update({ is_active: !!input.active }).eq("id", id.data);
-  return error ? fail("server") : OK;
+  return error ? fail(alertWriteError(error.message)) : OK;
 }
 
 export async function deleteAlert(input: { alertId: number }): Promise<ActionResult> {

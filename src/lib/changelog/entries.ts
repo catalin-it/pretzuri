@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.26.0",
+    date: "2026-12-08",
+    items: {
+      en: ["New price alert types: \"on any price drop\" (at least 1 leu and 1% lower than the price you last saw) and \"when it is back in stock\" (one notification, then the alert switches itself off)."],
+      ro: ["Tipuri noi de alerte de preț: „la orice scădere de preț” (cu cel puțin 1 leu și 1% sub prețul văzut ultima dată) și „când revine în stoc” (o singură notificare, apoi alerta se oprește)."],
+    },
+  },
+  {
     version: "0.25.0",
     date: "2026-12-08",
     items: {

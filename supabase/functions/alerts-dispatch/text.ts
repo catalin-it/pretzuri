@@ -14,7 +14,30 @@ export type AlertRow = {
   target_price: number;
   /** One-click unsubscribe token (migration 0038); null on an older database. */
   unsubscribe_token?: string | null;
+  /** Alert variant (migration 0051); missing on an older database = "target". */
+  kind?: "target" | "drop" | "stock";
+  /** drop: the price the user was shown before (when saved or last notified); stock: last known price. */
+  ref_price?: number | null;
 };
+
+export type AlertKind = "target" | "drop" | "stock";
+export const alertKind = (row: Pick<AlertRow, "kind">): AlertKind =>
+  row.kind === "drop" || row.kind === "stock" ? row.kind : "target";
+
+/**
+ * The line under the price that says why the user is told (Omnibus-neutral: no "reduction", no percentages, only
+ * what the user saw before). null when there is nothing to add.
+ */
+export function alertDetail(row: AlertRow, l: Locale): string | null {
+  const k = alertKind(row);
+  if (k === "target") return l === "en" ? `Your target: ${formatLei(row.target_price, l)}` : `Ținta ta: ${formatLei(row.target_price, l)}`;
+  if (k === "drop") {
+    if (row.ref_price == null) return null;
+    const ref = formatLei(row.ref_price, l);
+    return l === "en" ? `Before: ${ref} (when you set the alert or when we last told you)` : `Înainte: ${ref} (când ai setat alerta sau la ultima notificare)`;
+  }
+  return l === "en" ? "Back in stock. This alert has now switched itself off." : "Din nou în stoc. Alerta s-a oprit automat.";
+}
 
 export function resolveLocale(raw: string | null | undefined): Locale {
   return raw === "en" ? "en" : "ro";
@@ -61,12 +84,23 @@ export function unsubscribePageUrl(row: Pick<AlertRow, "unsubscribe_token">, loc
 export function pushPayload(row: AlertRow): string {
   const l = resolveLocale(row.locale);
   const price = formatLei(row.price, l);
-  const title = l === "en" ? "Price alert" : "Alertă de preț";
+  const k = alertKind(row);
+  const title =
+    k === "stock" ? (l === "en" ? "Back in stock" : "Din nou în stoc") : k === "drop" ? (l === "en" ? "Lower price" : "Preț mai mic") : l === "en" ? "Price alert" : "Alertă de preț";
   const where = row.merchant_name ? (l === "en" ? ` at ${row.merchant_name}` : ` la ${row.merchant_name}`) : "";
+  const ref = row.ref_price != null ? formatLei(row.ref_price, l) : null;
   const body =
-    l === "en"
-      ? `${row.product_title}: now ${price}${where} (your target: ${formatLei(row.target_price, l)}).`
-      : `${row.product_title}: acum ${price}${where} (ținta ta: ${formatLei(row.target_price, l)}).`;
+    k === "stock"
+      ? l === "en"
+        ? `${row.product_title} is available again: ${price}${where}.`
+        : `${row.product_title} este din nou disponibil: ${price}${where}.`
+      : k === "drop"
+        ? l === "en"
+          ? `${row.product_title}: now ${price}${where}${ref ? ` (before: ${ref})` : ""}.`
+          : `${row.product_title}: acum ${price}${where}${ref ? ` (înainte: ${ref})` : ""}.`
+        : l === "en"
+          ? `${row.product_title}: now ${price}${where} (your target: ${formatLei(row.target_price, l)}).`
+          : `${row.product_title}: acum ${price}${where} (ținta ta: ${formatLei(row.target_price, l)}).`;
   return JSON.stringify({ title, body, url: productPath(row, l), tag: `alert-${row.alert_id}` });
 }
 
@@ -87,31 +121,52 @@ export function emailMessage(
   // Without a token (older database) the account page is the way to turn alerts off.
   const unsubscribeUrl = stopUrl ?? manageUrl;
   const price = formatLei(row.price, l);
-  const target = formatLei(row.target_price, l);
   const shop = row.merchant_name ?? "";
+  const k = alertKind(row);
+  const detail = alertDetail(row, l) ?? "";
   const t =
     l === "en"
       ? {
-          subject: `Price alert: ${row.product_title} is now ${price}`,
-          intro: `Good news: the price of ${row.product_title} reached your target.`,
+          subject:
+            k === "stock"
+              ? `Back in stock: ${row.product_title}, from ${price}`
+              : k === "drop"
+                ? `Lower price: ${row.product_title} is now ${price}`
+                : `Price alert: ${row.product_title} is now ${price}`,
+          intro:
+            k === "stock"
+              ? `${row.product_title} is available again.`
+              : k === "drop"
+                ? `The lowest price of ${row.product_title} went down.`
+                : `Good news: the price of ${row.product_title} reached your target.`,
           now: `Lowest total price (incl. shipping): ${price}${shop ? ` at ${shop}` : ""}`,
-          target: `Your target: ${target}`,
+          target: detail,
           cta: "See the offers",
           note: "Prices change often; check the offer in the shop before you buy.",
           manage: "Manage your price alerts",
           stop: "Turn off this alert",
         }
       : {
-          subject: `Alertă de preț: ${row.product_title} costă acum ${price}`,
-          intro: `Vești bune: prețul pentru ${row.product_title} a ajuns la ținta ta.`,
+          subject:
+            k === "stock"
+              ? `Din nou în stoc: ${row.product_title}, de la ${price}`
+              : k === "drop"
+                ? `Preț mai mic: ${row.product_title} costă acum ${price}`
+                : `Alertă de preț: ${row.product_title} costă acum ${price}`,
+          intro:
+            k === "stock"
+              ? `${row.product_title} este din nou disponibil.`
+              : k === "drop"
+                ? `Cel mai mic preț pentru ${row.product_title} a scăzut.`
+                : `Vești bune: prețul pentru ${row.product_title} a ajuns la ținta ta.`,
           now: `Cel mai mic preț total (cu livrare): ${price}${shop ? ` la ${shop}` : ""}`,
-          target: `Ținta ta: ${target}`,
+          target: detail,
           cta: "Vezi ofertele",
           note: "Prețurile se schimbă des; verifică oferta în magazin înainte să cumperi.",
           manage: "Gestionează alertele de preț",
           stop: "Oprește această alertă",
         };
-  const text = [t.intro, "", t.now, t.target, "", `${t.cta}: ${productUrl}`, "", t.note, "", ...(stopUrl ? [`${t.stop}: ${stopUrl}`] : []), `${t.manage}: ${manageUrl}`].join("\n");
+  const text = [t.intro, "", t.now, ...(t.target ? [t.target] : []), "", `${t.cta}: ${productUrl}`, "", t.note, "", ...(stopUrl ? [`${t.stop}: ${stopUrl}`] : []), `${t.manage}: ${manageUrl}`].join("\n");
   const e = escapeHtml;
   const html = `<!doctype html>
 <html lang="${l}"><body style="margin:0;padding:24px;background:#f4f6f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17202a">
@@ -119,7 +174,7 @@ export function emailMessage(
 <h1 style="margin:0 0 16px;font-size:24px;color:#0b6e4f">Pretzuri</h1>
 <p>${e(t.intro)}</p>
 <p style="font-size:18px;font-weight:700">${e(t.now)}</p>
-<p>${e(t.target)}</p>
+${t.target ? `<p>${e(t.target)}</p>` : ""}
 <p><a href="${e(productUrl)}" style="display:inline-block;background:#0b6e4f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none">${e(t.cta)}</a></p>
 <p style="font-size:13px;color:#5d6d7e">${e(t.note)}</p>
 <p style="font-size:12px;color:#5d6d7e">${stopUrl ? `<a href="${e(stopUrl)}">${e(t.stop)}</a> · ` : ""}<a href="${e(manageUrl)}">${e(t.manage)}</a></p>
@@ -154,6 +209,7 @@ export function digestMessage(
   const n = rows.length;
   // Romanian: "de" before the noun for 20-99, 100, 120, ... (not 1-19, 101-119).
   const de = n % 100 === 0 || n % 100 >= 20 ? "de " : "";
+  const allTarget = rows.every((r) => alertKind(r) === "target");
   const t =
     l === "en"
       ? {
@@ -162,7 +218,6 @@ export function digestMessage(
             ? `Your daily price alert summary: ${n === 1 ? "this product reached its" : "these products reached their"} target.`
             : `Good news: ${n === 1 ? "this product reached its" : "these products reached their"} target.`,
           now: (price: string, shop: string) => `Lowest total price (incl. shipping): ${price}${shop ? ` at ${shop}` : ""}`,
-          target: (v: string) => `Your target: ${v}`,
           cta: "See the offers",
           stop: "Turn off this alert",
           note: daily
@@ -176,7 +231,6 @@ export function digestMessage(
             ? `Rezumatul zilnic al alertelor tale: ${n === 1 ? "acest produs a ajuns" : "aceste produse au ajuns"} la ținta ta.`
             : `Vești bune: ${n === 1 ? "acest produs a ajuns" : "aceste produse au ajuns"} la ținta ta.`,
           now: (price: string, shop: string) => `Cel mai mic preț total (cu livrare): ${price}${shop ? ` la ${shop}` : ""}`,
-          target: (v: string) => `Ținta ta: ${v}`,
           cta: "Vezi ofertele",
           stop: "Oprește această alertă",
           note: daily
@@ -190,14 +244,14 @@ export function digestMessage(
       title: r.product_title,
       url: `${base}${productPath(r, l)}`,
       now: t.now(formatLei(r.price, l), r.merchant_name ?? ""),
-      target: t.target(formatLei(r.target_price, l)),
+      target: alertDetail(r, l) ?? "",
       stopUrl,
     };
   });
   const text = [
     t.intro,
     "",
-    ...items.flatMap((i) => [i.title, i.now, i.target, `${t.cta}: ${i.url}`, ...(i.stopUrl ? [`${t.stop}: ${i.stopUrl}`] : []), ""]),
+    ...items.flatMap((i) => [i.title, i.now, ...(i.target ? [i.target] : []), `${t.cta}: ${i.url}`, ...(i.stopUrl ? [`${t.stop}: ${i.stopUrl}`] : []), ""]),
     t.note,
     "",
     `${t.manage}: ${manageUrl}`,
@@ -213,7 +267,7 @@ ${items
     (i) => `<div style="border-top:1px solid #e5e8eb;padding:12px 0">
 <p style="margin:0 0 4px;font-weight:700"><a href="${e(i.url)}" style="color:#17202a">${e(i.title)}</a></p>
 <p style="margin:0">${e(i.now)}</p>
-<p style="margin:0 0 6px;color:#5d6d7e">${e(i.target)}</p>
+${i.target ? `<p style="margin:0 0 6px;color:#5d6d7e">${e(i.target)}</p>` : ""}
 <p style="margin:0;font-size:13px"><a href="${e(i.url)}">${e(t.cta)}</a>${i.stopUrl ? ` · <a href="${e(i.stopUrl)}">${e(t.stop)}</a>` : ""}</p>
 </div>`,
   )
@@ -221,6 +275,25 @@ ${items
 <p style="font-size:13px;color:#5d6d7e">${e(t.note)}</p>
 <p style="font-size:12px;color:#5d6d7e"><a href="${e(manageUrl)}">${e(t.manage)}</a></p>
 </div></body></html>`;
+  if (!allTarget) {
+    // Mixed kinds (any drop, back in stock): a neutral subject and intro instead of "reached the target".
+    const neutral =
+      l === "en"
+        ? {
+            subject: `Price alerts: ${n} ${n === 1 ? "update" : "updates"}`,
+            intro: daily ? "Your daily price alert summary:" : "News from your price alerts:",
+          }
+        : {
+            subject: `Alerte de preț: ${n === 1 ? "o noutate" : `${n} ${de}noutăți`}`,
+            intro: daily ? "Rezumatul zilnic al alertelor tale:" : "Noutăți de la alertele tale de preț:",
+          };
+    return {
+      subject: neutral.subject,
+      text: text.replace(t.intro, neutral.intro),
+      html: html.replace(`<p>${e(t.intro)}</p>`, `<p>${e(neutral.intro)}</p>`),
+      unsubscribeUrl: manageUrl,
+    };
+  }
   return { subject: t.subject, text, html, unsubscribeUrl: manageUrl };
 }
 

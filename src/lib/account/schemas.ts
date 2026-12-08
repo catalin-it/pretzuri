@@ -29,15 +29,19 @@ export const productIdSchema = z.coerce.number().int().positive();
 export const alertSchema = z
   .object({
     productId: productIdSchema,
+    kind: z.enum(["target", "drop", "stock"]).default("target"),
+    // Required for "target" only; for "drop" / "stock" the database computes reference and threshold (0051).
     targetPrice: z.coerce
       .number()
       .positive()
       .max(10_000_000)
-      .transform((n) => Math.round(n * 100) / 100),
+      .transform((n) => Math.round(n * 100) / 100)
+      .optional(),
     notifyPush: z.boolean(),
     notifyEmail: z.boolean(),
   })
-  .refine((a) => a.notifyPush || a.notifyEmail, { path: ["notifyEmail"], message: "channel" });
+  .refine((a) => a.notifyPush || a.notifyEmail, { path: ["notifyEmail"], message: "channel" })
+  .refine((a) => a.kind !== "target" || a.targetPrice !== undefined, { path: ["targetPrice"], message: "target" });
 
 /**
  * Accepts "123,45" and "123.45" (Romanian decimal comma), and prices with thousands separators as we display them:

@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/fixtures";
 import { clearMail, createUser, deleteUser, mailCount, rest, rpc, waitMail, type TestUser } from "./helpers/api";
+import { signInWithCode } from "./helpers/ui";
 
 // Price alert delivery: evaluate + dispatch (run_price_alerts -> alert_outbox -> pg_net -> alerts-dispatch ->
 // Mailpit), correct locale/price/link, no duplicate on a second run, re-notify only on a lower price.
@@ -211,4 +212,77 @@ test("daily digest: emails wait for 08:00, then one email lists every triggered 
     .toBe("sent,sent,sent"); // a3: closed without an email
   await new Promise((r) => setTimeout(r, 3_000));
   expect(await mailCount(u.email)).toBe(1); // one email, not two
+});
+
+test("variants from the product page: 'any drop' (reference + threshold), then 'back in stock' once", async ({ page }) => {
+  test.setTimeout(300_000);
+  const u = await createUser("alert-var");
+  users.push(u);
+  await rest(`profiles?id=eq.${u.id}`, { method: "PATCH", json: { locale: "ro" } });
+  const p = await product("var", { price: 200 });
+  await signInWithCode(page, u.email);
+
+  // Any drop: the database sets the reference (200) and threshold (198), whatever the client sends.
+  await page.goto(`/ro/p/${p.slug}`);
+  await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
+  await page.getByRole("radio", { name: "La orice scădere de preț" }).check();
+  await expect(page.getByLabel("Preț țintă (lei)")).toHaveCount(0);
+  await page.getByRole("button", { name: "Salvează alerta" }).click();
+  await expect(page.getByText(/Alertă activă: orice scădere sub 200,00/)).toBeVisible();
+  const [a] = await rest<{ id: number; kind: string; ref_price: string; target_price: string }[]>(
+    `price_alerts?select=id,kind,ref_price,target_price&user_id=eq.${u.id}`,
+  );
+  expect([a.kind, Number(a.ref_price), Number(a.target_price)]).toEqual(["drop", 200, 198]);
+  await clearMail(u.email);
+
+  // 0.50 lei lower: under the 1 leu minimum, nothing.
+  await rest(`offers?id=eq.${p.offerId}`, { method: "PATCH", json: { price: 199.5 } });
+  await runAlerts();
+  await new Promise((r) => setTimeout(r, 6_000));
+  expect(await mailCount(u.email)).toBe(0);
+
+  // 198: notified with the reference, Omnibus-neutral wording; the reference moves to 198.
+  await rest(`offers?id=eq.${p.offerId}`, { method: "PATCH", json: { price: 198 } });
+  await runAlerts();
+  const mail = await waitMail(u.email, { subject: /Preț mai mic/, timeoutMs: 90_000 });
+  expect(sp(mail.Subject)).toBe(`Preț mai mic: E2E Alert var ${RUN} costă acum 198,00 lei`);
+  expect(sp(mail.Text)).toContain("Înainte: 200,00 lei");
+  expect(mail.Text).not.toMatch(/reducer|%/i);
+  const [moved] = await rest<{ ref_price: string; target_price: string }[]>(`price_alerts?select=ref_price,target_price&id=eq.${a.id}`);
+  expect([Number(moved.ref_price), Number(moved.target_price)]).toEqual([198, 196.02]);
+  await runAlerts();
+  await new Promise((r) => setTimeout(r, 6_000));
+  expect(await mailCount(u.email)).toBe(1);
+
+  // Out of stock: switch the alert to "back in stock" (only offered without an available offer).
+  await rest(`offers?id=eq.${p.offerId}`, { method: "PATCH", json: { availability: "out_of_stock" } });
+  await page.goto(`/ro/p/${p.slug}`);
+  await page.getByRole("button", { name: "Modifică alerta de preț" }).click();
+  await page.getByRole("radio", { name: "Când revine în stoc" }).check();
+  await page.getByRole("button", { name: "Salvează alerta" }).click();
+  await expect(page.getByText("Alertă activă: când revine în stoc")).toBeVisible();
+  await clearMail(u.email);
+  await runAlerts();
+  await new Promise((r) => setTimeout(r, 6_000));
+  expect(await mailCount(u.email)).toBe(0);
+
+  await rest(`offers?id=eq.${p.offerId}`, { method: "PATCH", json: { availability: "in_stock" } });
+  await runAlerts();
+  const back = await waitMail(u.email, { subject: /Din nou în stoc/, timeoutMs: 90_000 });
+  expect(sp(back.Subject)).toBe(`Din nou în stoc: E2E Alert var ${RUN}, de la 198,00 lei`);
+  expect(back.Text).toContain("Alerta s-a oprit automat.");
+  const [off] = await rest<{ is_active: boolean }[]>(`price_alerts?select=is_active&id=eq.${a.id}`);
+  expect(off.is_active).toBe(false);
+  await runAlerts();
+  await new Promise((r) => setTimeout(r, 6_000));
+  expect(await mailCount(u.email)).toBe(1);
+
+  // While in stock, "back in stock" is refused by the database even if a client asks for it.
+  await page.goto(`/ro/p/${p.slug}`);
+  await page.getByRole("button", { name: "Modifică alerta de preț" }).click();
+  await page.getByRole("radio", { name: "Când revine în stoc" }).check();
+  await page.getByRole("button", { name: "Salvează alerta" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Produsul" })).toHaveText(
+    "Produsul este acum disponibil: alege o alertă de preț.",
+  );
 });

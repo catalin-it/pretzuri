@@ -20,6 +20,8 @@ export type ExportInput = {
   } | null;
   favorites: { created_at: string; product: Product }[];
   alerts: {
+    kind?: string;
+    ref_price?: number | string | null;
     target_price: number | string;
     notify_push: boolean;
     notify_email: boolean;
@@ -73,6 +75,8 @@ export function shapeExport(input: ExportInput, generatedAt: Date = new Date()) 
     favorites: input.favorites.map((f) => ({ product: product(f.product), created_at: f.created_at })),
     price_alerts: input.alerts.map((a) => ({
       product: product(a.product),
+      kind: a.kind ?? "target",
+      reference_price: num(a.ref_price ?? null),
       target_price: num(a.target_price),
       currency: "RON",
       notify_push: a.notify_push,

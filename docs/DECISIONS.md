@@ -482,3 +482,20 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   "playstation"). Existing groups were single words, so nothing changed for them.
 - Starter groups: placa video/placa grafica/gpu/graphics card; masina de spalat vase/masina spalat vase/dishwasher*;
   masina de spalat rufe/masina spalat rufe/washing machine*. Still prefix path only; offer ranking unchanged.
+
+## Price alert variants (2026-12-08, agent; review welcome)
+- `price_alerts.kind` (migration 0051): `target` (unchanged), `drop` ("la orice scădere de preț"), `stock` ("când revine
+  în stoc"). Same price basis as before: lowest TOTAL price (price + shipping) of active offers not out of stock.
+- What counts as a drop (conservative reading, agent choice): at least 1 leu AND at least 1 % below the reference.
+  The reference is the price when the alert is created, switched to "any drop" or turned back on (channel edits keep
+  it), then the last notified price; the threshold is rounded down to the ban, so the user hears only about new, lower prices; no 7-day repeat. Rises never move the reference up.
+- "Back in stock" can be saved only while no offer is available (an "any drop" needs a current price); it notifies
+  once when an available offer appears and then switches itself off.
+- Reference and threshold are computed by the `price_alerts_kind` trigger (security invoker, client writes only);
+  clients cannot set them. `price_alerts_reset_state` now resets only on client changes, because the evaluator moves
+  the threshold of drop alerts. Server-side writes (evaluator, one-click unsubscribe, admin merge) pass through.
+- Omnibus-neutral wording: no "reducere", "discount" or percentages in alerts; texts say "Preț mai mic" / "acum X"
+  / "Înainte: Y (când ai setat alerta sau la ultima notificare)" — what the user saw before, not a shop's reference
+  price. A digest that mixes kinds uses a neutral subject ("Alerte de preț: N noutăți").
+- Admin merge moves alerts to the surviving product: drop/stock alerts are switched off there (their reference or stock
+  state belonged to the old product); target alerts move as before. Pausing an alert drops its pending outbox rows.

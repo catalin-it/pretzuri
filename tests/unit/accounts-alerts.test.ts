@@ -1,6 +1,6 @@
 import { isOneClickBody, parseUnsubscribeToken } from "@/lib/alerts/unsubscribe";
 import { describe, expect, it } from "vitest";
-import { alertPrice, alertStatus, shouldNotify, suggestedTarget } from "@/lib/alerts/rules";
+import { alertPrice, alertStatus, dropThreshold, shouldNotify, suggestedTarget } from "@/lib/alerts/rules";
 import { formatPrice } from "@/lib/format";
 import {
   alertSchema,
@@ -75,6 +75,32 @@ describe("alert decision rules", () => {
   });
 });
 
+describe("alert variants (any drop, back in stock)", () => {
+  const base = { isActive: true, targetPrice: 100, lastNotifiedAt: null, lastNotifiedPrice: null };
+  it("drop threshold: at least 1 leu and at least 1 % below the reference (SQL alert_drop_threshold)", () => {
+    expect(dropThreshold(200)).toBe(198);
+    expect(dropThreshold(50)).toBe(49);
+    expect(dropThreshold(1999.99)).toBe(1979.99);
+    expect(dropThreshold(0.5)).toBe(0.01);
+    expect(dropThreshold(150.5)).toBe(148.99); // never rounded up to a smaller drop
+    expect(dropThreshold(100)).toBe(99);
+  });
+  it("drop: fires at or below the threshold, even right after a notification (the threshold moved)", () => {
+    const a = { ...base, kind: "drop" as const, targetPrice: 198, lastNotifiedAt: NOW.toISOString(), lastNotifiedPrice: 200 };
+    expect(shouldNotify(a, 198.5, NOW)).toBe(false);
+    expect(shouldNotify(a, 198, NOW)).toBe(true);
+    expect(shouldNotify({ ...a, isActive: false }, 150, NOW)).toBe(false);
+  });
+  it("stock: fires as soon as there is an available price; status texts per kind", () => {
+    const a = { ...base, kind: "stock" as const };
+    expect(shouldNotify(a, null, NOW)).toBe(false);
+    expect(shouldNotify(a, 5000, NOW)).toBe(true);
+    expect(alertStatus(a, 5000)).toBe("waiting_stock");
+    expect(alertStatus({ ...a, kind: "drop" }, 1)).toBe("waiting_drop");
+    expect(alertStatus({ ...a, isActive: false }, 1)).toBe("paused");
+  });
+});
+
 describe("validation schemas", () => {
   it("email, code, password", () => {
     expect(emailSchema.parse("  Ana@Example.RO ")).toBe("ana@example.ro");
@@ -90,10 +116,16 @@ describe("validation schemas", () => {
   it("alert form: positive target, at least one channel, rounded to bani", () => {
     expect(alertSchema.parse({ productId: "7", targetPrice: "99.999", notifyPush: false, notifyEmail: true })).toEqual({
       productId: 7,
+      kind: "target",
       targetPrice: 100,
       notifyPush: false,
       notifyEmail: true,
     });
+    // Variants: no target needed for "drop" / "stock"; "target" without a price is invalid.
+    expect(alertSchema.safeParse({ productId: 7, kind: "drop", notifyPush: false, notifyEmail: true }).success).toBe(true);
+    expect(alertSchema.safeParse({ productId: 7, kind: "stock", notifyPush: true, notifyEmail: false }).success).toBe(true);
+    expect(alertSchema.safeParse({ productId: 7, kind: "target", notifyPush: false, notifyEmail: true }).success).toBe(false);
+    expect(alertSchema.safeParse({ productId: 7, kind: "sale", targetPrice: 5, notifyPush: false, notifyEmail: true }).success).toBe(false);
     expect(alertSchema.safeParse({ productId: 7, targetPrice: 10, notifyPush: false, notifyEmail: false }).success).toBe(false);
     expect(alertSchema.safeParse({ productId: 7, targetPrice: 0, notifyPush: true, notifyEmail: false }).success).toBe(false);
     expect(alertSchema.safeParse({ productId: -1, targetPrice: 5, notifyPush: true, notifyEmail: false }).success).toBe(false);
@@ -229,6 +261,32 @@ describe("alerts-dispatch texts", () => {
     expect(p.tag).toBe("alert-42");
     expect(p.body).toContain(formatLei(1299.5, "ro"));
     expect(JSON.parse(pushPayload({ ...row, locale: "en" })).title).toBe("Price alert");
+  });
+
+  it("variants: Omnibus-neutral texts (no 'reducere', no percentages), reference price, stock switch-off", () => {
+    const drop = { ...row, kind: "drop" as const, ref_price: 1400 };
+    const p = JSON.parse(pushPayload(drop));
+    expect(p.title).toBe("Preț mai mic");
+    expect(p.body).toContain(`înainte: ${formatLei(1400, "ro")}`);
+    const m = emailMessage(drop, "https://x.test");
+    expect(m.subject).toBe(`Preț mai mic: Telefon <X> costă acum ${formatLei(1299.5, "ro")}`);
+    expect(m.text).toContain(`Înainte: ${formatLei(1400, "ro")}`);
+    expect(m.text).not.toContain("Ținta ta");
+    for (const s of [m.subject, m.text, p.body]) expect(s).not.toMatch(/reducer|%|discount/i);
+    const stock = { ...row, kind: "stock" as const, ref_price: null, locale: "en" };
+    expect(JSON.parse(pushPayload(stock)).title).toBe("Back in stock");
+    const e = emailMessage(stock, "https://x.test");
+    expect(e.subject).toBe(`Back in stock: Telefon <X>, from ${formatLei(1299.5, "en")}`);
+    expect(e.text).toContain("switched itself off");
+    expect(e.html).not.toContain("Your target");
+    // Digest with mixed kinds: neutral subject and intro, a detail line per item.
+    const d = digestMessage([{ ...row, outbox_id: 1 }, { ...drop, outbox_id: 2, alert_id: 43 }], "https://x.test");
+    expect(d.subject).toBe("Alerte de preț: 2 noutăți");
+    expect(d.text.startsWith("Rezumatul zilnic al alertelor tale:")).toBe(true);
+    expect(d.text).toContain("Ținta ta:");
+    expect(d.text).toContain("Înainte:");
+    // All target: wording unchanged.
+    expect(digestMessage([{ ...row, outbox_id: 1 }], "https://x.test").subject).toBe("Alerte de preț: un produs a ajuns la țintă");
   });
 
   it("digest: newest row per alert, one email listing all, escaped, per-item turn-off links", () => {

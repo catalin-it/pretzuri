@@ -614,7 +614,9 @@
       "server": "Something went wrong. Please try again.",
       "password_mismatch": "The passwords do not match.",
       "same_password": "The new password must differ from the old one.",
-      "terms": "To create an account, confirm your age and accept the terms."
+      "terms": "To create an account, confirm your age and accept the terms.",
+      "in_stock": "The product is available now: choose a price alert.",
+      "no_price": "The product has no available offer now: choose \"When it is back in stock\"."
     }
   },
   "Account": {
@@ -670,7 +672,7 @@
   },
   "Alerts": {
     "title": "Price alerts",
-    "intro": "We let you know when the lowest total price (incl. shipping) of a product in stock reaches your target. We repeat an alert only if the price drops further or after 7 days.",
+    "intro": "We let you know when the lowest total price (incl. shipping) of a product in stock reaches your target. We repeat an alert only if the price drops further or after 7 days. You can also choose \"on any price drop\" (at least 1 leu and 1% below the price when you set the alert or when we last told you) or \"when it is back in stock\" (a single notification).",
     "emailOff": "Email alerts are turned off in your settings.",
     "emailOffLink": "Change setting",
     "empty": "You have no price alerts. Create one from a product page.",
@@ -704,7 +706,20 @@
     "pushFailed": "We could not turn on notifications on this device.",
     "push_unsupported": "This browser does not support notifications. Use the email alert.",
     "push_denied": "Notifications are blocked in your browser. You can allow them in the site settings.",
-    "push_error": "We could not turn on notifications on this device."
+    "push_error": "We could not turn on notifications on this device.",
+    "kindLegend": "Alert type",
+    "kind_target": "When the price reaches a target",
+    "kind_drop": "On any price drop",
+    "kind_dropHint": "We tell you when the lowest total price falls at least 1 leu and 1% below {price}; after that, only on new drops.",
+    "kind_stock": "When it is back in stock",
+    "kind_stockHint": "We tell you once, when an available offer appears; then the alert switches itself off.",
+    "activeSummaryDrop": "Alert on: any drop below {price}",
+    "activeSummaryStock": "Alert on: when back in stock",
+    "createButtonStock": "Tell me when it is back in stock",
+    "targetDrop": "Any drop below {price}",
+    "targetStock": "When back in stock",
+    "status_waiting_drop": "On, waiting for a price drop",
+    "status_waiting_stock": "On, waiting for it to be back in stock"
   },
   "Reviews": {
     "yourReview": "Your review",
