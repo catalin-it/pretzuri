@@ -210,15 +210,16 @@ export const maintenanceSchema = z
 
 /**
  * Search synonym group from the admin form: terms separated by commas, semicolons or new lines; lowercased, spaces
- * removed, duplicates dropped. Same rules as search_synonym_terms() in SQL (which validates again): a-z0-9 after
- * removing diacritics, 2-30 characters, optional trailing * for a prefix, 2-12 terms.
+ * collapsed, duplicates dropped. Same rules as search_synonym_terms() in SQL (which validates again): a word or a
+ * phrase of up to 4 words (a-z0-9 after removing diacritics; first word 2-30 characters, the others 1-30; each word
+ * may end in * for a prefix), at most 60 characters, 2-12 terms.
  */
 export function parseSynonymTerms(raw: string): string[] | null {
   const out: string[] = [];
   for (const part of raw.split(/[,;\n]+/)) {
-    const t = part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, "");
+    const t = part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     if (!t) continue;
-    if (!/^[a-z0-9]{2,30}\*?$/.test(t)) return null;
+    if (!/^[a-z0-9]{2,30}\*?( [a-z0-9]{1,30}\*?){0,3}$/.test(t) || t.length > 60) return null;
     if (!out.includes(t)) out.push(t);
   }
   return out.length >= 2 && out.length <= 12 ? out : null;

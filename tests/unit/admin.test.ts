@@ -211,7 +211,13 @@ describe("maintenance page", () => {
 
 describe("parseSynonymTerms", () => {
   it("splits, normalizes, de-duplicates and keeps a trailing *", () => {
-    expect(parseSynonymTerms("Telefo*, SMARTPHONE*\ncăști; casti ,  head set")).toEqual(["telefo*", "smartphone*", "casti", "headset"]);
+    expect(parseSynonymTerms("Telefo*, SMARTPHONE*\ncăști; casti ,  head  set")).toEqual(["telefo*", "smartphone*", "casti", "head set"]);
+  });
+  it("accepts phrases of up to 4 words, a prefix * on any word", () => {
+    expect(parseSynonymTerms("Placă  Video, GPU, masin* de spalat*")).toEqual(["placa video", "gpu", "masin* de spalat*"]);
+    expect(parseSynonymTerms("a b c d e, gpu")).toBeNull(); // first word too short
+    expect(parseSynonymTerms("placa video rtx noua mare, gpu")).toBeNull(); // 5 words
+    expect(parseSynonymTerms("placa video, " + Array(4).fill("x".repeat(15)).join(" "))).toBeNull(); // over 60 characters
   });
   it("rejects bad terms and wrong group sizes", () => {
     expect(parseSynonymTerms("tv")).toBeNull(); // one term

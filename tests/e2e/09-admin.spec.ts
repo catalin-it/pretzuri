@@ -448,6 +448,35 @@ test("search synonyms: add, invalid input, effect on search, edit, delete", asyn
   expect(log.map((l) => l.action)).toEqual(["synonyms_delete", "synonyms_save", "synonyms_save"]);
 });
 
+test("phrase synonyms: a phrase in the query expands to the group; results only grow", async () => {
+  const letters = RUN.replace(/\d/g, (d) => "abcdefghij"[Number(d)]);
+  const [w1, w2] = [`zqa${letters}`, `zqb${letters}`]; // words no product contains
+  const search = async (q: string) =>
+    (await rest<{ id: number }[]>("rpc/search_products", { method: "POST", json: { p_query: q, p_limit: 200 } })).map((r) => r.id);
+  expect(await search(`${w1} ${w2}`)).toEqual([]);
+  const iphones = await search("iphone");
+  expect(iphones.length).toBeGreaterThan(0);
+
+  await page.goto("/ro/admin/synonyms");
+  const add = page.locator("form").filter({ has: page.getByRole("button", { name: "Adaugă grupul" }) });
+  await add.getByLabel("Termeni").fill(`${w1.toUpperCase()}  ${w2}, iphone*`);
+  await add.getByRole("button", { name: "Adaugă grupul" }).click();
+  await expect(page.getByRole("status")).toHaveText("Creat.");
+  const group = page.getByTestId("synonym-group").filter({ has: page.locator(`input[value="${w1} ${w2}, iphone*"]`) });
+  await expect(group).toHaveCount(1);
+
+  // The phrase (consecutive words) finds what "iphone" finds; one of its words alone, or the words apart, do not.
+  expect((await search(`${w1} ${w2}`)).sort()).toEqual([...iphones].sort());
+  expect(await search(w1)).toEqual([]);
+  expect(await search(`${w2} ${w1}`)).toEqual([]);
+  // A single word of the group expands to the phrase, and the original query keeps its own results.
+  expect((await search("iphone")).sort()).toEqual([...iphones].sort());
+
+  await group.getByRole("button", { name: /Șterge grupul/ }).click();
+  await expect(page.getByRole("status")).toHaveText("Șters.");
+  expect(await search(`${w1} ${w2}`)).toEqual([]);
+});
+
 test("zero-result searches: counted per day without personal data, listed for admins", async ({ browser }) => {
   // Letters only, so the "6+ digits" rule cannot drop it.
   const word = `zqmiss${RUN.replace(/\d/g, (d) => "abcdefghij"[Number(d)])}`;

@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.25.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Search understands phrase synonyms: for example \"placa video\" also finds \"GPU\" and \"placa grafica\", and \"masina de spalat vase\" also finds \"dishwasher\"."],
+      ro: ["Căutarea înțelege sinonime pe expresii: de exemplu „placa video” găsește și „GPU” și „placa grafica”, iar „masina de spalat vase” găsește și „dishwasher”."],
+    },
+  },
+  {
     version: "0.24.0",
     date: "2026-12-08",
     items: {

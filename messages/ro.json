@@ -1108,9 +1108,9 @@
     },
     "synonyms": {
       "title": "Sinonime pentru căutare",
-      "intro": "Un grup leagă termeni echivalenți: căutarea unuia găsește și produsele care conțin ceilalți. Scrie termenii separați prin virgulă, fără diacritice; adaugă * la final pentru prefix (telefo* găsește „telefon”, „telefoane”). Folosește prefixe doar când nu prind alte produse (mobil* ar găsi și „mobilă”).",
+      "intro": "Un grup leagă termeni echivalenți: căutarea unuia găsește și produsele care conțin ceilalți. Scrie termenii separați prin virgulă, fără diacritice; adaugă * la final pentru prefix (telefo* găsește „telefon”, „telefoane”). Folosește prefixe doar când nu prind alte produse (mobil* ar găsi și „mobilă”). Un termen poate fi și o expresie de până la 4 cuvinte („placa video”, „masina de spalat vase”): găsește produsele care conțin toate cuvintele ei, în orice ordine.",
       "terms": "Termeni",
-      "termsHint": "2–12 termeni, câte 2–30 de litere sau cifre, opțional * la final.",
+      "termsHint": "2–12 termeni: un cuvânt sau o expresie de până la 4 cuvinte (litere sau cifre, max. 60 de caractere), opțional * la finalul unui cuvânt.",
       "add": "Adaugă grupul",
       "save": "Salvează",
       "delete": "Șterge",

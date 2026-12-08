@@ -154,5 +154,6 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.20.0: shop products on the merchant page (web only).
 - 0.21.0: migration 0047 (`similar_products`), web.
 - 0.22.0: web only (share button).
+- 0.25.0: migration 0050 (phrase synonyms: `search_prefix_tsquery` and helpers), web (admin synonyms form).
 - 0.24.0: migration 0049 (`search_misses`, cron `pretzuri_purge_search_misses`), web (search page, admin synonyms, privacy policy text updated 2026-12-08).
 - 0.23.0: migration 0048 (`feed_health_alerts`, cron `pretzuri_feed_health`), alerts-dispatch edge function, web (changelog).

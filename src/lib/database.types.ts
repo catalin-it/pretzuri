@@ -2107,6 +2107,7 @@ export type Database = {
         }[]
       }
       search_synonym_terms: { Args: { p_terms: string[] }; Returns: string[] }
+      search_term_tsq: { Args: { p_term: string }; Returns: string }
       search_word_tsq: { Args: { p_word: string }; Returns: string }
       similar_products: {
         Args: { p_limit?: number; p_product_id: number }

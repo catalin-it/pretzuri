@@ -1108,9 +1108,9 @@
     },
     "synonyms": {
       "title": "Search synonyms",
-      "intro": "A group links equivalent terms: searching for one also finds products containing the others. Enter terms separated by commas, without diacritics; end a term with * for a prefix (telefo* finds \"telefon\", \"telefoane\"). Use prefixes only when they catch no other products (mobil* would also find \"mobila\", furniture).",
+      "intro": "A group links equivalent terms: searching for one also finds products containing the others. Enter terms separated by commas, without diacritics; end a term with * for a prefix (telefo* finds \"telefon\", \"telefoane\"). Use prefixes only when they catch no other products (mobil* would also find \"mobila\", furniture). A term may also be a phrase of up to 4 words (\"placa video\", \"masina de spalat vase\"): it finds products that contain all its words, in any order.",
       "terms": "Terms",
-      "termsHint": "2-12 terms, 2-30 letters or digits each, optional * at the end.",
+      "termsHint": "2–12 terms: a word or a phrase of up to 4 words (letters or digits, at most 60 characters), optionally * at the end of a word.",
       "add": "Add group",
       "save": "Save",
       "delete": "Delete",

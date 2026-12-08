@@ -381,7 +381,7 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   (`search_prefix_tsquery`, migration 0045); full-text and the typo fallback are unchanged. The suggestions and
   facets use the same function, so they agree with the results page.
 - Prefixes are explicit (`telefo*`), never implied, because Romanian stems collide ("mobil*" = phones and furniture).
-  Single words only; phrases ("masina de spalat") are not supported yet.
+  Phrases of 2-4 words are supported since 0050 (see "Phrase synonyms").
 - Starter groups (agent choice, edit freely): telefo*/smartphone*, televiz*/tv, laptop*/notebook*,
   casti/castile/headphones/headset*, imprimant*/printer*, boxa/boxe/difuzor*/speaker*, ceas/ceasuri/smartwatch*.
 - Synonyms change which products MATCH a search, equally for every shop; they never change offer ranking. The
@@ -470,3 +470,15 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - Accepted (review): anyone can call `record_search_miss` with junk texts that find nothing, inflating counts or
   filling the 2000-a-day cap; crawlers hitting `/cautare?q=` are counted too. Aggregate only and staff-only, so the
   harm is a noisier list; add a server-only credential or rate limit if it becomes a problem.
+
+## Phrase synonyms (2026-12-08, agent; review welcome)
+- A synonym term may be a phrase of 2-4 words (migration 0050; first word 2-30 characters, others 1-30, `*` allowed
+  at the end of any word, at most 60 characters). A phrase term matches products whose text has ALL its words, in any
+  order, like the rest of the prefix path.
+- In a query, the longest run of consecutive words equal to a phrase term is replaced by "(the same words, each with
+  its own expansion) OR (every term of the group)", so results only grow compared with 0045. A single query word that
+  is a term of a group also expands to the group's phrases.
+- Behaviour change: spaces inside a term are now meaningful ("play station" is a phrase; before 0050 it was stored as
+  "playstation"). Existing groups were single words, so nothing changed for them.
+- Starter groups: placa video/placa grafica/gpu/graphics card; masina de spalat vase/masina spalat vase/dishwasher*;
+  masina de spalat rufe/masina spalat rufe/washing machine*. Still prefix path only; offer ranking unchanged.
