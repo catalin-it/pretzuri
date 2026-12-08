@@ -14,9 +14,11 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
 ## 1. State (2026-12-08)
-- Version **0.10.0** (+ `0b2f40c`: shop pages in the sitemap), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+- Version **0.13.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+  0.13.0 compare differences), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
+  Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
-  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0041 applied on DEV.
+  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0042 applied on DEV.
 - **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.10.0** (released 2026-12-08: migrations 0001-0041, web,
   worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
   only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
@@ -32,7 +34,8 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   min/avg/max; PWA install button; out-of-range listing pages redirect to page 1; client i18n payload trimmed
   (0.7.1); one-click unsubscribe from alert emails without sign-in (0.8.0, RFC 8058); search with word prefixes
   and typo fallback (0.9.0); mobile header, skip link (0.9.1-0.9.2); DSA emails to reporters and authors (0.10.0).
-- Tests: 108 unit (`npm test`) and 108 E2E (`bash infra/nas/e2e.sh dev`, removes its image afterwards) green on 0.10.0.
+- Tests: 117 unit (`npm test`); E2E specs 01, 03, 04, 05, 12 green on 0.13.0 (full suite last run green on 0.10.0;
+  `bash infra/nas/e2e.sh dev`, removes its image afterwards). axe-core is MPL-2.0: not allowed (rule 13).
 
 ## 2. Work loop (repeat forever)
 1. **Start of each cycle:** `bash infra/nas/dev-up.sh` if DEV is down; `bash infra/nas/cleanup.sh` (dry run) at the
