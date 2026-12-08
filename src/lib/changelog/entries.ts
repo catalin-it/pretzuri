@@ -8,6 +8,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.14.3",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Screen readers announce review ratings as \"4 of 5 stars\" instead of reading the star symbols.",
+        "Very long words in reviews and descriptions wrap on phones instead of widening the page.",
+      ],
+      ro: [
+        "Cititoarele de ecran anunță ratingul recenziilor ca „4 din 5 stele”, nu simbolurile stelelor.",
+        "Cuvintele foarte lungi din recenzii și descrieri se rup pe telefon, în loc să lățească pagina.",
+      ],
+    },
+  },
+  {
     version: "0.14.2",
     date: "2026-12-08",
     items: {

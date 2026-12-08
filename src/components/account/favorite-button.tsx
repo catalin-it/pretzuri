@@ -65,7 +65,7 @@ export function FavoriteButton({
           });
         }}
       >
-        {on ? `★ ${t("remove")}` : `☆ ${t("add")}`}
+        <span aria-hidden="true">{on ? "★" : "☆"}</span> {on ? t("remove") : t("add")}
       </button>
       {failed ? (
         <span role="alert" className="text-xs text-price-drop">

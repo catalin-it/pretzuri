@@ -87,7 +87,7 @@ export default async function MerchantPage({ params }: Props) {
           <h2 id="ship-h" className="font-semibold">
             {t("shippingTitle")}
           </h2>
-          {m.shipping_info ? <p className="whitespace-pre-line text-sm">{m.shipping_info}</p> : null}
+          {m.shipping_info ? <p className="whitespace-pre-line text-sm [overflow-wrap:anywhere]">{m.shipping_info}</p> : null}
           {ship && ship.offers > 0 ? (
             <div className="text-sm" data-testid="shipping-stats">
               <p className="text-muted">{t("shippingStats", { count: ship.offers })}</p>
@@ -114,7 +114,7 @@ export default async function MerchantPage({ params }: Props) {
         </section>
       ) : null}
 
-      {m.description ? <p className="max-w-3xl whitespace-pre-line text-sm">{m.description}</p> : null}
+      {m.description ? <p className="max-w-3xl whitespace-pre-line text-sm [overflow-wrap:anywhere]">{m.description}</p> : null}
 
       <section aria-labelledby="rev-h" className="flex flex-col gap-3">
         <h2 id="rev-h" className="text-xl font-bold">
@@ -133,9 +133,9 @@ export default async function MerchantPage({ params }: Props) {
         ) : (
           <ul className="flex flex-col gap-3">
             {reviews.map((r) => (
-              <li key={r.id} className="rounded-xl border border-border-subtle p-4">
+              <li key={r.id} className="rounded-xl border border-border-subtle p-4 [overflow-wrap:anywhere]">
                 <p className="font-semibold">
-                  <span aria-label={t("stars", { rating: r.rating })}>{"★".repeat(r.rating)}{"☆".repeat(Math.max(0, 5 - r.rating))}</span>
+                  <span role="img" aria-label={t("stars", { rating: r.rating })}>{"★".repeat(r.rating)}{"☆".repeat(Math.max(0, 5 - r.rating))}</span>
                   {r.title ? ` · ${r.title}` : ""}
                 </p>
                 <p className="whitespace-pre-line text-sm">{r.body}</p>

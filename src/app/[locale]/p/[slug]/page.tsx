@@ -213,7 +213,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 id="desc-h" className="text-xl font-bold">
             {t("descriptionTitle")}
           </h2>
-          <p className="max-w-3xl whitespace-pre-line text-sm">{product.description}</p>
+          <p className="max-w-3xl whitespace-pre-line text-sm [overflow-wrap:anywhere]">{product.description}</p>
         </section>
       ) : null}
 

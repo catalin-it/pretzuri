@@ -36,12 +36,14 @@ export function ReviewForm({ merchantId, own }: { merchantId: number; own: OwnRe
         {own.moderation_reason && (own.status === "rejected" || own.status === "removed") ? (
           <p className="text-sm text-muted">{t("reason", { reason: own.moderation_reason })}</p>
         ) : null}
-        <p className="font-semibold">
-          {"★".repeat(own.rating)}
-          {"☆".repeat(5 - own.rating)}
+        <p className="font-semibold [overflow-wrap:anywhere]">
+          <span role="img" aria-label={t("stars", { rating: own.rating })}>
+            {"★".repeat(own.rating)}
+            {"☆".repeat(5 - own.rating)}
+          </span>
           {own.title ? ` · ${own.title}` : ""}
         </p>
-        <p className="whitespace-pre-line text-sm">{own.body}</p>
+        <p className="whitespace-pre-line text-sm [overflow-wrap:anywhere]">{own.body}</p>
         <div className="flex gap-2">
           <button type="button" className={BTN_SECONDARY} onClick={() => setEditing(true)}>
             {t("edit")}

@@ -99,6 +99,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   home page (no SearchAction: Google retired the sitelinks search box); e2e parses them (0.14.1)
 - [x] Test pass account/alerts/favorites (keyboard, expired session, English at 375 px; e2e 13): alert target accepts
   prices with thousands separators as displayed ("1.234,50 lei"); ambiguous "12,345" still rejected (0.14.2)
+- [x] Test pass reviews: HTML in reviews stays escaped; star ratings get role="img" + label (aria-label on a generic
+  span is not announced), favorite button star hidden from screen readers; long words wrap at 375 px (0.14.3)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

@@ -134,3 +134,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.14.0: migration 0043 (`merchant_shipping_stats`, no index); web.
 - 0.14.1: JSON-LD additions (web only).
 - 0.14.2: alert price input accepts thousands separators (web only).
+- 0.14.3: rating a11y, long-word wrapping (web only).

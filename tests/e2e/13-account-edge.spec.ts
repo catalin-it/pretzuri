@@ -67,3 +67,33 @@ test("English account pages and 375 px without horizontal scrolling", async ({ p
     expect(overflow, path).toBeLessThanOrEqual(1);
   }
 });
+
+test("approved review with HTML, emoji, newlines and a very long word renders safely at 375 px", async ({ page }) => {
+  const u = await newUser("edge-review");
+  const run = Date.now().toString(36);
+  const [m] = await rest<{ id: number; slug: string }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-rev-edge-${run}`, name: `E2E RevEdge ${run}`, website: "https://shop.example" },
+  });
+  try {
+    const long = "x".repeat(300);
+    const body = `Primul rând <img src=x onerror="window.__xss=1"> 😀🛒\nAl doilea rând ${long}`;
+    await rest("reviews", {
+      method: "POST",
+      json: { merchant_id: m.id, user_id: u.id, rating: 4, title: "<b>Titlu</b> ✓", body, status: "approved" },
+    });
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/ro/magazin/${m.slug}`);
+    const main = page.locator("main");
+    await expect(main).toContainText("Primul rând <img src=x");
+    await expect(main).toContainText("<b>Titlu</b> ✓");
+    await expect(main).toContainText("😀🛒");
+    expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
+    await expect(page.locator("main img[src='x']")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "4 din 5 stele" })).toBeVisible(); // stars have a text alternative
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  } finally {
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
+});
