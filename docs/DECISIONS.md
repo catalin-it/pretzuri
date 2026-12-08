@@ -682,3 +682,12 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   expected gap. Rejected: "pg_cron RLS may hide the jobs from the definer" (the owner scheduled them: E2E sees
   every job); an index on cron.job_run_details (not our table; at most ~30 days of rows after the purge).
 
+
+## Control characters in URL parameters (2026-12-08, agent; review welcome)
+- Found while testing edge inputs: a NUL byte (`?q=a%00b`, `spec_*` filters) reached Postgres ("invalid byte
+  sequence") and the search / category pages answered 500, the suggestions API 503. `stripControlChars` (C0 controls
+  and DEL become spaces) now runs in parseListingParams (query, spec names and values), parseSuggestQuery and the
+  admin users / categories search boxes. Other URL inputs are already checked by a regex or an allowlist (drops
+  category, compare slugs, brand / product / merchant slugs, /go source, unsubscribe token).
+- Open: form fields (contact, admin forms) are not checked for NUL; a crafted POST would get the generic error
+  message, not a crash. A shared zod refinement could cover them later.
