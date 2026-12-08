@@ -138,6 +138,15 @@ Refreshed 2026-12-08 (0.37.0):
 - Alert sparklines (done 0.39.0).
 - Home drop categories (done 0.38.0).
 - Compare-with links (done 0.39.0).
+
+Refreshed 2026-12-08 (0.39.0):
+- Performance budget as E2E spec 15 (done; all key pages well inside: HTML <= 19 KB, JS <= 236 KB gzip).
+- Keyboard / a11y walk of the newer sections (alert filters + sparklines, favorites sort, brand page, rating
+  distribution, compare share / compare-with) added to spec 14.
+- Scale check: EXPLAIN ANALYZE of the newer RPCs (merchant_price_stats, price_drop_categories, alert_price_series,
+  brand_product_counts) on a synthetic 50k-offer set inside a rolled-back transaction on DEV; add indexes if needed.
+- Localized 400 page for malformed URLs (today plain "Bad Request" from the proxy).
+- Admin data-quality report: link each listed product straight to the field to fix (category / brand) on its admin page.
 - Favorites alert link (done 0.35.0).
 - Brand-aware facets (shops, availability) on brand pages, if they get traffic.
 - Before CPC: the `register_click` p_is_bot fix (§7, needs a decision on a server-only credential).

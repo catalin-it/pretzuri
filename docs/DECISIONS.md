@@ -363,6 +363,9 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   The layout calls React `preconnect()` for the Storage origin, which React sends as an HTTP `Link: rel=preconnect`
   header.
 - Not done: next/image (needs remotePatterns per environment; images are already resized WebP at import).
+- Re-measured on DEV 0.39.0 (after brand pages, merchant stats, drop categories, sparklines): HTML 12-19 KB gzip,
+  JS 230-236 KB gzip per page, warm server time 60-200 ms (home 135-200 ms with the 60 s drop-categories cache).
+  Enforced since then by E2E spec 15 (HTML <= 30 KB, JS <= 300 KB gzip, server <= 3 s per key page, after a warm-up).
 
 ## Feed health (2026-12-08, agent; review welcome)
 - Admin-only section on /admin and the feed page, computed in the app from the last 10 `feed_runs` per source
