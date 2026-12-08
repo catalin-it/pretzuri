@@ -670,11 +670,11 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   email for one job, the admin dashboard lists every pretzuri_* pg_cron job (admin_cron_status, definer, admin_guard)
   with its schedule, newest run and failures of the last 24 hours. "Failed": the newest run or any run of the last
   day failed (the error text is shown, admins only). "Late": no run started within twice the expected gap + 5 min
-  (gaps listed in src/lib/admin/cron-status.ts; daily "M H * * *" schedules = 24 h; unknown schedules are not checked).
+  (gaps in SQL, cron_expected_gap_min, since 0071; daily "M H * * *" schedules = 24 h; unknown schedules are not
+  checked).
 - pg_cron keeps every run forever; rows of pretzuri_* jobs older than 30 days are deleted daily
   (pretzuri_purge_cron_history).
-- Not done: an email when a job turns red (would need a new outbox type in alerts-dispatch); revisit if the operator
-  does not look at the dashboard often enough.
+- Email when a job turns red: done in 0.43.0 (see "Scheduled job emails").
 - Review (code-reviewer + sonnet), fixed in 0070: "failed" only when the newest run failed; a fine newest run after
   a failure in the last 24 h is "recent errors" (warn), shown with the time and text of that failure (the RPC now
   returns the newest failure); an RPC error shows a notice instead of hiding the section; the purge also removes
@@ -697,3 +697,22 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   first; same category_tree as the menu, no new query). With filters, the empty box repeats "search without filters"
   (the filter panel is folded on phones). No "did you mean" (dropped earlier: typo tolerance already matches near
   words). Small UI change: no cross-model review.
+
+## Scheduled job emails (2026-12-09, agent; review welcome)
+- Completes "Scheduled jobs status": check_job_health() (pg_cron `pretzuri_job_health`, every 15 min) records a row
+  only when a job turns red (newest run failed, or late: no run within twice the expected gap + 5 min) or recovers
+  (or is unscheduled / paused while red); alerts-dispatch sends one Romanian summary email per run to
+  CONTACT_NOTIFY_EMAIL, retried for 7 days, exactly like the feed health emails (0048). Jobs already red when the
+  migration runs are recorded as notified (no burst).
+- The expected gaps moved to SQL (cron_expected_gap_min) and admin_cron_status returns them, so the dashboard and the
+  emails use one definition; a unit test checks every scheduled job is covered (by name or as a daily schedule).
+- Verified on DEV with a fake failed run: "are probleme" email, then "și-a revenit" after removing it (Mailpit).
+- Limit: if pg_cron stops entirely, no check runs and no email is sent (the dashboard then shows every job late).
+- Review (code-reviewer + sonnet), fixed in 0072: a red job recovers only after its two newest runs succeeded (no
+  email at every check for a job failing every other run); a red job with no run yet (recreated) stays red; nothing
+  is "late" until twice its gap has passed since the database started (DEV is started every working day: without
+  this every frequent job looked late and a burst of emails went out). One email lists only the newest state of each
+  job. Known limits: the check samples the newest run every 15 min, so a failure followed by a success before the
+  next check is not emailed (the dashboard's "recent errors" shows it); if check_job_health itself raises, nothing is
+  emailed (its own job shows "failed" on the dashboard); a "recovered" can be emailed for an outage older than the
+  7-day retry window whose "red" email never went out.
