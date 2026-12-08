@@ -691,3 +691,9 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   category, compare slugs, brand / product / merchant slugs, /go source, unsubscribe token).
 - Open: form fields (contact, admin forms) are not checked for NUL; a crafted POST would get the generic error
   message, not a crash. A shared zod refinement could cover them later.
+
+## Empty search results (2026-12-09, agent; review welcome)
+- A search that finds nothing without filters lists up to 8 top-level categories with products (most products
+  first; same category_tree as the menu, no new query). With filters, the empty box repeats "search without filters"
+  (the filter panel is folded on phones). No "did you mean" (dropped earlier: typo tolerance already matches near
+  words). Small UI change: no cross-model review.

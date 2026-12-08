@@ -145,6 +145,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Merchant price stats without a full scan (migration 0059, review of 0058) (0.37.0)
 - [x] Merchant page: rating distribution of approved reviews (5..1 stars, counts, shares) (0.38.0)
 - [x] Account alerts page: 30-day lowest-price sparkline per alert (one RPC, migration 0062) (0.39.0)
+- [x] Empty search results: up to 8 top-level categories (most products first) or, with filters, "search without filters" (0.42.0)
 - [x] Fix: control characters (NUL) in search / spec filter / suggestion parameters caused a 500 / 503; now spaces (0.41.1)
 - [x] Admin dashboard: scheduled jobs (pg_cron) with newest run, failed / late flags; pg_cron history purged after 30 days (migrations 0069-0070) (0.41.0)
 - [x] Localized 400 page for undecodable URLs (proxy, ro/en, link home) (0.40.0)
