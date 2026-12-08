@@ -105,15 +105,19 @@ index, compare differences, accessibility (keyboard, contrast, without axe), per
 category summary text, JSON-LD, admin feed health. Declined: offline product page (DECISIONS "Review against the full
 spec").
 
-Next ideas (small first):
-- Zero-result searches for admins (done 0.24.0; LEGAL-QUESTIONS 18).
-- Phrase synonyms (done 0.25.0).
-- Listing filters: "in stock only" and "free shipping" (done 0.19.0).
-- Merchant page: the shop's products (done 0.20.0).
-- "Similar products" on the product page (done 0.21.0).
-- Price alert variants (done 0.26.0).
-- Admin notification (email) when feed health turns red (done 0.23.0, own table, not notification_outbox).
-- Web Share button on product pages (done 0.22.0).
+Also done (0.19-0.26): availability filters, shop products on merchant pages, similar products, share button, feed
+health emails, zero-result search counts, phrase synonyms, alert variants. Full E2E green on 0.26.0 (140 passed, 2
+skipped, 2026-12-08).
+
+Next ideas (small first; all on our own data, no scraping, no new external service):
+- Atom feed of the price drops page (`/reduceri`): same data, wording and Omnibus rules as the page, no tracking
+  parameters; linked with `<link rel="alternate">`.
+- Shop rating next to each offer on the product page (approved reviews average + count, link to the shop page); display
+  only, never part of the ranking (P2B: say so on "Cum ordonăm").
+- Recently viewed products on the home page for signed-in users (view_history, already 90-day retention).
+- Admin: clicks per shop per day for the last 30 days (click_daily), for affiliate reconciliation; no personal data.
+- Product page: download the price history as CSV (public data, same series as the chart).
+- Account alerts page: filter (active / paused / triggered) and sort.
 - Before CPC: the `register_click` p_is_bot fix (§7, needs a decision on a server-only credential).
 
 ## 6. Guardrails (stop and ask me only for these)

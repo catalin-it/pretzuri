@@ -18,9 +18,10 @@ test("sign up, favorite, price alert, export, delete account", async ({ page }) 
   await first.click();
   await expect(page).toHaveURL(/\/ro\/p\/[a-z0-9-]+$/);
 
-  // Favorite.
-  await page.getByRole("button", { name: /la favorite$/ }).click();
-  await expect(page.getByRole("button", { name: /din favorite$/ })).toBeVisible();
+  // Favorite: the product's own button (the similar products below have their own).
+  const h1 = await page.getByRole("heading", { level: 1 }).innerText();
+  await page.getByRole("button", { name: `Adaugă ${h1} la favorite`, exact: true }).click();
+  await expect(page.getByRole("button", { name: `Scoate ${h1} din favorite`, exact: true })).toBeVisible();
 
   // Price alert by email.
   await page.getByRole("button", { name: "Anunță-mă când scade prețul" }).click();
