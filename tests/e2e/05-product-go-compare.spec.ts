@@ -381,3 +381,37 @@ test("merchant page and static trust pages", async ({ page }) => {
   await page.goto("/ro/despre-afiliere");
   await expect(page.locator("main")).toContainText(/afiliat/i);
 });
+
+test("merchant page lists the shop's products with THAT shop's price and shipping; pages past the end redirect", async ({ page }) => {
+  // Fixture shops (beforeAll): Alpha 80 (shipping unknown), Beta 90 free shipping, Zeta 85 + 15 shipping.
+  const shops = await rest<{ id: number; slug: string; name: string }[]>(
+    `merchants?select=id,slug,name&id=in.(${created.merchants.join(",")})`,
+  );
+  const bySlug = (prefix: string) => shops.find((s) => s.slug.startsWith(`e2e-${prefix}-`))!;
+  const card = () => page.getByTestId("shop-product").filter({ hasText: `E2E Fixture ${RUN}` });
+
+  await page.goto(`/ro/magazin/${bySlug("beta").slug}`);
+  await expect(page.getByRole("heading", { name: `Produse la ${bySlug("beta").name}` })).toBeVisible();
+  await expect(card()).toContainText(/90,00\s+lei/); // not the product's lowest price (80)
+  await expect(card()).toContainText("transport gratuit");
+  // "Compară N oferte" follows products.offer_count (kept by the importer; the REST fixture may leave it at 0).
+  const [{ offer_count }] = await rest<{ offer_count: number }[]>(`products?select=offer_count&slug=eq.${slug}`);
+  if (offer_count > 1) await expect(card()).toContainText(`Compară ${offer_count} oferte`);
+  else await expect(card()).not.toContainText("Compară");
+  await expect(card().getByRole("link").first()).toHaveAttribute("href", `/ro/p/${slug}`);
+
+  await page.goto(`/ro/magazin/${bySlug("zeta").slug}`);
+  await expect(card()).toContainText(/85,00\s+lei/);
+  await expect(card()).toContainText(/\+ 15,00\s+lei transport/);
+
+  await page.goto(`/en/magazin/${bySlug("alpha").slug}`);
+  await expect(page.getByRole("heading", { name: `Products at ${bySlug("alpha").name}` })).toBeVisible();
+  await expect(card()).toContainText(/RON\s?80\.00/);
+  await expect(card()).not.toContainText("shipping");
+
+  // The hidden shop (inactive offer only) shows no products section; a page past the end goes back.
+  await page.goto(`/ro/magazin/${bySlug("hidden").slug}`);
+  await expect(page.getByTestId("shop-product")).toHaveCount(0);
+  await page.goto(`/ro/magazin/${bySlug("beta").slug}?pagina=40`);
+  await expect(page).toHaveURL(new RegExp(`/ro/magazin/${bySlug("beta").slug}(#produse)?$`));
+});

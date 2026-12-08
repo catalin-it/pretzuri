@@ -416,3 +416,13 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   card's "de la" price stays the product's lowest price over all offers (not only the matching ones).
 - Counts next to the filters come from `search_facets` over the unfiltered set (query + category), like brands and
   shops. Filters never change ordering (ranking unchanged; "Cum ordonăm" needs no update).
+
+## Shop products on the merchant page (2026-12-08, agent; review welcome)
+- `/magazin/[slug]` lists the shop's active offers of active products (`getMerchantProducts`: offers + embedded
+  product, RLS public read, no new RPC), 24 per page (`?pagina=N`, past the end redirects to the last page), cheapest
+  first. Each card shows THIS shop's offer price and its shipping (free / + cost / nothing when unknown), "out of
+  stock" when so, and "Compare N offers" linking to the product page, where the official offer ranking applies.
+- No filters or search on this list for now (the search page already filters by shop). A shop with two offers for
+  the same product shows two cards (rare; accepted).
+- PostgREST answers 416 (PGRST103) for an offset past the end when an exact count is requested: handled by counting
+  and redirecting.

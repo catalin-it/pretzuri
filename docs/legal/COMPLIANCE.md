@@ -151,3 +151,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
 - 0.18.2: accessibility fixes (border contrast, Categories menu) (web only).
 - 0.19.0: migration 0046 (search_products: p_in_stock / p_free_shipping; search_facets counts), web. The old web keeps
   working with the new function (new parameters default to false).
+- 0.20.0: shop products on the merchant page (web only).

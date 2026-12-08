@@ -124,6 +124,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   header Categories menu closes on Escape / outside click / navigation (0.18.2)
 - [x] Listing filters "in stock only" / "free shipping" with facet counts; same-offer rule with the shop filter
   (migration 0046) (0.19.0)
+- [x] Merchant page lists the shop's products (its own offer price + shipping, cheapest first, 24 per page) (0.20.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

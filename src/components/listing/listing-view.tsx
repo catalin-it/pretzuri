@@ -9,12 +9,12 @@ import {
   SORTS,
   SPEC_PREFIX,
   hasFilters,
-  pageWindow,
   toQueryString,
   totalPages,
 } from "@/lib/listing/params";
 import { specText } from "@/lib/storage";
 import { ProductCard } from "./product-card";
+import { ListingPager } from "./listing-pager";
 import { getFavoriteIds } from "@/lib/account/queries";
 import { AutoSubmitSelect } from "./auto-submit-select";
 
@@ -189,35 +189,7 @@ export async function ListingView({ params, items, total, facets, basePath, defa
             ))}
           </ul>
         )}
-        {pages > 1 ? (
-          <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-2">
-            {params.page > 1 ? (
-              <Link rel="prev" href={href({ page: params.page - 1 })} className="rounded-lg border border-border px-3 py-1">
-                {t("prev")}
-              </Link>
-            ) : null}
-            {pageWindow(params.page, pages).map((n, i) =>
-              n === null ? (
-                <span key={`gap-${i}`} aria-hidden="true">
-                  …
-                </span>
-              ) : n === params.page ? (
-                <span key={n} aria-current="page" className="rounded-lg bg-accent px-3 py-1 font-semibold text-accent-contrast">
-                  {n}
-                </span>
-              ) : (
-                <Link key={n} href={href({ page: n })} className="rounded-lg border border-border px-3 py-1" aria-label={t("pageN", { n })}>
-                  {n}
-                </Link>
-              ),
-            )}
-            {params.page < pages ? (
-              <Link rel="next" href={href({ page: params.page + 1 })} className="rounded-lg border border-border px-3 py-1">
-                {t("next")}
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
+        <ListingPager page={params.page} pages={pages} hrefFor={(n) => href({ page: n })} />
       </section>
     </div>
   );

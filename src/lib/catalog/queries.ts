@@ -239,3 +239,57 @@ export function pathPrefixes(path: string): string[] {
   const parts = path.split("/");
   return parts.map((_, i) => parts.slice(0, i + 1).join("/"));
 }
+
+export const MERCHANT_PAGE_SIZE = 24;
+
+export type MerchantProduct = {
+  offer_id: number;
+  price: number;
+  shipping_cost: number | null;
+  availability: string;
+  product: { slug: string; title: string; image_path: string | null; offer_count: number };
+};
+
+/**
+ * The shop's active offers with their product (active products only), cheapest first, with the exact count.
+ * The price is THIS shop's offer price, not the product's lowest price across shops.
+ */
+export const getMerchantProducts = cache(
+  async (merchantId: number, page: number): Promise<{ items: MerchantProduct[]; total: number }> => {
+    const from = (page - 1) * MERCHANT_PAGE_SIZE;
+    const res = await anon()
+      .from("offers")
+      .select("id, price, shipping_cost, availability, product:products!inner(slug, title, image_path, offer_count, status)", {
+        count: "exact",
+      })
+      .eq("merchant_id", merchantId)
+      .eq("is_active", true)
+      .eq("product.status", "active")
+      .order("price")
+      .order("id")
+      .range(from, from + MERCHANT_PAGE_SIZE - 1);
+    if (res.error?.code === "PGRST103") {
+      // With count=exact PostgREST answers 416 for an offset past the end: report the total so the page can redirect.
+      const head = await anon()
+        .from("offers")
+        .select("id, product:products!inner(status)", { count: "exact", head: true })
+        .eq("merchant_id", merchantId)
+        .eq("is_active", true)
+        .eq("product.status", "active");
+      if (head.error) throw new Error(`merchant products count: ${head.error.message}`);
+      return { items: [], total: head.count ?? 0 };
+    }
+    if (res.error) throw new Error(`merchant products: ${res.error.message}`);
+    const items = (res.data ?? []).map((r) => {
+      const p = (Array.isArray(r.product) ? r.product[0] : r.product) as MerchantProduct["product"];
+      return {
+        offer_id: r.id,
+        price: Number(r.price),
+        shipping_cost: r.shipping_cost === null ? null : Number(r.shipping_cost),
+        availability: r.availability,
+        product: { slug: p.slug, title: p.title, image_path: p.image_path, offer_count: p.offer_count },
+      };
+    });
+    return { items, total: res.count ?? 0 };
+  },
+);

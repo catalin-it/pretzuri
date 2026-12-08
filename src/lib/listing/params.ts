@@ -59,8 +59,7 @@ export function parseListingParams(raw: RawParams, defaultSort: Sort = "relevanc
   let priceMin = price(raw.pret_min);
   let priceMax = price(raw.pret_max);
   if (priceMin !== null && priceMax !== null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin];
-  const pageRaw = first(raw.pagina);
-  const page = /^\d{1,4}$/.test(pageRaw) ? Math.min(Math.max(1, Number(pageRaw)), MAX_PAGE) : 1;
+  const page = pageNumber(raw.pagina);
 
   const specs: Record<string, string[]> = {};
   for (const [key, value] of Object.entries(raw)) {
@@ -157,4 +156,10 @@ export function outOfRangePage(p: ListingParams, total: number, itemCount: numbe
   if (p.page <= 1 || itemCount > 0) return null;
   const last = totalPages(total);
   return p.page > last ? last : null;
+}
+
+/** `?pagina=N` (1-based, at most MAX_PAGE); anything else is page 1. */
+export function pageNumber(v: string | string[] | undefined): number {
+  const s = first(v);
+  return /^\d{1,4}$/.test(s) ? Math.min(Math.max(1, Number(s)), MAX_PAGE) : 1;
 }

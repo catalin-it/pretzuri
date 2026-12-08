@@ -231,7 +231,13 @@
     "paidOne": "Cost de livrare, când nu este gratuită: {min}.",
     "unknownLine": "{count, plural, one {# ofertă nu are} few {# oferte nu au} other {# de oferte nu au}} costul de livrare comunicat.",
     "daysLine": "Termen de livrare indicat cel mai des: {days} {max, plural, one {zi lucrătoare} few {zile lucrătoare} other {de zile lucrătoare}}.",
-    "daysLineText": "Termen de livrare indicat cel mai des: {days}."
+    "daysLineText": "Termen de livrare indicat cel mai des: {days}.",
+    "productsTitle": "Produse la {name}",
+    "productsNote": "Prețurile sunt ale acestui magazin, de la cel mai mic; pe pagina produsului vezi toate ofertele.",
+    "shippingFree": "transport gratuit",
+    "shippingCost": "+ {cost} transport",
+    "outOfStock": "stoc epuizat",
+    "compareOffers": "Compară {count, plural, few {# oferte} other {# de oferte}}"
   },
   "Error": {
     "title": "Ceva nu a mers",

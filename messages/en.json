@@ -231,7 +231,13 @@
     "paidOne": "Delivery cost when not free: {min}.",
     "unknownLine": "{count, plural, one {# offer does not state} other {# offers do not state}} a delivery cost.",
     "daysLine": "Delivery time stated most often: {days} working {max, plural, one {day} other {days}}.",
-    "daysLineText": "Delivery time stated most often: {days}."
+    "daysLineText": "Delivery time stated most often: {days}.",
+    "productsTitle": "Products at {name}",
+    "productsNote": "Prices are this shop's, cheapest first; the product page shows every offer.",
+    "shippingFree": "free shipping",
+    "shippingCost": "+ {cost} shipping",
+    "outOfStock": "out of stock",
+    "compareOffers": "Compare {count} offers"
   },
   "Error": {
     "title": "Something went wrong",

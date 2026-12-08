@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasFilters, outOfRangePage, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
+import { hasFilters, outOfRangePage, pageNumber, pageWindow, parseListingParams, toQueryString, toSearchArgs, PAGE_SIZE } from "@/lib/listing/params";
 import { DROPS_PAGE_SIZE, dropsQueryString, dropsTotalPages, parseDropsParams } from "@/lib/listing/drops-params";
 import { parseDayRange } from "@/lib/product/shipping";
 import { foldText, matchCategories, moveActive, parseSuggestQuery } from "@/lib/search/suggest";
@@ -11,6 +11,15 @@ import { productImageUrl, specText, storageOrigin } from "@/lib/storage";
 import { installMode } from "@/lib/pwa/install";
 
 describe("listing params", () => {
+  it("pageNumber: 1-based, capped, junk is page 1", () => {
+    expect(pageNumber(undefined)).toBe(1);
+    expect(pageNumber("3")).toBe(3);
+    expect(pageNumber(["4", "9"])).toBe(4);
+    expect(pageNumber("0")).toBe(1);
+    expect(pageNumber("-2")).toBe(1);
+    expect(pageNumber("2.5")).toBe(1);
+    expect(pageNumber("9999")).toBe(200);
+  });
   it("in stock / free shipping: only the value 1 counts; round-trips; sent to the RPC only when on", () => {
     const on = parseListingParams({ in_stoc: "1", transport_gratuit: ["1", "0"] });
     expect(on).toMatchObject({ inStock: true, freeShipping: true });
