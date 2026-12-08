@@ -671,7 +671,10 @@
     "remove": "Scoate din favorite",
     "addLabel": "Adaugă {title} la favorite",
     "removeLabel": "Scoate {title} din favorite",
-    "error": "Nu am putut salva. Încearcă din nou."
+    "error": "Nu am putut salva. Încearcă din nou.",
+    "since_down": "Cu {amount} mai puțin ({pct}) decât când l-ai adăugat ({date})",
+    "since_up": "Cu {amount} mai mult ({pct}) decât când l-ai adăugat ({date})",
+    "since_same": "Același preț ca atunci când l-ai adăugat ({date})"
   },
   "Alerts": {
     "title": "Alerte de preț",

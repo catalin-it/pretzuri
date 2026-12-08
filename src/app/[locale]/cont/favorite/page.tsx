@@ -6,7 +6,8 @@ import { FavoriteButton } from "@/components/account/favorite-button";
 import { ProductImage } from "@/components/product/product-image";
 import { getFavorites } from "@/lib/account/queries";
 import { requireUser } from "@/lib/auth/session";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatNumber, formatPrice } from "@/lib/format";
+import { priceSince } from "@/lib/account/price-since";
 import { productImageUrl } from "@/lib/storage";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -22,6 +23,7 @@ export default async function FavoritesPage({ params }: Props) {
   setRequestLocale(locale);
   await requireUser(locale, "/cont/favorite");
   const [t, items] = await Promise.all([getTranslations("Favorites"), getFavorites()]);
+  const loc = locale as Locale;
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
@@ -29,7 +31,9 @@ export default async function FavoritesPage({ params }: Props) {
         <p className="text-muted">{t("empty")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {items.map(({ product: p }) => (
+          {items.map(({ product: p, price_at_add, created_at }) => {
+            const since = priceSince(price_at_add, p.min_price === null ? null : Number(p.min_price));
+            return (
             <li key={p.id} className="flex items-center gap-3 rounded-xl border border-border-subtle p-3">
               <ProductImage src={productImageUrl(p.image_path)} alt="" size={64} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -37,14 +41,24 @@ export default async function FavoritesPage({ params }: Props) {
                   {p.title}
                 </Link>
                 {p.min_price !== null ? (
-                  <span className="text-sm">{t("fromPrice", { price: formatPrice(Number(p.min_price), locale as Locale) })}</span>
+                  <span className="text-sm">{t("fromPrice", { price: formatPrice(Number(p.min_price), loc) })}</span>
                 ) : (
                   <span className="text-sm text-muted">{t("noOffers")}</span>
                 )}
+                {since ? (
+                  <span className="text-sm text-muted" data-testid="price-since">
+                    {t(`since_${since.dir}`, {
+                      amount: formatPrice(since.amount, loc),
+                      pct: `${formatNumber(since.pct, loc)} %`,
+                      date: formatDate(created_at, loc),
+                    })}
+                  </span>
+                ) : null}
               </div>
               <FavoriteButton productId={p.id} title={p.title} initial signedIn returnTo={`/${locale}/cont/favorite`} compact refresh />
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>

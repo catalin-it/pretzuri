@@ -103,13 +103,17 @@ export async function getFavorites() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("favorites")
-    .select(`created_at, ${PRODUCT}`)
+    .select(`created_at, price_at_add, ${PRODUCT}`)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(500);
   return (data ?? [])
-    .map((r) => ({ created_at: r.created_at, product: one(r.product as unknown as UserProduct | UserProduct[] | null) }))
-    .filter((r): r is { created_at: string; product: UserProduct } => !!r.product);
+    .map((r) => ({
+      created_at: r.created_at,
+      price_at_add: r.price_at_add === null ? null : Number(r.price_at_add),
+      product: one(r.product as unknown as UserProduct | UserProduct[] | null),
+    }))
+    .filter((r): r is { created_at: string; price_at_add: number | null; product: UserProduct } => !!r.product);
 }
 
 export async function getHistory() {
@@ -206,7 +210,7 @@ export async function loadExportInput(): Promise<ExportInput | null> {
     supabase.auth.getUser(),
     supabase.from("profiles").select("display_name, locale, email_alerts, alert_email_digest, created_at, updated_at").eq("id", user.id).maybeSingle(),
     all((from, to) =>
-      supabase.from("favorites").select(`created_at, ${P}`).eq("user_id", user.id).order("product_id").range(from, to),
+      supabase.from("favorites").select(`created_at, price_at_add, ${P}`).eq("user_id", user.id).order("product_id").range(from, to),
     ),
     supabase
       .from("price_alerts")

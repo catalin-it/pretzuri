@@ -18,7 +18,7 @@ export type ExportInput = {
     created_at: string;
     updated_at: string;
   } | null;
-  favorites: { created_at: string; product: Product }[];
+  favorites: { created_at: string; price_at_add?: number | string | null; product: Product }[];
   alerts: {
     kind?: string;
     ref_price?: number | string | null;
@@ -72,7 +72,11 @@ export function shapeExport(input: ExportInput, generatedAt: Date = new Date()) 
     service: "Pretzuri",
     account: { id: input.user.id, email: input.user.email, created_at: input.user.created_at ?? null },
     profile: input.profile,
-    favorites: input.favorites.map((f) => ({ product: product(f.product), created_at: f.created_at })),
+    favorites: input.favorites.map((f) => ({
+      product: product(f.product),
+      created_at: f.created_at,
+      price_at_add: f.price_at_add === null || f.price_at_add === undefined ? null : Number(f.price_at_add),
+    })),
     price_alerts: input.alerts.map((a) => ({
       product: product(a.product),
       kind: a.kind ?? "target",

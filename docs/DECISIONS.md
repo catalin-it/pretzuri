@@ -529,3 +529,11 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   active "target" alerts have one, "any drop" / "back in stock" / paused alerts follow in newest order), product A-Z
   (Romanian collation). Query params `stare` / `ordine` (unknown values fall back to the defaults); plain links,
   rendered on the server over the existing 100 newest alerts (no new query, no schema change).
+
+## Favorites: price change since added (2026-12-08, agent; review welcome)
+- `favorites.price_at_add` (0054) is `products.min_price` when the favorite is inserted, set by a trigger (a value
+  sent by the client is ignored, an update keeps it). Existing favorites stay null and show nothing: we do not
+  reconstruct a past price.
+- `/cont/favorite` shows one muted line: "N lei less/more (P %) than when you added it (date)" or "same price".
+  User-relative information, not a reduction claim (no was/now pair, no badge), so it is outside the Omnibus rule
+  for announced reductions. Included in the GDPR export.

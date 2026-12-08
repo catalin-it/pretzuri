@@ -435,3 +435,26 @@ test("sign-up and password reset: terms required, password rules, unknown addres
   expect(await mailCount(ghost)).toBe(0);
   expect(await userIdsByEmail(ghost)).toEqual([]);
 });
+
+test("favorites remember the price when added and show the change since", async ({ page }) => {
+  const u = await newUser("fav-since");
+  const run = Date.now().toString(36);
+  const [p] = await rest<{ id: number }[]>("products", {
+    method: "POST",
+    json: { slug: `e2e-fav-since-${run}`, title: `E2E Fav Since ${run}`, min_price: 200 },
+  });
+  fillerProducts.push(p.id);
+  // The database sets price_at_add from products.min_price; a value sent by the writer is ignored.
+  const [fav] = await rest<{ price_at_add: string }[]>("favorites", {
+    method: "POST",
+    json: { user_id: u.id, product_id: p.id, price_at_add: 1 },
+  });
+  expect(Number(fav.price_at_add)).toBe(200);
+  await rest(`products?id=eq.${p.id}`, { method: "PATCH", json: { min_price: 180 } });
+
+  await signInWithCode(page, u.email);
+  await page.goto("/ro/cont/favorite");
+  await expect(page.getByTestId("price-since")).toHaveText(/^Cu 20,00\slei mai puțin \(10\s%\) decât când l-ai adăugat \(\d{2}\.\d{2}\.\d{4}\)$/);
+  await page.goto("/en/cont/favorite");
+  await expect(page.getByTestId("price-since")).toHaveText(/less \(10\s%\) than when you added it/);
+});

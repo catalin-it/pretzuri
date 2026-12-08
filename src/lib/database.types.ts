@@ -471,17 +471,20 @@ export type Database = {
       favorites: {
         Row: {
           created_at: string
+          price_at_add: number | null
           product_id: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          price_at_add?: number | null
           product_id: number
           user_id: string
         }
         Update: {
           created_at?: string
+          price_at_add?: number | null
           product_id?: number
           user_id?: string
         }

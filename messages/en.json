@@ -671,7 +671,10 @@
     "remove": "Remove from favorites",
     "addLabel": "Add {title} to favorites",
     "removeLabel": "Remove {title} from favorites",
-    "error": "Could not save. Please try again."
+    "error": "Could not save. Please try again.",
+    "since_down": "{amount} less ({pct}) than when you added it ({date})",
+    "since_up": "{amount} more ({pct}) than when you added it ({date})",
+    "since_same": "Same price as when you added it ({date})"
   },
   "Alerts": {
     "title": "Price alerts",
