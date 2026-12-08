@@ -11,6 +11,7 @@ import {
   retryAfterSeconds,
 } from "./lib/maintenance/page";
 import { canonicalRedirect } from "./lib/security/canonical-host";
+import { isMalformedPath } from "./lib/security/path";
 import { buildCsp, generateNonce } from "./lib/security/csp";
 
 // Next.js 16 `proxy` (formerly middleware):
@@ -32,6 +33,9 @@ export default async function proxy(request: NextRequest) {
     pathAndSearch: request.nextUrl.pathname + request.nextUrl.search,
   });
   if (canonical) return NextResponse.redirect(canonical, 301);
+  if (isMalformedPath(request.nextUrl.pathname)) {
+    return new NextResponse("Bad Request", { status: 400, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
 
   // Maintenance mode (admin setting, ends by itself at its end time): public pages answer 503 with the message.
   const path = request.nextUrl.pathname;

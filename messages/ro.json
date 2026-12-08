@@ -199,7 +199,9 @@
     "descriptionTitle": "Descriere",
     "accountsHint": "Favoritele și alertele de preț necesită un cont gratuit.",
     "similarTitle": "Produse similare",
-    "offersChecked": "Ofertele au fost actualizate ultima dată din feedurile magazinelor la {date}. Prețul final îl vezi pe site-ul magazinului."
+    "offersChecked": "Ofertele au fost actualizate ultima dată din feedurile magazinelor la {date}. Prețul final îl vezi pe site-ul magazinului.",
+    "brandLinkLabel": "Toate produsele {brand}",
+    "brandLinked": "Marcă: <link>{brand}</link>"
   },
   "ComparePage": {
     "title": "Comparație produse",
@@ -1415,5 +1417,11 @@
     "subtitle": "Produse al căror preț a scăzut în ultimele 30 de zile față de cel mai mic preț din cele 30 de zile dinainte (regula Omnibus); doar oferta cu cel mai mic preț total.",
     "entryTitle": "{title}: {price}, −{percent}%",
     "entrySummary": "{merchant}. {lowest}"
+  },
+  "BrandPage": {
+    "title": "Produse {brand}",
+    "description": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} {brand} din magazinele online din România: istoric de preț și alerte.",
+    "intro": "{count, plural, one {# produs} few {# produse} other {# de produse}} {brand}, cu ofertele magazinelor partenere.",
+    "crumb": "Branduri"
   }
 }

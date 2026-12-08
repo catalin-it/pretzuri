@@ -139,6 +139,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Favorites: sort (recently added / biggest drop since added / price / product) (0.32.0)
 - [x] Product page: offers last updated time (latest `offers.last_seen_at`, Romania time) (0.33.0)
 - [x] Category page: link to the category's price drops when there are any; drops page keeps a deeper category selected (0.33.0)
+- [x] Brand pages `/brand/<slug>` (listed products, price filter, sort, pagination; 404 without listed products; in the sitemap; linked from the product page; migration 0057) (0.34.0)
 - [x] Admin data-quality report `/admin/quality`: products without image, category, brand or GTIN/MPN; offers without shipping per shop (migrations 0055-0056) (0.32.0)
 - [x] Product page: price history of the period shown as CSV (built in the browser from the chart series) (0.29.0)
 

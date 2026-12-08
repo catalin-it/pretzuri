@@ -316,3 +316,33 @@ export type SimilarProduct = Database["public"]["Functions"]["similar_products"]
 export const getSimilarProducts = cache(async (productId: number): Promise<SimilarProduct[]> => {
   return check(await anon().rpc("similar_products", { p_product_id: productId, p_limit: 6 }), "similar_products") ?? [];
 });
+
+export type BrandSummary = { id: number; slug: string; name: string; productCount: number };
+
+/** A brand with at least one listed product (brand_product_counts, migration 0057), or null. */
+export const getBrandBySlug = cache(async (slug: string): Promise<BrandSummary | null> => {
+  const rows = check(await anon().rpc("brand_product_counts", { p_slug: slug }), "brand_product_counts") ?? [];
+  const r = rows[0];
+  return r ? { id: Number(r.id), slug: r.slug, name: r.name, productCount: Number(r.product_count) } : null;
+});
+
+/** Every brand with listed products (sitemap). */
+export const getBrands = cache(async (): Promise<BrandSummary[]> => {
+  const rows = check(await anon().rpc("brand_product_counts", {}), "brand_product_counts") ?? [];
+  return rows.map((r) => ({ id: Number(r.id), slug: r.slug, name: r.name, productCount: Number(r.product_count) }));
+});
+
+/**
+ * A brand's products: search_products with the brand fixed (no facets call: search_facets has no brand argument, so
+ * its counts would describe the whole catalog). Same past-the-end handling as searchListing.
+ */
+export const getBrandListing = cache(async (params: ListingParams, brandId: number): Promise<{ items: ListingItem[]; total: number }> => {
+  const args = (p: ListingParams) => ({ ...toSearchArgs(p, null), p_brand_ids: [brandId] });
+  const rows = check(await anon().rpc("search_products", args(params) as never), "search_products") ?? [];
+  let total = rows.length ? Number(rows[0].total_count) : 0;
+  if (!rows.length && params.page > 1) {
+    const r = check(await anon().rpc("search_products", args({ ...params, page: 1 }) as never), "search_products") ?? [];
+    total = r.length ? Number(r[0].total_count) : 0;
+  }
+  return { items: rows, total };
+});

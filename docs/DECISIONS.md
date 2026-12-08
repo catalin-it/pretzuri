@@ -553,3 +553,15 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   The latest, not the oldest: one line stays readable; feed health (admin) covers stale feeds.
 - Category page: "N price drops in <category>" links to `/reduceri?categorie=<path>` (whole subtree, same RPC) only
   when N > 0 (one extra `price_drops` call with limit 1). The drops page dropdown keeps a deeper selected category.
+
+## Brand pages (2026-12-08, agent; review welcome)
+- `/brand/<slug>` (brands.slug) lists the brand's listed products (active, with an active offer) with the normal
+  listing (sort, price filter, pagination; default sort "most offers", like categories). 404 when the brand has no
+  listed product (no thin pages). A `brand` query parameter is ignored: the URL fixes the brand.
+- No facets besides price: `search_facets` has no brand argument, so its counts would describe the whole catalog.
+  A brand-aware facets RPC can come later if brand pages get traffic.
+- SEO: canonical `/brand/<slug>` per locale, filtered/sorted variants noindex (same rule as categories); brands with
+  listed products are in the pages sitemap. `brand_product_counts` (0057): public catalog data, security invoker.
+- Product page: "Brand: <name>" links to the brand page when the product itself is listed (offer_count > 0).
+- Review fix: a path with a malformed percent-escape made Next.js answer 500 on every route; the proxy now answers
+  400 (as the public reverse proxy already did), and the brand/category resolvers return 404 instead of throwing.

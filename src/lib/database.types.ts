@@ -1897,6 +1897,15 @@ export type Database = {
           product_title: string
         }[]
       }
+      brand_product_counts: {
+        Args: { p_slug?: string }
+        Returns: {
+          id: number
+          name: string
+          product_count: number
+          slug: string
+        }[]
+      }
       category_subtree: { Args: { p_path: string }; Returns: number[] }
       category_tree: {
         Args: Record<PropertyKey, never>

@@ -16,7 +16,12 @@ type Props = { params: Promise<{ locale: string; slug: string[] }>; searchParams
 const SEGMENT = /^[a-z0-9-]{1,80}$/;
 
 async function resolve(slug: string[]) {
-  const segs = slug.map((s) => decodeURIComponent(s));
+  let segs: string[];
+  try {
+    segs = slug.map((s) => decodeURIComponent(s));
+  } catch {
+    return null; // malformed escape: 404, not 500
+  }
   if (segs.length > 6 || !segs.every((s) => SEGMENT.test(s))) return null;
   const path = segs.join("/");
   const tree = await getCategoryTree();

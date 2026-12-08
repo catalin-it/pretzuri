@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { routing } from "@/i18n/routing";
 import { NOINDEX, SITE_URL } from "@/lib/app-version";
-import { catalogClient, getCategoryTree } from "@/lib/catalog/queries";
+import { catalogClient, getBrands, getCategoryTree } from "@/lib/catalog/queries";
 import { fileBatches, parseSitemapPart, SITEMAP_HEADERS, urlsetXml, type SitemapEntry } from "@/lib/sitemap";
 
 const STATIC_PATHS = [
@@ -19,8 +19,9 @@ const STATIC_PATHS = [
 const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 async function pageEntries(): Promise<SitemapEntry[]> {
-  const [tree, merchants] = await Promise.all([
+  const [tree, brands, merchants] = await Promise.all([
     getCategoryTree(),
+    getBrands(),
     // RLS shows anon only active shops.
     catalogClient().from("merchants").select("slug").order("id"),
   ]);
@@ -29,6 +30,7 @@ async function pageEntries(): Promise<SitemapEntry[]> {
     ...STATIC_PATHS.map((p) => ({ path: p, priority: p === "" ? 1 : 0.3 })),
     ...tree.filter((c) => Number(c.product_count) > 0).map((c) => ({ path: `/c/${c.path}`, priority: 0.7 })),
     ...(merchants.data ?? []).map((m) => ({ path: `/magazin/${m.slug}`, priority: 0.4 })),
+    ...brands.map((b) => ({ path: `/brand/${b.slug}`, priority: 0.5 })),
   ];
 }
 

@@ -199,7 +199,9 @@
     "descriptionTitle": "Description",
     "accountsHint": "Favorites and price alerts need a free account.",
     "similarTitle": "Similar products",
-    "offersChecked": "Offers last updated from the shops' feeds on {date}. The final price is the one on the shop's site."
+    "offersChecked": "Offers last updated from the shops' feeds on {date}. The final price is the one on the shop's site.",
+    "brandLinkLabel": "All {brand} products",
+    "brandLinked": "Brand: <link>{brand}</link>"
   },
   "ComparePage": {
     "title": "Product comparison",
@@ -1415,5 +1417,11 @@
     "subtitle": "Products whose price fell in the last 30 days below the lowest price of the 30 days before (Omnibus rule); only the offer with the lowest total price.",
     "entryTitle": "{title}: {price}, −{percent}%",
     "entrySummary": "{merchant}. {lowest}"
+  },
+  "BrandPage": {
+    "title": "{brand} products",
+    "description": "Compare prices for {count, plural, one {# product} other {# products}} from {brand} in Romanian online shops: price history and alerts.",
+    "intro": "{count, plural, one {# product} other {# products}} from {brand}, with offers from partner shops.",
+    "crumb": "Brands"
   }
 }

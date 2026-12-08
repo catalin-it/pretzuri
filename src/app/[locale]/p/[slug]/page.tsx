@@ -138,7 +138,20 @@ export default async function ProductPage({ params }: Props) {
         <ProductImage src={image} alt={product.title} size={320} priority="high" />
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl font-bold">{product.title}</h1>
-          {brand ? <p className="text-muted">{t("brand", { brand: brand.name })}</p> : null}
+          {brand ? (
+            <p className="text-muted">
+              {product.offer_count > 0 && brand.slug
+                ? t.rich("brandLinked", {
+                    brand: brand.name,
+                    link: (chunks) => (
+                      <Link href={`/brand/${brand.slug}`} className="underline" data-testid="brand-link" title={t("brandLinkLabel", { brand: brand.name })}>
+                        {chunks}
+                      </Link>
+                    ),
+                  })
+                : t("brand", { brand: brand.name })}
+            </p>
+          ) : null}
           {low !== null && high !== null ? (
             <p className="text-lg">
               {low === high

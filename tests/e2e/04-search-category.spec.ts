@@ -318,3 +318,51 @@ test("availability filters: in stock only, free shipping; counts agree with the 
   await page.getByRole("link", { name: "Șterge filtrele" }).click();
   await expect(page).not.toHaveURL(/in_stoc/);
 });
+
+test("brand page: the brand's listed products, sort, brand param ignored, 404 for unknown; product page links to it", async ({ page, request }) => {
+  const RUN = Date.now().toString(36);
+  const [b] = await rest<{ id: number }[]>("brands", { method: "POST", json: { slug: `e2e-brand-${RUN}`, name: `E2E Brand ${RUN}` } });
+  const [m] = await rest<{ id: number }[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-brandshop-${RUN}`, name: `E2E BrandShop ${RUN}`, website: "https://shop.example" },
+  });
+  const ids: number[] = [];
+  try {
+    for (const [k, price] of [["Cheap", 50], ["Dear", 150]] as const) {
+      const [p] = await rest<{ id: number }[]>("products", {
+        method: "POST",
+        json: { slug: `e2e-brand-${k.toLowerCase()}-${RUN}`, title: `E2E Brand ${k} ${RUN}`, brand_id: b.id },
+      });
+      ids.push(p.id);
+      await rest("offers", {
+        method: "POST",
+        json: { merchant_id: m.id, product_id: p.id, external_id: `${k}-${RUN}`, title: k, url: "https://shop.example/b", price, availability: "in_stock" },
+      });
+      // Listing columns are kept by the worker's stats refresh; set them for the fixture.
+      await rest(`products?id=eq.${p.id}`, { method: "PATCH", json: { offer_count: 1, min_price: price, max_price: price } });
+    }
+    const cards = page.locator("main ul li", { has: page.locator("a[href*='/ro/p/']") });
+    await page.goto(`/ro/brand/e2e-brand-${RUN}?brand=1`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Produse E2E Brand ${RUN}`);
+    await expect(page.getByTestId("brand-intro")).toHaveText(`2 produse E2E Brand ${RUN}, cu ofertele magazinelor partenere.`);
+    await expect(cards).toHaveCount(2);
+    await page.goto(`/ro/brand/e2e-brand-${RUN}?sort=price_asc`);
+    await expect(cards.first()).toContainText(`E2E Brand Cheap ${RUN}`);
+    await page.goto(`/ro/brand/e2e-brand-${RUN}?sort=price_desc`);
+    await expect(cards.first()).toContainText(`E2E Brand Dear ${RUN}`);
+    expect((await request.get("/ro/brand/nu-exista-e2e")).status()).toBe(404);
+    expect((await request.get("/ro/brand/Bad%20Slug")).status()).toBe(404);
+    // Malformed percent-escapes: 400 from the proxy on every route (Next.js alone would answer 500).
+    for (const u of ["/ro/brand/%E0%A4%A", "/ro/c/%E0%A4%A", "/ro/p/%E0%A4%A"]) expect((await request.get(u)).status(), u).toBe(400);
+
+    await page.goto(`/ro/p/e2e-brand-cheap-${RUN}`);
+    await page.getByTestId("brand-link").click();
+    await expect(page).toHaveURL((u) => u.pathname === `/ro/brand/e2e-brand-${RUN}`);
+    await page.goto(`/en/brand/e2e-brand-${RUN}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`E2E Brand ${RUN} products`);
+  } finally {
+    if (ids.length) await rest(`products?id=in.(${ids.join(",")})`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`brands?id=eq.${b.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
+});
