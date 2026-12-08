@@ -1,5 +1,6 @@
-// Scheduled jobs on the admin dashboard (admin_cron_status, migration 0069). Pure: the state of one job from its
-// newest run, so the rules are unit-tested.
+// Scheduled jobs on the admin dashboard (admin_cron_status, migrations 0069-0071). Pure: the state of one job from
+// its newest run, so the rules are unit-tested. The expected gap comes from cron_expected_gap_min() in SQL, which
+// check_job_health() (operator emails) uses too.
 
 export type CronJobRow = {
   jobname: string;
@@ -11,40 +12,24 @@ export type CronJobRow = {
   failures_24h: number;
   last_error_at: string | null;
   last_error: string | null;
+  /** Longest normal gap between two runs in minutes; null = not checked for lateness. */
+  expected_gap_min: number | null;
 };
 
 export type CronState = "ok" | "failed" | "recent_errors" | "late" | "running" | "never" | "paused";
-
-/**
- * Longest normal gap between two runs, per job (our own schedules). tests/unit/cron-status.test.ts checks that every
- * pretzuri_* job scheduled in the migrations has a gap here or a daily schedule.
- */
-const INTERVAL_MIN: Record<string, number> = {
-  pretzuri_enqueue_feeds: 5,
-  pretzuri_feed_health: 15,
-  pretzuri_price_alerts: 15,
-  pretzuri_refresh_price_drops: 15,
-  pretzuri_expire_offers: 60,
-};
-const DAY_MIN = 24 * 60;
-
-/** Expected gap in minutes: listed jobs, otherwise a daily "M H * * *" schedule; null when unknown (no late check). */
-export function expectedIntervalMin(jobname: string, schedule: string): number | null {
-  if (jobname in INTERVAL_MIN) return INTERVAL_MIN[jobname];
-  return /^\d{1,2} \d{1,2} \* \* \*$/.test(schedule.trim()) ? DAY_MIN : null;
-}
 
 /**
  * failed: the newest run failed;
  * late: no run started within twice the expected gap (+5 min) - the job or pg_cron has stopped;
  * running: the newest run has not ended yet (and is not late);
  * recent_errors: the newest run is fine but a run failed in the last 24 hours.
+ * Same "failed" / "late" rules as job_health_flags() in migration 0071.
  */
 export function cronState(row: CronJobRow, now = Date.now()): CronState {
   if (!row.active) return "paused";
   if (row.last_status === "failed") return "failed";
   if (!row.last_start) return "never";
-  const gap = expectedIntervalMin(row.jobname, row.schedule);
+  const gap = row.expected_gap_min;
   if (gap !== null && now - new Date(row.last_start).getTime() > (2 * gap + 5) * 60_000) return "late";
   if (row.last_status === "running" || row.last_status === "starting") return "running";
   return row.failures_24h > 0 ? "recent_errors" : "ok";

@@ -12,6 +12,7 @@ import {
   digestMessage,
   emailMessage,
   feedHealthMessage,
+  jobHealthMessage,
   isAllowedPushEndpoint,
   noticeMessage,
   pushPayload,
@@ -71,6 +72,14 @@ const FeedHealthRow = z.object({
   merchant_name: z.string(),
   state: z.enum(["bad", "ok"]),
   detail: z.string(),
+  created_at: z.string(),
+});
+const JobHealthRow = z.object({
+  id: z.union([z.number(), z.string()]).transform(Number),
+  jobname: z.string(),
+  state: z.enum(["bad", "ok"]),
+  detail: z.string(),
+  message: z.string().nullable(),
   created_at: z.string(),
 });
 const Row = z.object({
@@ -280,7 +289,8 @@ Deno.serve(async (req: Request) => {
   const contact = await notifyContact(supabase, transport);
   const notices = await sendNotices(supabase, transport);
   const feedHealth = await notifyFeedHealth(supabase, transport);
-  return json({ ...totals, contact, notices, feedHealth });
+  const jobHealth = await notifyJobHealth(supabase, transport);
+  return json({ ...totals, contact, notices, feedHealth, jobHealth });
 });
 
 // One summary email per run for contact requests not yet notified (migration 0036). Marked only after sending.
@@ -345,6 +355,40 @@ async function notifyFeedHealth(
   }
   const { error: mErr } = await supabase.rpc("mark_feed_health_notified", { p_ids: parsed.data.map((r) => r.id) });
   if (mErr) console.error("mark_feed_health_notified failed", mErr.code ?? "");
+  return parsed.data.length;
+}
+
+// Scheduled job health (migration 0071): same flow as the feed health emails.
+async function notifyJobHealth(
+  supabase: ReturnType<typeof createClient>,
+  transport: Transport | null,
+): Promise<number | string> {
+  if (!transport || !CONTACT_NOTIFY_EMAIL) return "off";
+  const { data, error } = await supabase.rpc("pending_job_health_notifications", { p_limit: 50 });
+  if (error) {
+    console.error("pending_job_health_notifications failed", error.code ?? "");
+    return "error";
+  }
+  const parsed = z.array(JobHealthRow).safeParse(data ?? []);
+  if (!parsed.success) {
+    console.error("pending_job_health_notifications returned an unexpected shape");
+    return "bad_batch";
+  }
+  if (parsed.data.length === 0) return 0;
+  const mail = jobHealthMessage(parsed.data, SITE_URL);
+  try {
+    await transport.sendMail({
+      from: { name: SMTP_SENDER_NAME, address: SMTP_FROM },
+      to: CONTACT_NOTIFY_EMAIL,
+      subject: mail.subject,
+      text: mail.text,
+    });
+  } catch (e) {
+    console.error("job health email failed", (e as { responseCode?: number }).responseCode ?? "");
+    return "email_failed";
+  }
+  const { error: mErr } = await supabase.rpc("mark_job_health_notified", { p_ids: parsed.data.map((r) => r.id) });
+  if (mErr) console.error("mark_job_health_notified failed", mErr.code ?? "");
   return parsed.data.length;
 }
 

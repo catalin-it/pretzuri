@@ -738,6 +738,37 @@ export type Database = {
           },
         ]
       }
+      job_health_alerts: {
+        Row: {
+          created_at: string
+          detail: string
+          id: number
+          jobname: string
+          message: string | null
+          notified_at: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail: string
+          id?: never
+          jobname: string
+          message?: string | null
+          notified_at?: string | null
+          state: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: never
+          jobname?: string
+          message?: string | null
+          notified_at?: string | null
+          state?: string
+        }
+        Relationships: []
+      }
       match_queue: {
         Row: {
           candidates: NonNullable<Json>
@@ -1790,6 +1821,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
+          expected_gap_min: number
           failures_24h: number
           jobname: string
           last_end: string
@@ -2005,6 +2037,7 @@ export type Database = {
         }[]
       }
       check_feed_health: { Args: Record<PropertyKey, never>; Returns: number }
+      check_job_health: { Args: Record<PropertyKey, never>; Returns: number }
       claim_alert_outbox: {
         Args: { p_limit?: number }
         Returns: {
@@ -2060,6 +2093,10 @@ export type Database = {
         Args: { p_id: number; p_result: string }
         Returns: undefined
       }
+      cron_expected_gap_min: {
+        Args: { p_jobname: string; p_schedule: string }
+        Returns: number
+      }
       defer_alert_email: { Args: { p_outbox_id: number }; Returns: undefined }
       delete_my_account: {
         Args: Record<PropertyKey, never>
@@ -2078,6 +2115,14 @@ export type Database = {
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      job_health_flags: {
+        Args: { p_now?: string }
+        Returns: {
+          flag: string
+          jobname: string
+          message: string
+        }[]
+      }
       kick_alerts_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -2093,6 +2138,7 @@ export type Database = {
       }
       mark_contact_notified: { Args: { p_ids: number[] }; Returns: number }
       mark_feed_health_notified: { Args: { p_ids: number[] }; Returns: number }
+      mark_job_health_notified: { Args: { p_ids: number[] }; Returns: number }
       merchant_price_stats: {
         Args: { p_merchant_id: number }
         Returns: {
@@ -2137,6 +2183,17 @@ export type Database = {
           feed_source_id: number
           id: number
           merchant_name: string
+          state: string
+        }[]
+      }
+      pending_job_health_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          created_at: string
+          detail: string
+          id: number
+          jobname: string
+          message: string
           state: string
         }[]
       }

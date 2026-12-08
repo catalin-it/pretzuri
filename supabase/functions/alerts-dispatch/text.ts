@@ -414,6 +414,52 @@ export function feedHealthMessage(rows: FeedHealthPending[], siteUrl: string): {
   return { subject, text };
 }
 
+// ---- Scheduled job health (migration 0071): operator email when a pg_cron job fails or stops running.
+
+export type JobHealthPending = {
+  id: number;
+  jobname: string;
+  state: "bad" | "ok";
+  detail: string;
+  message: string | null;
+  created_at: string;
+};
+
+const JOB_FLAG_RO: Record<string, string> = {
+  failed: "ultima rulare a eșuat",
+  late: "nu a mai rulat la timp (pg_cron oprit sau blocat?)",
+  recovered: "și-a revenit",
+  removed: "a fost oprită sau ștearsă",
+};
+
+/** Operator notification (Romanian): red jobs first with the error text, then recoveries; link to the dashboard. */
+export function jobHealthMessage(all: JobHealthPending[], siteUrl: string): { subject: string; text: string } {
+  const base = siteUrl.replace(/\/$/, "");
+  // Several changes of one job in one batch (red, then recovered): only its newest state is news.
+  const newest = new Map<string, JobHealthPending>();
+  for (const r of all) if ((newest.get(r.jobname)?.id ?? -Infinity) < r.id) newest.set(r.jobname, r);
+  const rows = [...newest.values()].sort((a, b) => a.id - b.id);
+  const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const name = (r: JobHealthPending) => clean(r.jobname.replace(/^pretzuri_/, ""));
+  const line = (r: JobHealthPending) =>
+    `- ${name(r)}: ${JOB_FLAG_RO[r.detail] ?? clean(r.detail)}${r.message ? `\n  ${clean(r.message).slice(0, 300)}` : ""}`;
+  const bad = rows.filter((r) => r.state === "bad");
+  const ok = rows.filter((r) => r.state === "ok");
+  const subject = bad.length
+    ? bad.length === 1
+      ? `Pretzuri: sarcina programată ${name(bad[0])} are probleme`
+      : `Pretzuri: ${bad.length} sarcini programate au probleme`
+    : ok.length === 1
+      ? `Pretzuri: sarcina programată ${name(ok[0])} și-a revenit`
+      : `Pretzuri: ${ok.length} sarcini programate și-au revenit`;
+  const text = [
+    ...(bad.length ? ["Sarcini programate cu probleme:", ...bad.map(line), ""] : []),
+    ...(ok.length ? ["Sarcini care și-au revenit:", ...ok.map(line), ""] : []),
+    `Starea tuturor sarcinilor: ${base}/ro/admin`,
+  ].join("\n");
+  return { subject, text };
+}
+
 // ---- DSA notifications (migration 0040): receipt / decision to the reporter, statement of reasons to the author.
 
 export type NoticeRow = {

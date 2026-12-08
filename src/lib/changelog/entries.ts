@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.43.0",
+    date: "2026-12-09",
+    items: {
+      en: ["Admin: the operator gets an email when a scheduled job fails or stops running, and again when it recovers."],
+      ro: ["Admin: operatorul primește un email când o sarcină programată eșuează sau nu mai rulează și din nou când își revine."],
+    },
+  },
+  {
     version: "0.42.0",
     date: "2026-12-09",
     items: {

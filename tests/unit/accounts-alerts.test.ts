@@ -23,6 +23,7 @@ import {
   digestMessage,
   emailMessage,
   feedHealthMessage,
+  jobHealthMessage,
   noticeMessage,
   formatLei,
   isAllowedPushEndpoint,
@@ -376,6 +377,40 @@ describe("alert price format matches the web app", () => {
       expect(formatLei(v, "ro")).toBe(formatPrice(v, "ro"));
       expect(formatLei(v, "en")).toBe(formatPrice(v, "en"));
     }
+  });
+});
+
+describe("scheduled job health email", () => {
+  const row = (o: Partial<Parameters<typeof jobHealthMessage>[0][number]>) => ({
+    id: 1, jobname: "pretzuri_refresh_price_drops", state: "bad" as const, detail: "failed",
+    message: "ERROR: boom\nCONTEXT: x", created_at: "2026-12-09T00:00:00Z", ...o,
+  });
+  it("one red job: short name, reason, error text on one line, dashboard link", () => {
+    const m = jobHealthMessage([row({})], "https://example.test/");
+    expect(m.subject).toBe("Pretzuri: sarcina programată refresh_price_drops are probleme");
+    expect(m.text).toContain("- refresh_price_drops: ultima rulare a eșuat\n  ERROR: boom CONTEXT: x");
+    expect(m.text).toContain("https://example.test/ro/admin");
+  });
+  it("several red, late without message, recoveries", () => {
+    const m = jobHealthMessage(
+      [
+        row({}),
+        row({ id: 2, jobname: "pretzuri_enqueue_feeds", detail: "late", message: null }),
+        row({ id: 3, jobname: "pretzuri_price_alerts", state: "ok", detail: "recovered", message: null }),
+      ],
+      "x",
+    );
+    expect(m.subject).toBe("Pretzuri: 2 sarcini programate au probleme");
+    expect(m.text).toContain("- enqueue_feeds: nu a mai rulat la timp");
+    expect(m.text).toContain("Sarcini care și-au revenit:\n- price_alerts: și-a revenit");
+    expect(jobHealthMessage([row({ state: "ok", detail: "removed", message: null })], "x").subject).toBe(
+      "Pretzuri: sarcina programată refresh_price_drops și-a revenit",
+    );
+  });
+  it("red then recovered in one batch: only the newest state of the job is reported", () => {
+    const m = jobHealthMessage([row({ id: 7, state: "ok", detail: "recovered", message: null }), row({ id: 5 })], "x");
+    expect(m.subject).toBe("Pretzuri: sarcina programată refresh_price_drops și-a revenit");
+    expect(m.text).not.toContain("cu probleme");
   });
 });
 
