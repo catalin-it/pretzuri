@@ -664,3 +664,21 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   with aria-describedby. Rejected: "the proxy now bundles the message files" (the maintenance page already imports
   the same files); "NBSP around the category path" (JS trim removes it before the RPC). Known: the category datalist
   is capped at PostgREST's 1000 rows (the tree is far smaller; the RPC accepts any path).
+
+## Scheduled jobs status (2026-12-08, agent; review welcome)
+- Follow-up of "RPC load and search-miss privacy" (a stopped drop set refresh went unnoticed): instead of a separate
+  email for one job, the admin dashboard lists every pretzuri_* pg_cron job (admin_cron_status, definer, admin_guard)
+  with its schedule, newest run and failures of the last 24 hours. "Failed": the newest run or any run of the last
+  day failed (the error text is shown, admins only). "Late": no run started within twice the expected gap + 5 min
+  (gaps listed in src/lib/admin/cron-status.ts; daily "M H * * *" schedules = 24 h; unknown schedules are not checked).
+- pg_cron keeps every run forever; rows of pretzuri_* jobs older than 30 days are deleted daily
+  (pretzuri_purge_cron_history).
+- Not done: an email when a job turns red (would need a new outbox type in alerts-dispatch); revisit if the operator
+  does not look at the dashboard often enough.
+- Review (code-reviewer + sonnet), fixed in 0070: "failed" only when the newest run failed; a fine newest run after
+  a failure in the last 24 h is "recent errors" (warn), shown with the time and text of that failure (the RPC now
+  returns the newest failure); an RPC error shows a notice instead of hiding the section; the purge also removes
+  history of jobs that no longer exist; a unit test checks every pretzuri_* cron.schedule in the migrations has an
+  expected gap. Rejected: "pg_cron RLS may hide the jobs from the definer" (the owner scheduled them: E2E sees
+  every job); an index on cron.job_run_details (not our table; at most ~30 days of rows after the purge).
+

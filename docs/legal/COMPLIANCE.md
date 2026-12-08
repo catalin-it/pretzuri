@@ -137,6 +137,7 @@ Changes on DEV since 0.39.1, to list here as they accumulate:
   alert_current_price / alert_last_known_price replaced). Web only otherwise (types); worker and edge functions
   unchanged.
 - 0.40.0: migrations 0067-0068 (admin_set_product_details); web (localized 400 page, admin product details form).
+- 0.41.0: migrations 0069-0070 (admin_cron_status; pg_cron job `pretzuri_purge_cron_history` daily at 01:55); web.
 
 ### Released in 0.39.1 (kept for reference)
 Changes on DEV between 0.10.0 and 0.39.1:
