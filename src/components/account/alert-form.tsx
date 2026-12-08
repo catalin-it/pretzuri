@@ -28,16 +28,19 @@ export function AlertForm({
   currentPrice,
   suggested,
   initial,
+  autoOpen = false,
 }: {
   productId: number;
   currentPrice: number | null;
   suggested: number | null;
   initial: AlertInitial;
+  /** Start with the form open (link from the favorites page). */
+  autoOpen?: boolean;
 }) {
   const t = useTranslations("Alerts");
   const locale = useLocale() as Locale;
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   // "Any drop" needs a current price; "back in stock" only makes sense without one (the database enforces both).
   const kinds: Kind[] = currentPrice !== null ? ["target", "drop"] : ["target", "stock"];
   if (initial && !kinds.includes(initial.kind)) kinds.push(initial.kind);

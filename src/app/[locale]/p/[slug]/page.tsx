@@ -37,7 +37,7 @@ import { dailyMinSeries, daysSince } from "@/lib/product/price-chart";
 import { localeAlternates } from "@/lib/seo";
 import { productImageUrl, specText } from "@/lib/storage";
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }>; searchParams?: Promise<{ alerta?: string | string[] }> };
 
 async function load(slug: string): Promise<ProductDetail | null> {
   if (!isProductSlug(slug)) return null;
@@ -66,8 +66,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
+  // ?alerta=1 (link from the favorites page): open the alert form right away.
+  const openAlert = (await searchParams)?.alerta === "1";
   setRequestLocale(locale);
   const product = await load(slug);
   if (!product) {
@@ -180,6 +182,7 @@ export default async function ProductPage({ params }: Props) {
                 currentPrice={alertCurrent}
                 suggested={suggestedTarget(alertCurrent)}
                 initial={userState?.alert ?? null}
+                autoOpen={openAlert}
               />
             ) : (
               <a

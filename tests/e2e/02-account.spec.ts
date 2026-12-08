@@ -30,11 +30,11 @@ test("sign up, favorite, price alert, export, delete account", async ({ page }) 
   await expect(page.getByRole("button", { name: "Modifică alerta de preț" })).toBeVisible();
 
   await page.goto("/ro/cont/favorite");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
   await page.goto("/ro/cont/alerte");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
   await page.goto("/ro/cont/istoric");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
 
   // GDPR export (JSON download with the session cookie).
   const exp = await page.request.get("/api/account/export");

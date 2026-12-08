@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { FavoriteButton } from "@/components/account/favorite-button";
 import { ProductImage } from "@/components/product/product-image";
-import { getFavorites } from "@/lib/account/queries";
+import { getAlertedProductIds, getFavorites } from "@/lib/account/queries";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate, formatNumber, formatPrice } from "@/lib/format";
 import { priceSince } from "@/lib/account/price-since";
@@ -31,9 +31,10 @@ export default async function FavoritesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   await requireUser(locale, "/cont/favorite");
-  const [t, items] = await Promise.all([
+  const [t, items, alerted] = await Promise.all([
     getTranslations("Favorites"),
     getFavorites(),
+    getAlertedProductIds(),
   ]);
   const loc = locale as Locale;
   const sort = parseFavoriteSort((await searchParams).ordine);
@@ -111,6 +112,14 @@ export default async function FavoritesPage({ params, searchParams }: Props) {
                         })}
                       </span>
                     ) : null}
+                    <Link
+                      href={`/p/${p.slug}?alerta=1`}
+                      className="w-fit text-sm underline"
+                      data-testid="favorite-alert"
+                      aria-label={t(alerted.has(p.id) ? "alertEditLabel" : "alertCreateLabel", { title: p.title })}
+                    >
+                      {t(alerted.has(p.id) ? "alertEdit" : "alertCreate")}
+                    </Link>
                   </div>
                   <FavoriteButton
                     productId={p.id}

@@ -219,7 +219,7 @@ test("favorites and history: product page, listing card, account pages, clear", 
   await expect(card.getByRole("button", { name: /din favorite$/ })).toBeVisible();
 
   await page.goto("/ro/cont/favorite");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
   await expect(page.locator(`main a[href="${cardHref}"]`).first()).toBeVisible();
   expect((await rest<unknown[]>(`favorites?select=product_id&user_id=eq.${u.id}`)).length).toBe(2);
   // Remove from the account page.
@@ -478,4 +478,15 @@ test("favorites remember the price when added and show the change since", async 
   await sorts.getByRole("link", { name: "Preț crescător" }).click();
   await expect(page).toHaveURL(/ordine=pret/);
   await expect(titles).toHaveText([A, S]);
+
+  // One click from a favorite to its alert form (opened on arrival); afterwards the link says "edit".
+  await page.getByRole("link", { name: `Creează o alertă de preț pentru ${S}` }).click();
+  await expect(page).toHaveURL((u) => u.pathname === `/ro/p/e2e-fav-since-${run}` && u.search === "?alerta=1");
+  // No offer, so no price: the "back in stock" kind is the one that fits.
+  await page.getByRole("radio", { name: "Când revine în stoc" }).check();
+  await page.getByRole("button", { name: "Salvează alerta" }).click();
+  await expect(page.getByRole("button", { name: "Salvează alerta" })).toHaveCount(0);
+  await page.goto("/ro/cont/favorite");
+  await expect(page.getByRole("link", { name: `Modifică alerta de preț pentru ${S}` })).toBeVisible();
+  await expect(page.getByRole("link", { name: `Creează o alertă de preț pentru ${A}` })).toBeVisible();
 });

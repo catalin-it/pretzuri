@@ -565,3 +565,10 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 - Product page: "Brand: <name>" links to the brand page when the product itself is listed (offer_count > 0).
 - Review fix: a path with a malformed percent-escape made Next.js answer 500 on every route; the proxy now answers
   400 (as the public reverse proxy already did), and the brand/category resolvers return 404 instead of throwing.
+
+## Favorites alert link; backlog decisions (2026-12-08, agent; review welcome)
+- Each favorite links to `/p/<slug>?alerta=1`, which opens the product's alert form (create, or edit when the user
+  already has an alert for it). No new data; the canonical product URL is unchanged.
+- "Popular this week" on the home page is NOT built: clicks cannot be deduplicated without IP (rule 8), so a shop
+  could push its own products; needs a founder decision, together with the `register_click` item.
+- "Did you mean" on zero results is dropped: 0039's typo tolerance already matches near words.

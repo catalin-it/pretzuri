@@ -84,6 +84,15 @@ export async function getFavoriteIds(productIds: number[]): Promise<Set<number> 
   return new Set((data ?? []).map((r) => r.product_id));
 }
 
+/** Product ids the user has a price alert for (all of them: alerts are capped at 100 per user). */
+export async function getAlertedProductIds(): Promise<Set<number>> {
+  const user = await getSessionUser();
+  if (!user) return new Set();
+  const supabase = await createClient();
+  const { data } = await supabase.from("price_alerts").select("product_id").eq("user_id", user.id).limit(200);
+  return new Set((data ?? []).map((r) => r.product_id));
+}
+
 /**
  * Returns a task that upserts the last view of a product (one row per user+product, 90-day retention by pg_cron).
  * The client is created now (request scope) so the task can run in `after()`, where cookies() is not available.

@@ -683,7 +683,11 @@
     "sort_recente": "Adăugate recent",
     "sort_scaderi": "Cele mai mari scăderi de când le-ai adăugat",
     "sort_pret": "Preț crescător",
-    "sort_produs": "După produs (A–Z)"
+    "sort_produs": "După produs (A–Z)",
+    "alertCreate": "Alertă de preț",
+    "alertEdit": "Modifică alerta",
+    "alertCreateLabel": "Creează o alertă de preț pentru {title}",
+    "alertEditLabel": "Modifică alerta de preț pentru {title}"
   },
   "Alerts": {
     "title": "Alerte de preț",

@@ -683,7 +683,11 @@
     "sort_recente": "Recently added",
     "sort_scaderi": "Biggest drops since added",
     "sort_pret": "Price: low to high",
-    "sort_produs": "By product (A–Z)"
+    "sort_produs": "By product (A–Z)",
+    "alertCreate": "Price alert",
+    "alertEdit": "Edit alert",
+    "alertCreateLabel": "Create a price alert for {title}",
+    "alertEditLabel": "Edit the price alert for {title}"
   },
   "Alerts": {
     "title": "Price alerts",
