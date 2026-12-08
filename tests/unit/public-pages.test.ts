@@ -5,7 +5,7 @@ import { foldText, matchCategories, moveActive, parseSuggestQuery } from "@/lib/
 import { omnibusDisplay } from "@/lib/product/omnibus";
 import { changePoints, chartGeometry, dailyMinSeries, daysSince, seriesStats, sliceSeries } from "@/lib/product/price-chart";
 import { isBotUserAgent, normalizeSource, parseOfferId, safeDestination } from "@/lib/go/redirect";
-import { parseCompareSlugs, toggleCompare, unionSpecKeys } from "@/lib/compare/slugs";
+import { lowestIndexes, parseCompareSlugs, toggleCompare, unionSpecKeys, valuesDiffer } from "@/lib/compare/slugs";
 import { productImageUrl, specText } from "@/lib/storage";
 import { installMode } from "@/lib/pwa/install";
 
@@ -285,5 +285,20 @@ describe("search suggestions", () => {
     expect(moveActive(-1, -1, 3)).toBe(2);
     expect(moveActive(0, -1, 3)).toBe(-1);
     expect(moveActive(-1, 1, 0)).toBe(-1);
+  });
+});
+
+describe("compare differences", () => {
+  it("detects differing spec values", () => {
+    expect(valuesDiffer(["8 GB", "8 gb", " 8  GB "])).toBe(false);
+    expect(valuesDiffer(["8 GB", "16 GB"])).toBe(true);
+    expect(valuesDiffer(["8 GB", ""])).toBe(true);
+    expect(valuesDiffer(["", ""])).toBe(false);
+  });
+  it("marks the lowest value only when there is something to compare", () => {
+    expect(lowestIndexes([300, 200, null, 200])).toEqual([1, 3]);
+    expect(lowestIndexes([300, null])).toEqual([]);
+    expect(lowestIndexes([200, 200])).toEqual([]);
+    expect(lowestIndexes([null, null])).toEqual([]);
   });
 });

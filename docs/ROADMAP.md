@@ -91,6 +91,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   change (migration 0042, 0.11.0)
 - [x] Search suggestions while typing (`/api/search/suggest`, same matching as the search page; WAI-ARIA combobox,
   works without JavaScript as a plain form) (0.12.0)
+- [x] Compare: differing specs highlighted (case/spacing ignored, missing = different), "differences only" link
+  (`?doar=diferente`, no JavaScript needed), lowest best price / 30-day price marked (0.13.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

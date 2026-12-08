@@ -264,6 +264,46 @@ test("compare page: 1, 2, 4 products, bad and duplicate slugs", async ({ page })
   }
 });
 
+test("compare page: differences highlighted, lowest price marked, 'differences only' toggle", async ({ page }) => {
+  const [m] = await rest<Row[]>("merchants", {
+    method: "POST",
+    json: { slug: `e2e-cmp-${RUN}`, name: `E2E Cmp ${RUN}`, website: "https://shop.example" },
+  });
+  const mk = async (k: string, specs: Record<string, string>, price: number) => {
+    const [p] = await rest<Row[]>("products", { method: "POST", json: { slug: `e2e-cmp-${k}-${RUN}`, title: `E2E Cmp ${k} ${RUN}`, specs } });
+    await rest("offers", {
+      method: "POST",
+      json: { merchant_id: m.id, product_id: p.id, external_id: `cmp-${k}-${RUN}`, title: k, url: "https://shop.example/c", price },
+    });
+    return p.id;
+  };
+  const ids = [
+    await mk("x", { RAM: "8 GB", Culoare: "Negru", Stocare: "128 GB" }, 1000),
+    await mk("y", { RAM: " 8 gb", Culoare: "Alb", Baterie: "5000 mAh" }, 900),
+  ];
+  try {
+    await page.goto(`/ro/comparare?p=e2e-cmp-x-${RUN},e2e-cmp-y-${RUN}`);
+    const rows = page.locator("tbody tr");
+    await expect(rows).toHaveCount(3 + 4); // 3 price rows + RAM, Culoare, Stocare, Baterie
+    await expect(page.locator("tbody tr[data-differs]")).toHaveCount(3); // RAM equal (case/space ignored)
+    await expect(page.getByText("Diferă 3 caracteristici din 4")).toBeVisible();
+    await expect(page.getByRole("row", { name: /Culoare/ })).toContainText("(diferă)");
+    await expect(page.getByRole("row", { name: /^RAM/ })).not.toContainText("diferă");
+    const best = page.getByRole("row", { name: /Cel mai bun preț total/ });
+    await expect(best.locator("td").nth(1)).toContainText("cel mai mic");
+    await expect(best.locator("td").nth(0)).not.toContainText("cel mai mic");
+
+    await page.getByRole("link", { name: "Arată doar diferențele" }).click();
+    await expect(page).toHaveURL(/doar=diferente/);
+    await expect(rows).toHaveCount(3 + 3);
+    await page.getByRole("link", { name: "Arată toate caracteristicile" }).click();
+    await expect(rows).toHaveCount(3 + 4);
+  } finally {
+    for (const id of ids) await rest(`products?id=eq.${id}`, { method: "DELETE" }).catch(() => undefined);
+    await rest(`merchants?id=eq.${m.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
+});
+
 test("merchant page and static trust pages", async ({ page }) => {
   await page.goto(`/ro/magazin/megashop-test`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Megashop");

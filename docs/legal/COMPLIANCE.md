@@ -130,3 +130,4 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
   `price_history`, so migrate outside an import run). Web only; worker and edge functions unchanged.
   `recent_price_drops` stays until this web app runs on PROD; drop it in a later migration.
 - 0.12.0: search suggestions (web only, no migration).
+- 0.13.0: compare differences (web only).

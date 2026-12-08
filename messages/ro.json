@@ -196,7 +196,12 @@
     "attribute": "Caracteristică",
     "bestPrice": "Cel mai bun preț total",
     "offers": "Oferte",
-    "lowest30": "Cel mai mic preț (30 de zile)"
+    "lowest30": "Cel mai mic preț (30 de zile)",
+    "lowestMark": "cel mai mic",
+    "differs": "diferă",
+    "diffSummary": "{count, plural, =0 {Nicio caracteristică nu diferă} one {Diferă # caracteristică din {total}} few {Diferă # caracteristici din {total}} other {Diferă # de caracteristici din {total}}}",
+    "onlyDiff": "Arată doar diferențele",
+    "showAll": "Arată toate caracteristicile"
   },
   "MerchantPage": {
     "metaDescription": "{name}: oferte, rating și recenzii pe Pretzuri.",

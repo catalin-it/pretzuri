@@ -196,7 +196,12 @@
     "attribute": "Attribute",
     "bestPrice": "Best total price",
     "offers": "Offers",
-    "lowest30": "Lowest price (30 days)"
+    "lowest30": "Lowest price (30 days)",
+    "lowestMark": "lowest",
+    "differs": "differs",
+    "diffSummary": "{count, plural, =0 {No specs differ} one {# of {total} specs differs} other {# of {total} specs differ}}",
+    "onlyDiff": "Show differences only",
+    "showAll": "Show all specs"
   },
   "MerchantPage": {
     "metaDescription": "{name}: offers, rating and reviews on Pretzuri.",

@@ -30,3 +30,19 @@ export function unionSpecKeys(specs: Record<string, unknown>[]): string[] {
   for (const s of specs) for (const k of Object.keys(s)) if (!keys.includes(k)) keys.push(k);
   return keys;
 }
+
+/** True when the products do not all share the same value. Case and spacing are ignored ("8 GB" = "8 gb"); a value
+ * missing on one product ("") counts as different. */
+export function valuesDiffer(values: string[]): boolean {
+  const norm = new Set(values.map((v) => v.replace(/\s+/g, " ").trim().toLowerCase()));
+  return norm.size > 1;
+}
+
+/** Indexes of the lowest value, only when at least two products have one (else nothing to highlight). */
+export function lowestIndexes(values: (number | null)[]): number[] {
+  const present = values.filter((v): v is number => v !== null && Number.isFinite(v));
+  if (present.length < 2) return [];
+  const min = Math.min(...present);
+  if (present.every((v) => v === min)) return [];
+  return values.flatMap((v, i) => (v === min ? [i] : []));
+}
