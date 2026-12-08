@@ -8,7 +8,9 @@ import {
   parseIdList,
   parseSetting,
   parseSettingsForm,
+  parseSynonymTerms,
   settingToInput,
+  synonymsFormSchema,
 } from "@/lib/admin/schemas";
 import { formatBytes } from "@/lib/admin/format";
 
@@ -204,5 +206,22 @@ describe("maintenance page", () => {
     expect(retryAfterSeconds("2026-12-05T19:00:10Z", now)).toBe(60);
     expect(retryAfterSeconds("2026-12-09T19:00:00Z", now)).toBe(86_400);
     expect(retryAfterSeconds(null, now)).toBe(3600);
+  });
+});
+
+describe("parseSynonymTerms", () => {
+  it("splits, normalizes, de-duplicates and keeps a trailing *", () => {
+    expect(parseSynonymTerms("Telefo*, SMARTPHONE*\ncăști; casti ,  head set")).toEqual(["telefo*", "smartphone*", "casti", "headset"]);
+  });
+  it("rejects bad terms and wrong group sizes", () => {
+    expect(parseSynonymTerms("tv")).toBeNull(); // one term
+    expect(parseSynonymTerms("a, tv")).toBeNull(); // too short
+    expect(parseSynonymTerms("wi-fi, wireless")).toBeNull(); // punctuation
+    expect(parseSynonymTerms("*tv, televizor")).toBeNull(); // leading *
+    expect(parseSynonymTerms("tv**, televizor")).toBeNull();
+    expect(parseSynonymTerms(Array.from({ length: 13 }, (_, i) => `t${i}x`).join(","))).toBeNull();
+    expect(parseSynonymTerms("x".repeat(31) + ", tv")).toBeNull();
+    expect(synonymsFormSchema.safeParse({ id: "", terms: "tv, televiz*" }).data).toEqual({ id: null, terms: ["tv", "televiz*"] });
+    expect(synonymsFormSchema.safeParse({ id: "7", terms: "tv" }).success).toBe(false);
   });
 });

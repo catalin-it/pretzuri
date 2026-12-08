@@ -373,3 +373,16 @@ Newest first within each section. Legal items should still be reviewed by a lawy
   red rows first. Success rate = finished runs that did not fail (not_modified counts as success). The trend uses
   rows_read of ok/partial runs only. Thresholds are operational hints, adjustable in code.
 - No email/push to the admin for these signals yet (would need a new notification type); revisit when real feeds run.
+
+## Search synonyms (2026-12-08, agent; review welcome)
+- Table `search_synonyms` (groups of 2-12 equivalent terms; public read, admin writes via `admin_save_synonyms` /
+  `admin_delete_synonyms`, aal2, logged in moderation_log), edited at `/admin/synonyms`. A query word that equals a
+  term (or starts with a `term*` prefix) is expanded to every term of its groups, only in the PREFIX path of search
+  (`search_prefix_tsquery`, migration 0045); full-text and the typo fallback are unchanged. The suggestions and
+  facets use the same function, so they agree with the results page.
+- Prefixes are explicit (`telefo*`), never implied, because Romanian stems collide ("mobil*" = phones and furniture).
+  Single words only; phrases ("masina de spalat") are not supported yet.
+- Starter groups (agent choice, edit freely): telefo*/smartphone*, televiz*/tv, laptop*/notebook*,
+  casti/castile/headphones/headset*, imprimant*/printer*, boxa/boxe/difuzor*/speaker*, ceas/ceasuri/smartwatch*.
+- Synonyms change which products MATCH a search, equally for every shop; they never change offer ranking. The
+  "Cum ordonăm" page (Listări și căutare) mentions them (P2B transparency).

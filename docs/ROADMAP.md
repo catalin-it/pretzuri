@@ -115,6 +115,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
   host; measured budget in DECISIONS "Performance budget" (0.16.3)
 - [x] Admin import dashboard: "Feed health" on /admin (last 10 runs per source: signals failed/late/never/drop/
   invalid/unmapped, success rate, rows trend sparkline; problems first) and on /admin/feeds/[id] (0.17.0)
+- [x] Search synonyms: admin-editable groups (`/admin/synonyms`, migration 0045) expand query words in the prefix
+  path of search; starter groups for phones, TVs, laptops, headphones, printers, speakers, watches (0.18.0)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

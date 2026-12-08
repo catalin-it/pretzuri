@@ -21,6 +21,7 @@ export const FLASH_CODES = [
   "refused",
   "duplicate",
   "failed",
+  "deleted",
 ] as const;
 export type FlashCode = (typeof FLASH_CODES)[number];
 

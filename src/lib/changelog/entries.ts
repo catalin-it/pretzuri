@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.18.0",
+    date: "2026-12-08",
+    items: {
+      en: ["Search understands synonyms: \"smartphone\" also finds phones listed as \"telefon\", \"notebook\" finds laptops, \"tv\" finds televisions, and so on."],
+      ro: ["Căutarea înțelege sinonime: „smartphone” găsește și telefoanele listate ca „telefon”, „notebook” găsește laptopuri, „tv” găsește televizoare și așa mai departe."],
+    },
+  },
+  {
     version: "0.17.0",
     date: "2026-12-08",
     items: {

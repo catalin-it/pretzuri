@@ -141,3 +141,9 @@ Changes on DEV since 0.10.0, to list here as they accumulate:
   alerts-dispatch edge function (deploy-supabase.sh prod up), web. Order: db-migrate first, then deploy-supabase (the
   new function needs the new claim_alert_outbox shape; the old function with the new SQL would mark deferred digest
   emails done), then web.
+- 0.16.1: sitemap index `/sitemap.xml` + `/sitemap/*.xml` (web only; robots.txt unchanged).
+- 0.16.2: complete GDPR export past 1000 rows (web only).
+- 0.16.3: image loading priority + preconnect (web only).
+- 0.17.0: admin feed health (web only).
+- 0.18.0: migration 0045 (search synonyms table + RPCs, new `search_prefix_tsquery`, starter groups), web. The
+  "Cum ordonăm" text now mentions synonyms (P2B): migrate before or with the web deploy.

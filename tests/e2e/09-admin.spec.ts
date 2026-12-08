@@ -82,7 +82,7 @@ test("access: anonymous and normal users get 404, an admin without TOTP is stepp
 });
 
 test("every admin page (ro, en): one h1, labelled fields, no raw keys, no errors", async () => {
-  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact"];
+  const paths = ["", "/merchants", "/categories", "/categories?show=all", "/matching", "/reviews", "/users", "/settings", "/staff", "/maintenance", "/contact", "/synonyms"];
   for (const loc of ["ro", "en"]) {
     for (const p of paths) {
       const res = await page.goto(`/${loc}/admin${p}`);
@@ -408,6 +408,44 @@ test("category mapping: single, bulk, unmap leaves products alone", async () => 
   );
   expect(maps[0].category_id).toBeNull();
   await rest(`products?id=in.(${pa},${pb},${pc})`, { method: "DELETE" });
+});
+
+test("search synonyms: add, invalid input, effect on search, edit, delete", async () => {
+  const word = `zq${RUN}`; // a word no product contains
+  const searchCount = async (q: string) =>
+    (await rest<unknown[]>("rpc/search_products", { method: "POST", json: { p_query: q, p_limit: 50 } })).length;
+  expect(await searchCount(word)).toBe(0);
+
+  await page.goto("/ro/admin/synonyms");
+  const add = page.locator("form").filter({ has: page.getByRole("button", { name: "Adaugă grupul" }) });
+  await add.getByLabel("Termeni").fill("doar-un-termen");
+  await add.getByRole("button", { name: "Adaugă grupul" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+
+  await add.getByLabel("Termeni").fill(`${word}, Iphone*`);
+  await add.getByRole("button", { name: "Adaugă grupul" }).click();
+  await expect(page.getByRole("status")).toHaveText("Creat.");
+  const group = page.getByTestId("synonym-group").filter({ has: page.locator(`input[value="${word}, iphone*"]`) });
+  await expect(group).toHaveCount(1);
+  const iphones = await searchCount("iphone");
+  expect(iphones).toBeGreaterThan(0);
+  expect(await searchCount(word)).toBe(iphones);
+  // The public results page agrees.
+  await page.goto(`/ro/cautare?q=${word}`);
+  await expect(page.locator("main ul.grid > li").first()).toContainText(/iphone/i);
+
+  // Edit: point the word at another term; then delete.
+  await page.goto("/ro/admin/synonyms");
+  await group.locator('input[name="terms"]').fill(`${word}, samsung`);
+  await group.getByRole("button", { name: "Salvează" }).click();
+  await expect(page.getByRole("status")).toHaveText("Salvat.");
+  expect(await searchCount(word)).toBe(await searchCount("samsung"));
+  const edited = page.getByTestId("synonym-group").filter({ has: page.locator(`input[value="${word}, samsung"]`) });
+  await edited.getByRole("button", { name: /Șterge grupul/ }).click();
+  await expect(page.getByRole("status")).toHaveText("Șters.");
+  expect(await searchCount(word)).toBe(0);
+  const log = await rest<{ action: string }[]>("moderation_log?select=action&target_type=eq.search_synonyms&order=id.desc&limit=3");
+  expect(log.map((l) => l.action)).toEqual(["synonyms_delete", "synonyms_save", "synonyms_save"]);
 });
 
 test("settings: validation and persistence", async () => {

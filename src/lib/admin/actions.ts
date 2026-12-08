@@ -17,6 +17,7 @@ import {
   maintenanceSchema,
   splitSchema,
   staffRoleSchema,
+  synonymsFormSchema,
 } from "./schemas";
 
 /**
@@ -313,4 +314,25 @@ export async function saveSettings(form: FormData) {
   if (errors.length) finish(form, "err", "invalid");
   const { error } = await ctx.supabase.rpc("admin_update_settings", { p_values: values as Json });
   finishDb(form, error, "saved");
+}
+
+// Search synonyms ---------------------------------------------------------------------------------------------
+
+export async function saveSynonyms(form: FormData) {
+  const ctx = await guard(form);
+  const parsed = synonymsFormSchema.safeParse(fields(form));
+  if (!parsed.success) finish(form, "err", "invalid");
+  const { error } = await ctx.supabase.rpc("admin_save_synonyms", {
+    p_id: (parsed.data.id ?? null) as unknown as number,
+    p_terms: parsed.data.terms,
+  });
+  finishDb(form, error, parsed.data.id ? "saved" : "created");
+}
+
+export async function deleteSynonyms(form: FormData) {
+  const ctx = await guard(form);
+  const parsed = idSchema.safeParse(str(form, "id"));
+  if (!parsed.success) finish(form, "err", "invalid");
+  const { error } = await ctx.supabase.rpc("admin_delete_synonyms", { p_id: parsed.data });
+  finishDb(form, error, "deleted");
 }

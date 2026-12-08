@@ -1526,6 +1526,25 @@ export type Database = {
           },
         ]
       }
+      search_synonyms: {
+        Row: {
+          id: number
+          terms: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          terms: string[]
+          updated_at?: string
+        }
+        Update: {
+          id?: never
+          terms?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       settings: {
         Row: {
           description: string | null
@@ -1645,6 +1664,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_delete_synonyms: { Args: { p_id: number }; Returns: undefined }
       admin_guard: { Args: Record<PropertyKey, never>; Returns: string }
       admin_list_staff: {
         Args: Record<PropertyKey, never>
@@ -1701,6 +1721,10 @@ export type Database = {
         Returns: number
       }
       admin_run_feed: { Args: { p_feed_source_id: number }; Returns: boolean }
+      admin_save_synonyms: {
+        Args: { p_id: number; p_terms: string[] }
+        Returns: number
+      }
       admin_set_maintenance: {
         Args: {
           p_enabled: boolean
@@ -1993,6 +2017,8 @@ export type Database = {
           total_count: number
         }[]
       }
+      search_synonym_terms: { Args: { p_terms: string[] }; Returns: string[] }
+      search_word_tsq: { Args: { p_word: string }; Returns: string }
       slugify: { Args: { p: string }; Returns: string }
       staff_guard: { Args: Record<PropertyKey, never>; Returns: string }
       submit_contact_request: {

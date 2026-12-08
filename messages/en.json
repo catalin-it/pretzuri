@@ -265,7 +265,7 @@
         "h": "Listings and search",
         "p": [
           "In listings and search you choose the order: relevance, price low to high or high to low, number of offers or newest products. The default order does not depend on any payment.",
-          "Search relevance reflects how well your words match the product's title, brand, code and category (including unfinished words such as \"iphon\"). Small typos are only taken into account when no product matches exactly."
+          "Search relevance reflects how well your words match the product's title, brand, code and category (including unfinished words such as \"iphon\", and synonyms we define, such as \"smartphone\" for \"telefon\"). Small typos are only taken into account when no product matches exactly. Synonyms apply equally to all shops and products."
         ]
       },
       {
@@ -744,7 +744,8 @@
       "staff": "Staff",
       "maintenance": "Maintenance",
       "role_admin": "admin",
-      "role_moderator": "moderator"
+      "role_moderator": "moderator",
+      "synonyms": "Synonyms"
     },
     "flash": {
       "saved": "Saved.",
@@ -766,7 +767,8 @@
       "duplicate": "Already exists (duplicate value).",
       "failed": "The operation failed. Try again.",
       "lastAdmin": "You cannot remove the last administrator.",
-      "noChange": "The user already has this role."
+      "noChange": "The user already has this role.",
+      "deleted": "Deleted."
     },
     "common": {
       "active": "Active",
@@ -1090,6 +1092,21 @@
       "flag_drop": "far fewer rows",
       "flag_invalid": "over 10% invalid rows",
       "flag_unmapped": "unmapped categories"
+    },
+    "synonyms": {
+      "title": "Search synonyms",
+      "intro": "A group links equivalent terms: searching for one also finds products containing the others. Enter terms separated by commas, without diacritics; end a term with * for a prefix (telefo* finds \"telefon\", \"telefoane\"). Use prefixes only when they catch no other products (mobil* would also find \"mobila\", furniture).",
+      "terms": "Terms",
+      "termsHint": "2-12 terms, 2-30 letters or digits each, optional * at the end.",
+      "add": "Add group",
+      "save": "Save",
+      "delete": "Delete",
+      "none": "No groups yet.",
+      "newGroup": "New group",
+      "groups": "Groups ({count})",
+      "updated": "updated {date}",
+      "groupLabel": "Terms of group {n}",
+      "deleteLabel": "Delete the group {terms}"
     }
   },
   "LegalOperator": {

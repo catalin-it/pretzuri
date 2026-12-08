@@ -207,3 +207,31 @@ export const maintenanceSchema = z
   })
   .refine((m) => !m.starts_at || !m.ends_at || m.ends_at > m.starts_at, { path: ["ends_at"] })
   .refine((m) => !m.enabled || m.message_ro.length > 0, { path: ["message_ro"] });
+
+/**
+ * Search synonym group from the admin form: terms separated by commas, semicolons or new lines; lowercased, spaces
+ * removed, duplicates dropped. Same rules as search_synonym_terms() in SQL (which validates again): a-z0-9 after
+ * removing diacritics, 2-30 characters, optional trailing * for a prefix, 2-12 terms.
+ */
+export function parseSynonymTerms(raw: string): string[] | null {
+  const out: string[] = [];
+  for (const part of raw.split(/[,;\n]+/)) {
+    const t = part.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, "");
+    if (!t) continue;
+    if (!/^[a-z0-9]{2,30}\*?$/.test(t)) return null;
+    if (!out.includes(t)) out.push(t);
+  }
+  return out.length >= 2 && out.length <= 12 ? out : null;
+}
+
+export const synonymsFormSchema = z.object({
+  id: z.union([z.literal(""), id]).transform((v) => (v === "" ? null : v)).optional(),
+  terms: z.string().max(600).transform((s, ctx) => {
+    const terms = parseSynonymTerms(s);
+    if (!terms) {
+      ctx.addIssue({ code: "custom", message: "terms" });
+      return z.NEVER;
+    }
+    return terms;
+  }),
+});
