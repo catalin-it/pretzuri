@@ -1516,5 +1516,9 @@
     "description": "Compare prices for {count, plural, one {# product} other {# products}} from {brand} in Romanian online shops: price history and alerts.",
     "intro": "{count, plural, one {# product} other {# products}} from {brand}, with offers from partner shops.",
     "crumb": "Brands"
+  },
+  "DemoCatalog": {
+    "text": "Demo catalog: the products, prices and shops shown right now are test data, not real offers. Real offers appear once the first partner shops are connected.",
+    "more": "About Pretzuri"
   }
 }

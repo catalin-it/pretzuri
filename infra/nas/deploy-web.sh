@@ -47,6 +47,7 @@ nice -n 10 docker build -q -t "pretzuri-web:$ENV" \
   --build-arg NEXT_PUBLIC_VAPID_PUBLIC_KEY="\$VAPID" \
   --build-arg NEXT_PUBLIC_SITE_URL="\$NEXT_PUBLIC_SITE_URL" \
   --build-arg NEXT_PUBLIC_NOINDEX="\${NEXT_PUBLIC_NOINDEX:-true}" \
+  --build-arg NEXT_PUBLIC_DEMO_CATALOG="\${NEXT_PUBLIC_DEMO_CATALOG:-true}" \
   --build-arg NEXT_PUBLIC_APP_COMMIT="$APP_COMMIT" \
   --build-arg NEXT_PUBLIC_APP_ENV="$ENV" \
   src

@@ -10,6 +10,7 @@ import { NOINDEX, SITE_URL } from "@/lib/app-version";
 import { QueryProvider } from "@/components/query-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { DemoCatalogNotice } from "@/components/layout/demo-catalog-notice";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { CompareBar } from "@/components/compare/compare-bar";
 import { storageOrigin } from "@/lib/storage";
@@ -70,6 +71,7 @@ export default async function LocaleLayout({
               {t("skipToContent")}
             </a>
             <SiteHeader />
+            <DemoCatalogNotice />
             <main id="continut" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none">
               {children}
             </main>

@@ -727,3 +727,11 @@ Follow-ups of the 0.39.1 release review (migration 0064).
 - Contact topic "Partnership" (0.45.0, migration 0073): shops and affiliate networks that want their offers listed
   pick it instead of "other"; the About page points to it. Same rate limits, retention and notification as every
   other contact request.
+
+## Demo catalog notice (2026-12-09, founder chose option A)
+- While PROD shows only the sample-feed catalog, every page carries a "Catalog demonstrativ" notice under the header
+  (test data, not real offers; link to the About page). Affiliate networks review the site before approval and must
+  not mistake sample data for real offers; visitors must not either.
+- Build arg `NEXT_PUBLIC_DEMO_CATALOG`, default on ("anything but false"), so a demo catalog is never shown unmarked.
+  Turn it off in `infra/nas/env/web-<env>.env` and redeploy the web app once real feeds are imported.
+- PROD stays `NEXT_PUBLIC_NOINDEX=true` while the catalog is demo data (no test products in search engines).

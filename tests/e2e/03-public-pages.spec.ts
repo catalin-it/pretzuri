@@ -169,3 +169,14 @@ test("contact form: ?subiect=partnership preselects the partnership topic and th
     await rest(`contact_requests?email=eq.${encodeURIComponent(email)}`, { method: "DELETE" });
   }
 });
+
+test("demo catalog notice on every page while the catalog is sample data (DEV builds with the flag on)", async ({ page }) => {
+  for (const path of ["/ro", `/ro/p/${productSlug}`, "/en/despre-noi"]) {
+    await page.goto(path);
+    await expect(page.getByTestId("demo-catalog")).toHaveCount(1);
+  }
+  await page.goto("/ro");
+  await expect(page.getByTestId("demo-catalog")).toContainText("Catalog demonstrativ");
+  await page.getByTestId("demo-catalog").getByRole("link", { name: "Despre Pretzuri" }).click();
+  await expect(page).toHaveURL(/\/ro\/despre-noi$/);
+});

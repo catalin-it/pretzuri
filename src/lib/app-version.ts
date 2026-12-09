@@ -12,3 +12,9 @@ export const SITE_URL: string = (process.env.NEXT_PUBLIC_SITE_URL || "http://loc
 
 /** DEV and previews must never be indexed. */
 export const NOINDEX: boolean = process.env.NEXT_PUBLIC_NOINDEX !== "false";
+
+/**
+ * The catalog holds sample-feed demo data (no real shop feed yet): every page shows a "Catalog demonstrativ" notice.
+ * On unless explicitly "false", so a demo catalog is never shown unmarked. Turn off once real feeds are imported.
+ */
+export const DEMO_CATALOG: boolean = process.env.NEXT_PUBLIC_DEMO_CATALOG !== "false";

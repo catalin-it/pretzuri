@@ -1516,5 +1516,9 @@
     "description": "Compară prețurile la {count, plural, one {# produs} few {# produse} other {# de produse}} {brand} din magazinele online din România: istoric de preț și alerte.",
     "intro": "{count, plural, one {# produs} few {# produse} other {# de produse}} {brand}, cu ofertele magazinelor partenere.",
     "crumb": "Branduri"
+  },
+  "DemoCatalog": {
+    "text": "Catalog demonstrativ: produsele, prețurile și magazinele afișate acum sunt date de test, nu oferte reale. Ofertele reale apar după conectarea primelor magazine partenere.",
+    "more": "Despre Pretzuri"
   }
 }
