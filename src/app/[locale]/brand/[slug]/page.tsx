@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ListingView } from "@/components/listing/listing-view";
 import { getBrandBySlug, getBrandListing, type Facets } from "@/lib/catalog/queries";
 import { hasFilters, outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
-import { localeAlternates } from "@/lib/seo";
+import { pageFromParam, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<RawParams> };
 
@@ -37,12 +37,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!brand) return {};
   const t = await getTranslations({ locale, namespace: "BrandPage" });
   const filtered = hasFilters(listingParams(sp)) || Object.keys(sp).some((k) => k !== "pagina");
-  return {
+  const meta = pageMetadata({
+    locale,
+    path: `/brand/${brand.slug}`,
     title: t("title", { brand: brand.name }),
     description: t("description", { brand: brand.name, count: brand.productCount }),
-    alternates: localeAlternates(locale, `/brand/${brand.slug}`),
-    robots: filtered ? { index: false, follow: true } : undefined,
-  };
+    page: filtered ? 1 : pageFromParam(sp.pagina),
+  });
+  return { ...meta, robots: filtered ? { index: false, follow: true } : undefined };
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {

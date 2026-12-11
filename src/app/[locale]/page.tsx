@@ -9,16 +9,17 @@ import { formatNumber, formatPrice } from "@/lib/format";
 import { productImageUrl } from "@/lib/storage";
 import { getCategoryTree, getDropCategories, getPriceDrops } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
-import { SITE_URL } from "@/lib/app-version";
+import { homeJsonLd } from "@/lib/home-jsonld";
 import { bcp47 } from "@/lib/format";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return { alternates: localeAlternates(locale, "/") };
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return pageMetadata({ locale, path: "/", title: t("title"), description: t("description"), absoluteTitle: true });
 }
 
 export default async function HomePage({ params }: Props) {
@@ -122,8 +123,7 @@ export default async function HomePage({ params }: Props) {
           </ul>
         </section>
       ) : null}
-      {/* WebSite: lets search engines show the site name. No SearchAction (Google retired the sitelinks search box). */}
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Pretzuri", url: `${SITE_URL}/${locale}`, inLanguage: bcp47(loc) }} />
+      <JsonLd data={homeJsonLd(locale, bcp47(loc))} />
       <p className="text-sm text-muted">
         {t("totalProducts", { count: roots.reduce((s, c) => s + Number(c.product_count), 0) })} ·{" "}
         <Link href="/cum-ordonam" className="underline">

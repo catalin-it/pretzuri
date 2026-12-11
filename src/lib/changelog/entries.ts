@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.48.0",
+    date: "2026-12-11",
+    items: {
+      en: ["Links to Pretzuri pages now show a proper title, description and picture when shared; shop and home descriptions are more informative."],
+      ro: ["Linkurile către paginile Pretzuri arată acum titlu, descriere și imagine când sunt distribuite; descrierile paginilor de magazin și ale paginii principale sunt mai informative."],
+    },
+  },
+  {
     version: "0.47.1",
     date: "2026-12-11",
     items: {

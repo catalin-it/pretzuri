@@ -9,7 +9,7 @@ import { type CategoryNode, getCategoryTree, getPriceDrops, pathPrefixes, search
 import { categoryName } from "@/lib/catalog/names";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { hasFilters, outOfRangePage, parseListingParams, toQueryString, type RawParams } from "@/lib/listing/params";
-import { localeAlternates } from "@/lib/seo";
+import { pageFromParam, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string[] }>; searchParams: Promise<RawParams> };
 
@@ -37,16 +37,19 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const t = await getTranslations({ locale, namespace: "CategoryPage" });
   const name = categoryName(r.node, locale);
   const filtered = hasFilters(parseListingParams(sp)) || Object.keys(sp).some((k) => k !== "pagina");
-  return {
+  const meta = pageMetadata({
+    locale,
+    path: `/c/${r.path}`,
     title: name,
     description:
       Number(r.node.product_count) > 0
         ? t("descriptionCount", { name, count: Number(r.node.product_count) })
         : t("description", { name }),
-    alternates: localeAlternates(locale, `/c/${r.path}`),
-    // Filtered/sorted variants are not indexed; the canonical category page is.
-    robots: filtered ? { index: false, follow: true } : undefined,
-  };
+    // Sorted/filtered variants keep a clean canonical; ?pagina=N is its own canonical page.
+    page: filtered ? 1 : pageFromParam(sp.pagina),
+  });
+  // Filtered/sorted variants are not indexed; the canonical category page is.
+  return { ...meta, robots: filtered ? { index: false, follow: true } : undefined };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

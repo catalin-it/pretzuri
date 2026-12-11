@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -17,7 +17,7 @@ export type TextNamespace =
 
 export async function textPageMetadata(locale: string, ns: TextNamespace, path: string): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: ns });
-  return { title: t("title"), description: t("intro"), alternates: localeAlternates(locale, path) };
+  return pageMetadata({ locale, path, title: t("title"), description: t("intro") });
 }
 
 /**

@@ -8,7 +8,7 @@ import { getCategoryTree, getPriceDrops } from "@/lib/catalog/queries";
 import { categoryName } from "@/lib/catalog/names";
 import { DROP_SORTS, dropsQueryString, dropsTotalPages, parseDropsParams, type DropsParams } from "@/lib/listing/drops-params";
 import { pageWindow, type RawParams } from "@/lib/listing/params";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawParams> };
 
@@ -17,13 +17,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const t = await getTranslations({ locale, namespace: "DropsPage" });
   const p = parseDropsParams(sp);
   const filtered = p.category !== null || p.sort !== "newest" || p.page > 1;
+  const meta = pageMetadata({ locale, path: "/reduceri", title: t("title"), description: t("intro") });
   return {
-    title: t("title"),
-    description: t("intro"),
+    ...meta,
     // Only the unfiltered first page is indexed; filtered/sorted/paged variants change daily and duplicate it.
     robots: filtered ? { index: false, follow: true } : undefined,
     alternates: {
-      ...localeAlternates(locale, "/reduceri"),
+      ...meta.alternates,
       types: { "application/atom+xml": [{ url: `/${locale}/reduceri/atom.xml`, title: t("feedTitle") }] },
     },
   };

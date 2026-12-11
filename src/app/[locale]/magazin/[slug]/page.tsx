@@ -22,7 +22,7 @@ import { distributionRows } from "@/lib/reviews/distribution";
 import { isProductSlug } from "@/lib/compare/slugs";
 import { formatDate, formatNumber, formatPrice } from "@/lib/format";
 import { safeDestination } from "@/lib/go/redirect";
-import { localeAlternates } from "@/lib/seo";
+import { pageFromParam, pageMetadata } from "@/lib/seo";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReportReview } from "@/components/reviews/report-review";
@@ -36,12 +36,19 @@ async function load(slug: string) {
   return isProductSlug(slug) ? getMerchantBySlug(slug) : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug } = await params;
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ locale, slug }, sp] = await Promise.all([params, searchParams]);
   const m = await load(slug);
   if (!m) return {};
   const t = await getTranslations({ locale, namespace: "MerchantPage" });
-  return { title: m.name, description: t("metaDescription", { name: m.name }), alternates: localeAlternates(locale, `/magazin/${m.slug}`) };
+  const offerCount = await getMerchantOfferCount(m.id);
+  return pageMetadata({
+    locale,
+    path: `/magazin/${m.slug}`,
+    title: m.name,
+    description: offerCount > 0 ? t("metaDescriptionCount", { name: m.name, count: offerCount }) : t("metaDescription", { name: m.name }),
+    page: pageFromParam(sp?.pagina),
+  });
 }
 
 export default async function MerchantPage({ params, searchParams }: Props) {

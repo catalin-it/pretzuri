@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "Pretzuri – compare prices from online shops",
-    "description": "Compare prices for the same product across Romanian online shops, see the price history and get alerts when it drops."
+    "description": "Compare the price of the same product across Romanian online shops, see the price history, follow real price drops and get e-mail alerts when the price falls."
   },
   "Pwa": {
     "description": "Price comparison: shop offers, price history and alerts.",
@@ -231,7 +231,8 @@
     "shareTitle": "Comparison: {names}"
   },
   "MerchantPage": {
-    "metaDescription": "{name}: offers, rating and reviews on Pretzuri.",
+    "metaDescription": "{name}: offers, rating and reviews on Pretzuri. Compare this shop's prices with other online shops in Romania and see the price history.",
+    "metaDescriptionCount": "{name}: {count, plural, one {# active offer} other {# active offers}} on Pretzuri. Compare prices with other online shops, see the rating and customer reviews.",
     "offers": "{count, plural, =0 {No active offers} one {# active offer} other {# active offers}}",
     "rating": "Rated {rating} out of 5 ({count, plural, one {# review} other {# reviews}})",
     "noRating": "No reviews yet",

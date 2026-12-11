@@ -34,7 +34,7 @@ import { isProductSlug } from "@/lib/compare/slugs";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { latestOfferCheck } from "@/lib/product/freshness";
 import { dailyMinSeries, daysSince } from "@/lib/product/price-chart";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { productImageUrl, specText } from "@/lib/storage";
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams?: Promise<{ alerta?: string | string[] }> };
@@ -48,22 +48,27 @@ function one<T>(v: T | T[] | null): T | null {
   return Array.isArray(v) ? (v[0] ?? null) : v;
 }
 
+type MetaT = Awaited<ReturnType<typeof getTranslations<"ProductPage">>>;
+function metaDescription(t: MetaT, p: { title: string; min_price: number | string | null; offer_count: number }, locale: string): string {
+  const min = p.min_price === null ? null : Number(p.min_price);
+  return min !== null
+    ? t("metaDescription", { title: p.title, price: formatPrice(min, locale as Locale), count: p.offer_count })
+    : t("metaDescriptionNoPrice", { title: p.title });
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await load(slug);
   if (!p) return {};
   const t = await getTranslations({ locale, namespace: "ProductPage" });
-  const min = p.min_price === null ? null : Number(p.min_price);
   const image = productImageUrl(p.image_path);
-  return {
+  return pageMetadata({
+    locale,
+    path: `/p/${p.slug}`,
     title: p.title,
-    description:
-      min !== null
-        ? t("metaDescription", { title: p.title, price: formatPrice(min, locale as Locale), count: p.offer_count })
-        : t("metaDescriptionNoPrice", { title: p.title }),
-    alternates: localeAlternates(locale, `/p/${p.slug}`),
-    openGraph: image ? { images: [{ url: image }] } : undefined,
-  };
+    description: metaDescription(t, p, locale),
+    image,
+  });
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
@@ -123,7 +128,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     title: product.title,
     url,
     image,
-    description: product.description,
+    description: product.description || metaDescription(t, product, locale),
     brand: brand?.name ?? null,
     gtin: product.gtins?.[0] ?? null,
     prices: offers.map((o) => Number(o.price)),

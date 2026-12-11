@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "Pretzuri – compară prețuri din magazinele online",
-    "description": "Compară prețurile aceluiași produs în magazinele online din România, vezi istoricul prețului și primește alerte când scade."
+    "description": "Compară prețurile aceluiași produs în magazinele online din România, vezi istoricul prețului, urmărește reducerile reale și primește alerte pe e-mail când prețul scade."
   },
   "Pwa": {
     "description": "Comparator de prețuri: oferte din magazine, istoric de preț și alerte.",
@@ -231,7 +231,8 @@
     "shareTitle": "Comparație: {names}"
   },
   "MerchantPage": {
-    "metaDescription": "{name}: oferte, rating și recenzii pe Pretzuri.",
+    "metaDescription": "{name}: oferte, rating și recenzii pe Pretzuri. Compară prețurile magazinului cu ale altor magazine online din România și vezi istoricul prețurilor.",
+    "metaDescriptionCount": "{name}: {count, plural, one {# ofertă activă} few {# oferte active} other {# de oferte active}} pe Pretzuri. Compară prețurile cu alte magazine online, vezi rating-ul și recenziile clienților.",
     "offers": "{count, plural, =0 {Nicio ofertă activă} one {# ofertă activă} few {# oferte active} other {# de oferte active}}",
     "rating": "Rating {rating} din 5 ({count, plural, one {# recenzie} few {# recenzii} other {# de recenzii}})",
     "noRating": "Fără recenzii încă",
