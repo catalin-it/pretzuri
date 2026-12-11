@@ -735,3 +735,28 @@ Follow-ups of the 0.39.1 release review (migration 0064).
 - Build arg `NEXT_PUBLIC_DEMO_CATALOG`, default on ("anything but false"), so a demo catalog is never shown unmarked.
   Turn it off in `infra/nas/env/web-<env>.env` and redeploy the web app once real feeds are imported.
 - PROD stays `NEXT_PUBLIC_NOINDEX=true` while the catalog is demo data (no test products in search engines).
+
+## Profitshare API (2026-12-11, agent; review welcome)
+- Source: the official affiliate API (apidoc https://doc.profitshare.com/affiliates/docs/, read from the public docs
+  bundle). The official PHP client is GPL-2.0, so not used (rule 13); the MIT go-profitshare client was only read for
+  field names (nothing copied). Signing, limits and field map: `docs/FEED-FORMAT.md` "Profitshare affiliate API".
+- No migration: a feed source of type `profitshare` with the URL
+  `https://api.profitshare.ro/affiliate-products/?filters[advertiser]=<id>` switches the worker to API mode. The rest
+  of the pipeline (normalize, matching, upsert, expiry, price history / Omnibus) is unchanged.
+- The API documents no product id, EAN, currency or availability: the external id is a hash of the shop link (tracking
+  parameters dropped); currency RON; availability unknown unless the live API sends it. Matching therefore relies on
+  brand + part_number and title similarity more than on GTIN. `price_discounted` is not used until live data shows
+  whether it includes VAT (what counts as a reduction stays the founder's rule).
+- Tracking links: `link` is used as the affiliate URL when it is already a profitshare.ro link; otherwise links are
+  created with POST affiliate-links once per shop URL and reused from the offers of the source. If creation fails the
+  offers import without an affiliate URL (no "Link afiliat" label, plain nofollow), and the run message says why.
+- Paging safety: a missing total_pages on a full page, an empty page inside the range or products past total_pages
+  fail the run (no expiry), so a short API answer never expires offers.
+- Merchants and feed sources are created by staff (admin or SQL), not by the worker: feed_worker keeps its narrow
+  grants, and listing a shop stays an editorial choice (its own terms on channels, art. 4.9).
+- Reviews (code-reviewer + sonnet), fixed: paging checks; links matched by the name sent with each URL; abortable
+  waits on shutdown; tracking parameters dropped from the id. Rejected: "30k products take ~3 h" (1 500 pages x
+  1.1 s is ~27 min; the job limit is 3 h, about 200k products). Known limit: the reused-link map holds every
+  (url, affiliate_url) of the source in memory (~30 MB at 100k offers).
+- The API key was visible in a screenshot shared in a session on 2026-12-11; Profitshare offers no way to generate a
+  new one, so the founder keeps it. It is stored only in `profitshare.secret.env` on the NAS.

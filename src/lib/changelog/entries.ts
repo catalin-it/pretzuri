@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.47.0",
+    date: "2026-12-11",
+    items: {
+      en: ["Offers from shops in the Profitshare affiliate network can now be imported; their links are marked \"Affiliate link\"."],
+      ro: ["Ofertele magazinelor din rețeaua de afiliere Profitshare pot fi importate acum; linkurile lor sunt marcate „Link afiliat”."],
+    },
+  },
+  {
     version: "0.46.0",
     date: "2026-12-09",
     items: {

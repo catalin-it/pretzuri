@@ -13,13 +13,14 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-## 1. State (2026-12-08)
-- Version **0.46.0** on DEV (0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+## 1. State (2026-12-11)
+- Version **0.47.0** on DEV (0.47.0 Profitshare API source + migration 0074 + job email without raw error text; 0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
   0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button, 0.23.0 feed health email alerts + migration 0048, 0.24.0 zero-result search counts + migration 0049, 0.25.0 phrase synonyms + migration 0050, 0.26.0 price alert variants + migration 0051, 0.27.0 Atom feed of price drops, 0.28.0 recently viewed on the home page, 0.29.0 admin click stats + price history CSV + migrations 0052-0053, 0.30.0 alerts page filter/sort, 0.31.0 favorites price change since added + migration 0054, 0.32.0 favorites sort + admin data quality + migrations 0055-0056, 0.33.0 offers freshness + category drops link, 0.34.0 brand pages + migration 0057, 0.35.0 favorites alert link, 0.36.0 merchant lowest-price share + migration 0058, 0.37.0 compare share + migration 0059, 0.38.0 rating distribution + home drop categories + migrations 0060-0061, 0.39.0 alert sparklines + compare-with + migration 0062, 0.39.1 price_drops_rows + migration 0063, 0.39.2 release review follow-ups + migrations 0064-0066, 0.40.0 localized 400 page + admin product category/brand + migrations 0067-0068, 0.41.0 admin scheduled jobs + migrations 0069-0070, 0.41.1 NUL in search params fix, 0.42.0 empty search suggestions, 0.43.0 job health emails + migrations 0071-0072, 0.44.0 Despre noi page, 0.45.0 contact partnership topic + migration 0073, 0.46.0 demo catalog notice), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
-  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0073 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.46.0** (released 2026-12-09: migrations 0001-0073, web, edge function, worker; backup `backups/20261209T171634Z`; "Catalog demonstrativ" notice on). Earlier: 0.39.1 (2026-12-08), 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
+  `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0074 applied on DEV.
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.46.0** plus the Profitshare website validation file
+  `public/2b2d473232be6ff16c67c96fbb4c479b.html` (web redeployed 2026-12-11 on the founder's go; keep the file) (released 2026-12-09: migrations 0001-0073, web, edge function, worker; backup `backups/20261209T171634Z`; "Catalog demonstrativ" notice on). Earlier: 0.39.1 (2026-12-08), 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
   worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
   only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
   follows `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
@@ -173,7 +174,24 @@ Refreshed 2026-12-08 (0.39.0):
   already exist. Founder chose (A) on 2026-12-09: "Catalog demonstrativ" notice (0.46.0); set `NEXT_PUBLIC_DEMO_CATALOG=false` in
   web-<env>.env and redeploy web once real shop feeds are imported. "Despre noi" (`/despre-noi`, no personal data) is on DEV since 0.44.0; the founder reviews the text before PROD. The "real products without affiliate
   feeds" request was cancelled by the founder.
-- Profitshare: the founder has an affiliate account (2026-12-09). API credentials are entered by the founder with
-  `bash infra/nas/set-profitshare-secret.sh dev` (hidden prompt) into `<env>/worker/profitshare.secret.env` (mode 600),
-  loaded by the worker as PROFITSHARE_API_USER / PROFITSHARE_API_KEY. Never print or log them.
+- Profitshare (2026-12-11): website pretzuri.ro validated with the file above, contract approved. Worker API source
+  done (0.47.0, `docs/FEED-FORMAT.md` "Profitshare affiliate API", DECISIONS "Profitshare API"). **Blocked on the
+  founder:** `profitshare.secret.env` on DEV is still empty (0 bytes); the founder must run
+  `bash infra/nas/set-profitshare-secret.sh dev` in Git Bash and see "stored: 2 of 2", then `deploy-worker.sh dev`
+  (env_file is read when the container is created). Next: `docker exec pretzuri-dev-worker-worker-1 node
+  dist/tools/profitshare-probe.js` (shapes only), fix the field map, replace the fixture with an anonymized real page,
+  then per approved advertiser: merchant (`has_affiliate=true, affiliate_network='profitshare'`) + feed source
+  (`type='profitshare'`, url `https://api.profitshare.ro/affiliate-products/?filters[advertiser]=<id>`), import,
+  category mappings, matching report per shop/category. The founder must apply to advertisers in their account; the API
+  lists only those that accepted the account. The API key was visible in a screenshot (cannot be regenerated); never print it.
+  Legal: LEGAL-QUESTIONS #21 (/go redirect vs art. 4.12, naming Profitshare in the privacy page, images, Atom feed).
+- PROD plan for real offers (NOT applied; each step only on the founder's explicit go): (1) release 0.47.0 per
+  COMPLIANCE §4 (backup, db-migrate prod, deploy-supabase prod up, deploy-worker prod, deploy-web prod); (2) founder
+  runs `set-profitshare-secret.sh prod`, then `deploy-worker.sh prod --yes`; (3) create the Profitshare merchants +
+  feed sources on PROD and import (watch /admin/feeds); (4) when real offers are live: `WORKER_ALLOW_FIXTURES=0` in
+  worker-prod env + redeploy worker, deactivate and then delete the demo merchants (`*-test.example.ro`; their offers,
+  price history and category mappings go with them via cascade; check clicks/favorites/alerts that point to demo
+  products first); (5) `NEXT_PUBLIC_DEMO_CATALOG=false` in web-prod.env + deploy-web prod; (6) separate decision on
+  `NEXT_PUBLIC_NOINDEX=false` (needs enough real offers, LEGAL-QUESTIONS #20/#21 answered or accepted, Cloudflare
+  Proxied). Steps 4-6 also on DEV first.
 - Next PROD release: only on my explicit go (DEV changes accumulate; list new migrations in COMPLIANCE §4).

@@ -34,6 +34,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Upsert offers + price history + expiry + run report
 - [x] Image cache: download, thumbnail (sharp), Storage bucket `product-images` (migration 0031, `worker/src/images/`; offers keep the shop URL, `products.image_path` points to the cached WebP)
 - [x] Sample feeds imported on DEV; second run proves expiry + price history
+- [x] Profitshare affiliate API client + API feed source (signed requests, throttling, tracking links created once and reused, paging checks; `worker/src/profitshare/`) (0.47.0)
+- [ ] Profitshare on DEV with real data: probe the live field names, one merchant + feed source per approved advertiser, import, matching, categories (waits for the API credentials in `profitshare.secret.env`)
 
 ## Phase 3 — Public pages
 - [x] Layout, header search, home (categories, price drops)
@@ -76,6 +78,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [ ] Founder: operator form + affiliate income (LEGAL-QUESTIONS #13), operator data on PROD, Brevo DPA, lawyer review
 
 ## Phase 7 — Quality (continuous)
+- [x] 0.46.0 review follow-ups: purge_cron_history keeps unnamed jobs' history (migration 0074); the operator's job email no longer carries the raw pg_cron error text (0.47.0)
 - [x] Client i18n payload: only the namespaces client components use (`src/i18n/client-messages.ts`, unit test
   guards it) — ~40% smaller HTML per page (0.7.1)
 - [x] One-click unsubscribe from alert emails without sign-in: per-alert token, RFC 8058 `List-Unsubscribe-Post`,

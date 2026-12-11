@@ -84,3 +84,37 @@ non-empty candidate wins, `category` joins all present candidates with ` > `. Ov
 When a network row has no product URL, the affiliate URL is used for both. 2Performant names are partly confirmed by
 its public feed guide; the affiliate-export columns and all Profitshare names are unverified defaults: check the
 first real feed of each network and adjust `options.field_map`.
+
+## Profitshare affiliate API (worker, since 0.47.0)
+A feed source of type `profitshare` whose URL is
+`https://api.profitshare.ro/affiliate-products/?filters[advertiser]=<advertiser id>` is read through the signed
+Profitshare API instead of being downloaded (`worker/src/profitshare/`). Credentials: `PROFITSHARE_API_USER` /
+`PROFITSHARE_API_KEY` from `<env>/worker/profitshare.secret.env` (`infra/nas/set-profitshare-secret.sh`), never logged.
+
+- Signing (apidoc https://doc.profitshare.com/affiliates/docs/): headers `Date` (RFC 1123 GMT, within 20 s of the
+  server clock), `X-PS-Client: <api user>`, `X-PS-Accept: json`, `X-PS-Auth: hex(HMAC-SHA1(api key, METHOD + route +
+  "/?" + query + "/" + api user + Date))`, route without leading slash, query with unencoded brackets.
+- Limits: 60 calls / 60 s for products and advertisers, 100 / 60 s for affiliate-links; 429 when exceeded. The
+  client keeps 1.1 s between calls, waits 61 s after a 429 and retries 5xx / network errors with backoff (3 times),
+  30-60 s timeout per call. 20 products per page: about 1 100 products per minute.
+- Documented product fields: `link`, `name`, `description`, `image`, `image_original`, `price` (without VAT),
+  `price_vat`, `price_discounted`, `brand_name`, `part_number`, `category_name`, `free_shipping`, `last_update`,
+  `advertiser_id`, `advertiser_name`. Not documented: product id, EAN, currency, availability.
+
+| Our field | API field (first non-empty wins) |
+|---|---|
+| id | `product_id`, `id`, `product_code`, `code`, else derived from the shop link (`u-<sha1>`) |
+| title / description | `name` / `description` |
+| gtin | `ean`, `gtin`, `product_ean`, `barcode` (none documented) |
+| brand / mpn | `brand_name` / `part_number`, `part_no`, `manufacturer_code`, `mpn`, `model` |
+| category | `category_name` |
+| price | `price_vat` (`price_discounted` ignored until the live data shows whether it includes VAT) |
+| currency | `currency`, else RON |
+| availability | `availability`, `stock` (else unknown) |
+| url | `link` |
+| affiliate URL | `link` when it is already a `profitshare.ro` link, else created with POST `affiliate-links` (stored on the offer and reused on later runs; `options.create_links: false` turns creation off, `options.link_batch` sets URLs per call) |
+| image | `image_original`, `image` |
+
+If link creation fails (e.g. contract not finalized), the offers still import without an affiliate URL: no "Link
+afiliat" label and a plain `nofollow` link, and the run message says why. Field names are checked against the live API
+with `docker exec pretzuri-<env>-worker-worker-1 node dist/tools/profitshare-probe.js` (prints shapes, hosts only).

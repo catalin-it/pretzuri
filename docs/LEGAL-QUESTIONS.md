@@ -80,3 +80,17 @@ removed (the texts are the operator's current version, pending lawyer review).
     the notice enough to avoid a misleading commercial practice (Law 363/2007), or should the demo catalog be hidden
     from the public? (b) "Run by a private individual", identity only on request through the contact form: does this
     still satisfy Law 365/2002 art. 5 and DSA art. 11-12 once affiliate income starts (see #13, #15)?
+21. **Profitshare terms for a price comparator (2026-12-11, https://profitshare.ro/ro/terms):** the terms have no
+    clause on price comparison sites, product images or republishing product data. Open points: (a) art. 4.12 forbids
+    modifying or shortening affiliate codes except through link shorteners such as bitly. Our `/go/<offer>` redirect
+    sends the visitor to the unchanged tracking link (302): is that a shortener in their sense, or must we ask
+    Profitshare for written confirmation (art. 4.8 "other promotion methods")? (b) art. 4.13(b) forbids links that do
+    not say clearly where they lead: every offer shows the shop name and price next to the button; enough? (c) art.
+    4.13(a) forbids links to offers that are no longer valid: offers missing from an import are expired and hidden at
+    the next run (feed schedule, default 6 h); is that delay acceptable? (d) section 11 asks the affiliate to tell
+    visitors that Profitshare receives their data (IP, time, browser, affiliate id on the redirect) and to get consent
+    for cookies "including Profitshare's". The privacy page already says that the affiliate network may set its own
+    cookies after the click; Pretzuri itself sets no Profitshare cookie. Must Profitshare be named as a recipient, and
+    is a consent step needed before `/go` although the cookie is set on profitshare.ro, not on our domain? (e) product
+    images: the API returns shop images and Profitshare thumbnails; we cache thumbnails in our storage. Allowed? (f)
+    #19c (Atom feed of price drops) is not covered by the terms either: ask Profitshare in writing.
