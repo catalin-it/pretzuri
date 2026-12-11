@@ -35,7 +35,9 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Image cache: download, thumbnail (sharp), Storage bucket `product-images` (migration 0031, `worker/src/images/`; offers keep the shop URL, `products.image_path` points to the cached WebP)
 - [x] Sample feeds imported on DEV; second run proves expiry + price history
 - [x] Profitshare affiliate API client + API feed source (signed requests, throttling, tracking links created once and reused, paging checks; `worker/src/profitshare/`) (0.47.0)
-- [ ] Profitshare on DEV with real data: probe the live field names, one merchant + feed source per approved advertiser, import, matching, categories (waits for the API credentials in `profitshare.secret.env`)
+- [x] Profitshare on DEV with real data: live format checked, 12 shops imported (~10k offers, all with affiliate links), 105 of 129 shop categories mapped (0.47.0)
+- [x] One offer per shop and product: cheapest variant kept (founder's decision, 0.47.0)
+- [ ] Profitshare: remaining 21 shops with a catalog (FashionDays ~100k, Vegis, CITGrup, Vonmag, ...) after a decision on NAS disk / image cache; manual mapping of the 24 generic shop categories
 
 ## Phase 3 — Public pages
 - [x] Layout, header search, home (categories, price drops)

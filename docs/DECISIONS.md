@@ -767,3 +767,27 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   (LEGAL-QUESTIONS #21).
 - The API key was visible in a screenshot shared in a session on 2026-12-11; Profitshare offers no way to generate a
   new one, so the founder keeps it. It is stored only in `profitshare.secret.env` on the NAS.
+
+## One offer per shop and product (2026-12-11, founder's decision)
+- Found on the first real import: some shops list dozens of variants under one name (Exclusive-home: 106 x "Lenjerie
+  finet, cu elastic", 75-110 lei, colour/size not in the name). They all match one product, which then showed 106
+  offers of the same shop. The founder chose (option 1 of 3): keep only the cheapest variant of each shop per product
+  (its own link), ties keep the first; the rest are counted in the run message. Ranking is unchanged (still one row per
+  offer, ordered as in "Ranking"); the product page simply has at most one offer per shop and feed.
+- Done in `writeBatch` for every feed type: a dearer variant is not written (an offer stored for it earlier is unseen
+  and expires with the run); a cheaper variant later in the run replaces the kept one (deactivated after the run).
+- Review (code-reviewer), fixed: the stored offers of dropped variants are deactivated right after the run (they no
+  longer wait for expiry, which a partial or not-modified run skips); an available variant beats a cheaper
+  out-of-stock one ("cheapest variant" read as the cheapest one a visitor can buy). Verified on DEV: Exclusive-home
+  1 155 rows -> 199 offers for 199 products, a second run 0 new / 199 unchanged / 0 expired.
+- Rejected alternatives: show all variants grouped per shop in the UI (more UI + RPC work, more data); leave as is.
+- Limits: the cheapest variant can change between runs (the offer row then changes, its price history restarts);
+  variants of different products that share a name exactly stay merged (name-only shops; GTIN would fix it).
+
+## First Profitshare category mapping (2026-12-11, agent; review welcome)
+- 105 of the 129 shop category paths of the 12 DEV shops were mapped by the agent with the same SQL as
+  admin_map_categories (6 701 products got a category). Generic paths ("Diverse", "Cadouri", "Gadgeturi",
+  "Accesorii", Giftspot "Mobila si Accesorii", "Pentru acasa", "Smart Home") stay unmapped for a manual choice in
+  /admin/categories: their products are still searchable. Debatable choices: "Paturi" (blankets) -> textile,
+  "Boilere" -> instalatii-sanitare, Kärcher's single path -> casa-gradina, "Purificatoare/Dezumidificatoare" ->
+  electrocasnice (no subcategory yet), Sole "Cosmetice" -> sanatate-frumusete.

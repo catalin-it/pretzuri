@@ -11,8 +11,14 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     version: "0.47.0",
     date: "2026-12-11",
     items: {
-      en: ["Offers from shops in the Profitshare affiliate network can now be imported; their links are marked \"Affiliate link\"."],
-      ro: ["Ofertele magazinelor din rețeaua de afiliere Profitshare pot fi importate acum; linkurile lor sunt marcate „Link afiliat”."],
+      en: [
+        "Offers from shops in the Profitshare affiliate network can now be imported; their links are marked \"Affiliate link\".",
+        "A shop now appears at most once per product, with its cheapest variant.",
+      ],
+      ro: [
+        "Ofertele magazinelor din rețeaua de afiliere Profitshare pot fi importate acum; linkurile lor sunt marcate „Link afiliat”.",
+        "Un magazin apare acum cel mult o dată pe pagina unui produs, cu varianta lui cea mai ieftină.",
+      ],
     },
   },
   {
