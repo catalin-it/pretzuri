@@ -8,6 +8,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.47.1",
+    date: "2026-12-11",
+    items: {
+      en: ["Filter checkboxes in long scrolling lists are shown whole again; product pictures appear soon after a shop is imported."],
+      ro: ["Căsuțele de filtrare din listele lungi cu derulare se văd din nou întregi; pozele produselor apar la scurt timp după importul unui magazin."],
+    },
+  },
+  {
     version: "0.47.0",
     date: "2026-12-11",
     items: {

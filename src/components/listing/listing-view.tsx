@@ -235,7 +235,8 @@ function FacetGroup({ legend, children }: { legend: string; children: React.Reac
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 font-semibold">{legend}</legend>
-      <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">{children}</div>
+      {/* Padding inside the scroll box: overflow clips the checkboxes' edges and focus rings otherwise. */}
+      <div className="flex max-h-64 flex-col gap-1 overflow-y-auto overflow-x-hidden py-0.5 pl-1 pr-1">{children}</div>
     </fieldset>
   );
 }
@@ -243,8 +244,8 @@ function FacetGroup({ legend, children }: { legend: string; children: React.Reac
 function Check({ name, value, checked, children }: { name: string; value: string; checked: boolean; children: React.ReactNode }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="h-4 w-4 accent-accent" />
-      <span>{children}</span>
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="h-4 w-4 shrink-0 accent-accent" />
+      <span className="min-w-0 break-words">{children}</span>
     </label>
   );
 }
