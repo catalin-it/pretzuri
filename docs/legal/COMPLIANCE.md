@@ -142,6 +142,8 @@ Changes on DEV since 0.46.0, to list here as they accumulate:
   Also the 2Performant API source (needs `set-2performant-secret.sh prod`; both secrets set by the founder on
   2026-12-11). With this release: demo merchants removed from PROD, `WORKER_ALLOW_FIXTURES=0`,
   `NEXT_PUBLIC_DEMO_CATALOG=false`; `NEXT_PUBLIC_NOINDEX` stays true (separate decision).
+- Migration 0075 (search_products/search_facets: strict_hit materialized; searches took 4-5 s and hit the anon 3 s
+  timeout = HTTP 500) applied on DEV and PROD 2026-12-11 (founder's session-wide go for PROD).
 
 ### PROD release 0.46.0 (done 2026-12-09 on the founder's go)
 Released from 0.39.1; backup `backups/20261209T171634Z` taken before migrating. Migrations 0064-0073 applied; the
