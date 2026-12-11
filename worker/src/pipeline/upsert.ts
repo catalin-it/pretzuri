@@ -31,6 +31,32 @@ interface ExistingOffer {
   category_raw: string | null;
 }
 
+/**
+ * One offer per shop and product (founder's decision 2026-12-11): when several rows of one run land on the same
+ * product (variants whose names do not differ, e.g. colours), only the cheapest available one is kept (an available
+ * variant beats an out-of-stock one; then the lower price; ties keep the first).
+ */
+export interface VariantState {
+  /** product id -> the row kept for it in this run. */
+  chosen: Map<number, { externalId: string; price: number; available: boolean }>;
+  /**
+   * External ids of the variants not kept (dropped, or kept and later beaten): any stored active offer for them is
+   * deactivated after the run, whatever the expiry decides (it would otherwise show a stale price next to the kept one).
+   */
+  superseded: Set<string>;
+  skipped: number;
+}
+
+export function newVariantState(): VariantState {
+  return { chosen: new Map(), superseded: new Set(), skipped: 0 };
+}
+
+/** Whether variant a should replace the kept variant b. */
+export function betterVariant(a: { price: number; available: boolean }, b: { price: number; available: boolean }): boolean {
+  if (a.available !== b.available) return a.available;
+  return a.price < b.price;
+}
+
 const numEq = (a: string | null, b: number | null) => (a === null ? b === null : b !== null && Number(a) === b);
 
 /**
@@ -42,11 +68,12 @@ const numEq = (a: string | null, b: number | null) => (a === null ? b === null :
 export async function writeBatch(
   db: Queryable,
   matcher: Matcher,
-  ctx: { merchantId: number; feedSourceId: number; runStartedAt: Date },
+  ctx: { merchantId: number; feedSourceId: number; runStartedAt: Date; variants?: VariantState },
   rows: PreparedRow[],
   counters: RunCounters,
   touched: Set<number>,
 ): Promise<void> {
+  const variants = ctx.variants ?? newVariantState();
   if (!rows.length) return;
   const ext = rows.map((r) => r.offer.externalId);
   const ex = await db.query<ExistingOffer>(
@@ -58,7 +85,8 @@ export async function writeBatch(
   const existing = new Map(ex.rows.map((r) => [r.external_id, r]));
 
   const matches = new Map<string, MatchResult>();
-  const payload: Array<Record<string, unknown>> = [];
+  // Keyed by external id so a variant beaten later in the same batch can be dropped before the upsert.
+  const payload = new Map<string, Record<string, unknown>>();
   const productCategory: Array<{ product_id: number; category_id: number }> = [];
   for (const r of rows) {
     const o = r.offer;
@@ -77,7 +105,21 @@ export async function writeBatch(
       score = m.score;
       if (m.createdProduct) counters.products_new++;
     }
-    payload.push({
+    const cand = { externalId: o.externalId, price: o.price, available: o.availability !== "out_of_stock" };
+    const kept = variants.chosen.get(productId);
+    if (kept && kept.externalId !== o.externalId) {
+      variants.skipped++;
+      if (!betterVariant(cand, kept)) {
+        // A dearer (or equal, or out-of-stock) variant of a product this shop already has in this run: not written.
+        variants.superseded.add(o.externalId);
+        continue;
+      }
+      // Better variant: it replaces the one kept so far (dropped from this batch, or deactivated after the run).
+      payload.delete(kept.externalId);
+      variants.superseded.add(kept.externalId);
+    }
+    variants.chosen.set(productId, cand);
+    payload.set(o.externalId, {
       product_id: productId,
       external_id: o.externalId,
       title: o.title,
@@ -98,6 +140,7 @@ export async function writeBatch(
       match_score: score,
     });
   }
+  if (!payload.size) return;
 
   const up = await db.query<{ id: number; external_id: string; product_id: number }>(
     `insert into public.offers (merchant_id, feed_source_id, product_id, external_id, title, url, affiliate_url, price,
@@ -118,7 +161,7 @@ export async function writeBatch(
        mpn = excluded.mpn, brand_raw = excluded.brand_raw, category_raw = excluded.category_raw,
        is_active = true, last_seen_at = excluded.last_seen_at, expired_at = null
      returning id, external_id, product_id`,
-    [ctx.merchantId, ctx.feedSourceId, ctx.runStartedAt, JSON.stringify(payload)],
+    [ctx.merchantId, ctx.feedSourceId, ctx.runStartedAt, JSON.stringify([...payload.values()])],
   );
 
   const byExt = new Map(rows.map((r) => [r.offer.externalId, r.offer]));

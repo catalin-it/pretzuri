@@ -11,7 +11,7 @@ import { apiAdvertiserId, emptyApiStats, readProfitshareApi } from "../profitsha
 import { ProfitshareClient } from "../profitshare/client.js";
 import { BrandResolver, CategoryResolver } from "../normalize/resolvers.js";
 import { emptyCounters, ErrorLog, sampleRss, type RunCounters } from "./report.js";
-import { BATCH_SIZE, writeBatch, type PreparedRow } from "./upsert.js";
+import { BATCH_SIZE, newVariantState, writeBatch, type PreparedRow } from "./upsert.js";
 
 interface SourceRow {
   id: number;
@@ -100,7 +100,8 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
       const seen = new Set<string>();
       let skippedInactive = 0;
       let batch: PreparedRow[] = [];
-      const ctx = { merchantId: source.merchant_id, feedSourceId, runStartedAt: startedAt };
+      const variants = newVariantState();
+      const ctx = { merchantId: source.merchant_id, feedSourceId, runStartedAt: startedAt, variants };
       let events: AsyncIterable<RowEvent>;
       if (psAdvertiser) {
         if (!config.profitshare) throw new Error("Profitshare API credentials are not set in the worker env");
@@ -181,6 +182,18 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
         if (batch.length >= BATCH_SIZE) await flush();
       }
       await flush();
+      // Variants not kept (one offer per shop and product): their stored offers go now, not at expiry.
+      const sup = [...variants.superseded];
+      for (let i = 0; i < sup.length; i += 1000) {
+        const res = await db.query<{ product_id: number }>(
+          `update public.offers set is_active = false, expired_at = now()
+           where merchant_id = $1 and feed_source_id = $2 and external_id = any($3::text[]) and is_active returning product_id`,
+          [source.merchant_id, feedSourceId, sup.slice(i, i + 1000)],
+        );
+        counters.offers_expired += res.rowCount ?? 0;
+        for (const r of res.rows) touched.add(r.product_id);
+      }
+      if (variants.skipped) notes.push(`${variants.skipped} dearer variants of a product already offered by this shop skipped`);
       await errors.flush();
       await cats.flushCounts();
       counters.categories_unmapped = cats.unmappedPaths.size;
