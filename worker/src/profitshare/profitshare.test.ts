@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { normalizeOffer } from "../normalize/offer.js";
 import {
   apiAdvertiserId,
@@ -10,6 +10,7 @@ import {
   externalIdFromUrl,
   isTrackingLink,
   readProfitshareApi,
+  toHttps,
 } from "./api-source.js";
 import { apiErrorCode, ProfitshareClient, queryString, signature, type ProductsPage } from "./client.js";
 
@@ -35,6 +36,20 @@ const client = (fetchImpl: typeof fetch, sleeps: number[] = []) =>
   new ProfitshareClient(creds, { fetchImpl, now: () => DATE, minIntervalMs: 0, sleep: async (ms) => void sleeps.push(ms) });
 
 describe("Profitshare client", () => {
+  beforeEach(() => ProfitshareClient.resetThrottle());
+
+  it("shares one throttle across clients and reserves the slot before waiting", async () => {
+    const sleeps: number[] = [];
+    const ok = () => mockFetch([{ status: 200, body: JSON.stringify({ result: [] }) }]).impl;
+    const mk = (f: typeof fetch) => new ProfitshareClient(creds, { fetchImpl: f, now: () => DATE, minIntervalMs: 1000, sleep: async (ms) => void sleeps.push(ms) });
+    await Promise.all([mk(ok()).advertisers(), mk(ok()).advertisers(), mk(ok()).advertisers()]);
+    // First call goes at once; the next two wait about 1 s and 2 s (not both 1 s).
+    expect(sleeps).toHaveLength(2);
+    expect(sleeps[0]).toBeGreaterThan(900);
+    expect(sleeps[1]).toBeGreaterThan(1900);
+    ProfitshareClient.resetThrottle();
+  });
+
   it("signs METHOD + route + '/?' + query + '/' + user + date with HMAC-SHA1 (documented PHP sample)", async () => {
     const { impl, calls } = mockFetch([{ status: 200, body: JSON.stringify(fixture.pages[0]) }]);
     await client(impl).productsPage("57323", 1);
@@ -50,6 +65,14 @@ describe("Profitshare client", () => {
     expect(h["X-PS-Accept"]).toBe("json");
     expect(h["X-PS-Auth"]).toBe(expected);
     expect(signature("get", "/affiliate-products", "page=1&filters[advertiser]=57323", creds.user, date, creds.key)).toBe(expected);
+  });
+
+  it("signs requests without a query as METHOD + route + '/' + user + date (live API, 2026-12-11)", async () => {
+    const { impl, calls } = mockFetch([{ status: 200, body: JSON.stringify({ result: [] }) }]);
+    await client(impl).advertisers();
+    const date = "Tue, 17 Jul 2012 14:52:54 GMT";
+    const expected = crypto.createHmac("sha1", creds.key).update(`GETaffiliate-advertisers/${creds.user}${date}`).digest("hex");
+    expect((calls[0]!.init.headers as Record<string, string>)["X-PS-Auth"]).toBe(expected);
   });
 
   it("keeps brackets and commas in the query string", () => {
@@ -78,10 +101,18 @@ describe("Profitshare client", () => {
   });
 
   it("parses advertisers with their affiliate status", async () => {
-    const body = { result: [{ id: "100", name: "Shop 1", url: "http://www.xxxx.ro", category: "Fashion", affiliate_statuses: { active: "yes", approved: "no" } }] };
+    // Live shape (2026-12-11): no affiliate_statuses; catalog date and commissions instead.
+    const body = {
+      result: [
+        { id: "100", name: "Shop 1", url: "https://www.shop1.example.ro", category: "Fashion", advertiser_identifier: "abc",
+          affiliate_identifier: "xyz", last_update_products: "2026-12-10 06:00:56", commissions: [{ type: "CPS", value: "8.00%" }] },
+        { id: "101", name: "Service", category: "Servicii", commissions: [] },
+      ],
+    };
     const { impl } = mockFetch([{ status: 200, body: JSON.stringify(body) }]);
     expect(await client(impl).advertisers()).toEqual([
-      { id: "100", name: "Shop 1", url: "http://www.xxxx.ro", category: "Fashion", logo: null, active: true, approved: false },
+      { id: "100", name: "Shop 1", url: "https://www.shop1.example.ro", category: "Fashion", logo: null, lastUpdateProducts: "2026-12-10 06:00:56", commission: "CPS 8.00%" },
+      { id: "101", name: "Service", url: null, category: "Servicii", logo: null, lastUpdateProducts: null, commission: null },
     ]);
   });
 
@@ -124,6 +155,9 @@ describe("Profitshare API source", () => {
   it("tells tracking links apart and derives stable ids", () => {
     expect(isTrackingLink("https://l.profitshare.ro/l/abc")).toBe(true);
     expect(isTrackingLink("https://profitshare.ro.evil.ro/l/abc")).toBe(false);
+    expect(isTrackingLink("javascript://app.profitshare.ro/%0aalert(1)")).toBe(false);
+    expect(toHttps("http://app.profitshare.ro/lps/a/")).toBe("https://app.profitshare.ro/lps/a/");
+    expect(toHttps("//app.profitshare.ro/lps/a/")).toBe("https://app.profitshare.ro/lps/a/");
     expect(externalIdFromUrl("https://Shop.ro/p1/#x")).toBe(externalIdFromUrl("http://shop.ro/p1"));
     expect(externalIdFromUrl("https://shop.ro/p?b=2&utm_source=ps&a=1")).toBe(externalIdFromUrl("https://shop.ro/p?a=1&b=2"));
     expect(externalIdFromUrl("https://shop.ro/p?id=1")).not.toBe(externalIdFromUrl("https://shop.ro/p?id=2"));
@@ -165,7 +199,6 @@ describe("Profitshare API source", () => {
       id: externalIdFromUrl(p1),
       title: "Laptop Lenovo IdeaPad Slim 3 15IRH8 16GB 512GB SSD",
       brand: "Lenovo",
-      mpn: "83EM00ABRM",
       category: ["Laptopuri"],
       price: "2999",
       url: p1,
@@ -211,5 +244,64 @@ describe("Profitshare API source", () => {
     // A small catalog without total_pages, and an empty catalog, are fine.
     expect(await run([page({ totalPages: NaN, products: full.slice(0, 3) })])).toHaveLength(3);
     expect(await run([page({ totalPages: 0 })])).toHaveLength(0);
+  });
+
+  it("live shape: keeps the API's affiliate_link (scheme added), free_shipping = 1 means 0 lei, no link creation", async () => {
+    const shop = "https://shop.example.ro/produs-1/";
+    const live = {
+      last_update: "2026-12-10 06:00:56",
+      link: shop,
+      affiliate_link: "//app.profitshare.ro/lps/abc/XyZ/?redirect=https%3A%2F%2Fshop.example.ro%2Fprodus-1%2F",
+      name: "Produs 1",
+      description: "",
+      image: "http://static.profitshare.ro/x/1.jpg",
+      image_original: "http://static.profitshare.ro/x/1o.jpg",
+      price_vat: 82.5,
+      price: 68.18,
+      price_discounted: "",
+      advertiser_id: 1,
+      advertiser_name: "shop.example.ro",
+      category_name: "Produse Naturiste",
+      brand_name: "BRAND",
+      part_number: "SWP2",
+      free_shipping: 1,
+    };
+    const created: string[][] = [];
+    const c = {
+      productsPage: async () => ({ currentPage: 1, totalPages: 1, recordsPerPage: 20, products: [live, { ...live, link: `${shop}x`, free_shipping: 0 }] }),
+      createLinks: async (u: string[]) => (created.push(u), new Map<string, string>()),
+    };
+    const stats = emptyApiStats();
+    const out = [];
+    for await (const ev of readProfitshareApi(c, "1", {}, { stats })) out.push(ev);
+    expect(created).toHaveLength(0);
+    expect(stats).toMatchObject({ linksGiven: 2, linksMissing: 0 });
+    const o = "offer" in out[0]! ? out[0].offer : null;
+    expect(o).toMatchObject({
+      id: externalIdFromUrl(shop),
+      url: shop,
+      affiliateUrl: "https://app.profitshare.ro/lps/abc/XyZ/?redirect=https%3A%2F%2Fshop.example.ro%2Fprodus-1%2F",
+      price: "82.5",
+      shippingCost: "0",
+      brand: "BRAND",
+    });
+    // part_number is the shop's code, not an MPN (opt in with field_map).
+    expect(o?.mpn).toBeUndefined();
+    const o2 = "offer" in out[1]! ? out[1].offer : null;
+    expect(o2?.shippingCost).toBeUndefined();
+  });
+
+  it("keeps one offer per shop link and counts the skipped duplicates", async () => {
+    const row = (part: string, link = "https://s.example.ro/p1") => ({ name: "P", link, affiliate_link: "//app.profitshare.ro/lps/a/b/", price_vat: 1, part_number: part });
+    const c = {
+      productsPage: async () => ({ currentPage: 1, totalPages: 1, recordsPerPage: 20, products: [row("1"), row("2"), row("3", "https://s.example.ro/p2")] }),
+      createLinks: async () => new Map<string, string>(),
+    };
+    const stats = emptyApiStats();
+    const out = [];
+    for await (const ev of readProfitshareApi(c, "1", { field_map: { mpn: "part_number" } }, { stats })) out.push(ev);
+    expect(out).toHaveLength(2);
+    expect(stats.duplicateLinks).toBe(1);
+    expect("offer" in out[0]! ? out[0].offer.mpn : null).toBe("1");
   });
 });

@@ -21,6 +21,8 @@ export interface ClientOptions {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   now?: () => Date;
+  /** The string that is signed (default: the documented PHP form, see signatureString). */
+  signString?: (method: string, route: string, query: string, user: string, date: string) => string;
 }
 
 /** setTimeout that ends early (rejecting) when the signal aborts, so a shutdown does not wait out a 429 pause. */
@@ -45,8 +47,10 @@ export interface Advertiser {
   url: string | null;
   category: string | null;
   logo: string | null;
-  active: boolean;
-  approved: boolean;
+  /** Last product refresh at Profitshare ("2026-12-10 06:00:56"); null for advertisers without a product catalog. */
+  lastUpdateProducts: string | null;
+  /** Commission summary, e.g. "CPS 8.00%". */
+  commission: string | null;
 }
 
 export interface ProductsPage {
@@ -82,9 +86,24 @@ export function psDate(d: Date): string {
   return d.toUTCString();
 }
 
-export function signature(method: string, route: string, query: string, user: string, date: string, key: string): string {
-  const s = `${method.toUpperCase()}${route.replace(/^\/+/, "")}/?${query}/${user}${date}`;
-  return crypto.createHmac("sha1", key).update(s, "utf8").digest("hex");
+export function signatureString(method: string, route: string, query: string, user: string, date: string): string {
+  // Verified against the live API on 2026-12-11 (tools/profitshare-probe.ts --sign-test): with a query the PHP
+  // sample's form "route/?query/" is accepted; without one the server expects "route/" (the JavaScript sample), and
+  // "route/?/" is rejected with InvalidSignature.
+  const r = route.replace(/^\/+/, "");
+  return `${method.toUpperCase()}${r}${query ? `/?${query}` : ""}/${user}${date}`;
+}
+
+export function signature(
+  method: string,
+  route: string,
+  query: string,
+  user: string,
+  date: string,
+  key: string,
+  signString: (method: string, route: string, query: string, user: string, date: string) => string = signatureString,
+): string {
+  return crypto.createHmac("sha1", key).update(signString(method, route, query, user, date), "utf8").digest("hex");
 }
 
 /** "page=2&filters[advertiser]=45": keys and values as typed (digits, ids), no percent-encoding of brackets. */
@@ -113,7 +132,6 @@ export function apiErrorCode(body: string): string | null {
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" ? v : typeof v === "number" ? String(v) : null);
-const yes = (v: unknown) => v === true || v === 1 || (typeof v === "string" && /^(yes|1|true|active)$/i.test(v));
 
 export class ProfitshareClient {
   private readonly baseUrl: string;
@@ -123,7 +141,14 @@ export class ProfitshareClient {
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
   private readonly now: () => Date;
-  private nextAt = 0;
+  private readonly signString: NonNullable<ClientOptions["signString"]>;
+  /** Throttle shared by every client of the process (the limits are per account, not per client). */
+  private static nextAt = 0;
+
+  /** Tests only: forget the shared throttle state. */
+  static resetThrottle(): void {
+    ProfitshareClient.nextAt = 0;
+  }
   /** Requests sent (tests, run notes). */
   requests = 0;
 
@@ -139,6 +164,7 @@ export class ProfitshareClient {
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.sleep = opts.sleep ?? abortableSleep;
     this.now = opts.now ?? (() => new Date());
+    this.signString = opts.signString ?? signatureString;
   }
 
   /** Signed request; returns the `result` member of the JSON body. */
@@ -146,15 +172,16 @@ export class ProfitshareClient {
     const r = route.replace(/^\/+|\/+$/g, "");
     for (let attempt = 0; ; attempt++) {
       if (signal?.aborted) throw new Error("aborted");
-      const wait = this.nextAt - Date.now();
-      if (wait > 0) await this.sleep(wait, signal);
-      this.nextAt = Date.now() + this.minIntervalMs;
+      // Reserve the slot before waiting, so concurrent callers queue up instead of firing together.
+      const at = Math.max(ProfitshareClient.nextAt, Date.now());
+      ProfitshareClient.nextAt = at + this.minIntervalMs;
+      if (at > Date.now()) await this.sleep(at - Date.now(), signal);
       const date = psDate(this.now());
       const headers: Record<string, string> = {
         Date: date,
         "X-PS-Client": this.creds.user,
         "X-PS-Accept": "json",
-        "X-PS-Auth": signature(method, r, query, this.creds.user, date, this.creds.key),
+        "X-PS-Auth": signature(method, r, query, this.creds.user, date, this.creds.key, this.signString),
         Accept: "application/json",
         "User-Agent": "PretzuriFeedWorker/0.1",
       };
@@ -212,15 +239,17 @@ export class ProfitshareClient {
     for (const a of list as Record<string, unknown>[]) {
       const id = str(a?.id);
       if (!id) continue;
-      const st = (a.affiliate_statuses ?? {}) as Record<string, unknown>;
+      // The live listing (2026-12-11) has no affiliate_statuses (documented, but absent): whether the account may use
+      // an advertiser's products shows only when affiliate-products answers for it.
+      const com = Array.isArray(a.commissions) ? (a.commissions as Record<string, unknown>[]) : [];
       out.push({
         id,
         name: str(a.name) ?? id,
         url: str(a.url),
         category: str(a.category),
         logo: str(a.logo),
-        active: yes(st.active),
-        approved: yes(st.approved),
+        lastUpdateProducts: str(a.last_update_products),
+        commission: com.map((c) => `${str(c.type) ?? ""} ${str(c.value) ?? ""}`.trim()).filter(Boolean).join(", ") || null,
       });
     }
     return out;

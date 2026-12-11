@@ -31,9 +31,18 @@ export function apiAdvertiserId(url: string): string | null {
   return id && /^\d{1,12}$/.test(id) ? id : null;
 }
 
+/** "//host/x" and "http://host/x" -> "https://host/x" (Profitshare serves its links over https); else unchanged. */
+export function toHttps(v: string | undefined): string | null {
+  if (!v) return null;
+  if (v.startsWith("//")) return `https:${v}`;
+  return v.replace(/^http:\/\//i, "https://");
+}
+
 export function isTrackingLink(link: string): boolean {
   try {
-    const h = new URL(link).hostname.toLowerCase();
+    const u = new URL(link);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    const h = u.hostname.toLowerCase();
     return h === "profitshare.ro" || h.endsWith(".profitshare.ro");
   } catch {
     return false;
@@ -84,7 +93,10 @@ export const apiFieldMap: Adapter["fieldMap"] = {
   description: ["description", "product_description"],
   gtin: ["ean", "gtin", "product_ean", "barcode"],
   brand: ["brand_name", "brand", "manufacturer"],
-  mpn: ["part_number", "part_no", "manufacturer_code", "mpn", "model"],
+  // Live data (2026-12-11): part_number is the shop's own product code (unique per row, e.g. "356641", "SWP2"), not
+  // the manufacturer's: using it as MPN could match products of different shops wrongly. Opt in per source with
+  // options.field_map {"mpn": "part_number"} where a shop sends real manufacturer codes.
+  mpn: ["manufacturer_code", "mpn", "model"],
   category: ["category_name", "category"],
   price: ["price_vat", "product_price_vat"],
   // price_discounted is not documented (string in the Go client, with or without VAT unknown): not used as a
@@ -96,6 +108,7 @@ export const apiFieldMap: Adapter["fieldMap"] = {
   shippingCost: ["shipping_cost"],
   shippingDays: ["shipping_days", "delivery_time"],
   url: ["ps_shop_url"],
+  // shipping_cost "0" is set from free_shipping = 1 before mapping.
   affiliateUrl: ["ps_affiliate_url"],
   imageUrl: ["image_original", "image", "image_url"],
 };
@@ -116,6 +129,10 @@ export interface ApiReadOptions {
 
 export interface ApiReadStats {
   pages: number;
+  /** Rows skipped because an earlier row had the same shop link (shop duplicates / variants on one page). */
+  duplicateLinks: number;
+  /** Tracking links sent by the API with the product (affiliate_link). */
+  linksGiven: number;
   linksReused: number;
   linksCreated: number;
   linksMissing: number;
@@ -123,7 +140,7 @@ export interface ApiReadStats {
 }
 
 export function emptyApiStats(): ApiReadStats {
-  return { pages: 0, linksReused: 0, linksCreated: 0, linksMissing: 0, linkError: null };
+  return { pages: 0, duplicateLinks: 0, linksGiven: 0, linksReused: 0, linksCreated: 0, linksMissing: 0, linkError: null };
 }
 
 /** Streams the products of one advertiser as RowEvents (same contract as readOffers for files). */
@@ -141,6 +158,8 @@ export async function* readProfitshareApi(
   let createLinks = o.createLinks ?? true;
   let row = 0;
   let total = 1;
+  // One offer per shop page: later rows with the same link are the shop's duplicates or variants sold on that page.
+  const seenLinks = new Set<string>();
   for (let page = 1; page <= total; page++) {
     if (page > maxPages) throw new Error(`Profitshare advertiser ${advertiserId}: more than ${maxPages} pages`);
     const res = await client.productsPage(advertiserId, page, o.signal);
@@ -155,7 +174,17 @@ export async function* readProfitshareApi(
     if (page <= total && !res.products.length) {
       throw new Error(`Profitshare advertiser ${advertiserId}: page ${page} of ${total} is empty`);
     }
-    const recs = res.products.map(flattenProduct);
+    const recs: FlatRecord[] = [];
+    for (const p of res.products) {
+      const r = flattenProduct(p);
+      const l = r.fields.link ? externalIdFromUrl(r.fields.link) : null;
+      if (l && seenLinks.has(l)) {
+        stats.duplicateLinks++;
+        continue;
+      }
+      if (l) seenLinks.add(l);
+      recs.push(r);
+    }
 
     // Shop URL and tracking link of each product.
     const shopUrl = (r: FlatRecord) => r.fields.link ?? r.fields.url ?? r.fields.product_url ?? "";
@@ -163,6 +192,18 @@ export async function* readProfitshareApi(
     for (const r of recs) {
       const link = shopUrl(r);
       if (!link) continue;
+      // free_shipping = 1: delivery is free (0 lei); 0 says nothing about the cost.
+      if (r.fields.free_shipping === "1" && !r.fields.shipping_cost) r.fields.shipping_cost = "0";
+      // The live API sends a ready tracking link per product (affiliate_link, protocol-relative "//app.profitshare.ro/
+      // lps/..."): kept unchanged (terms art. 4.12), only the scheme is added.
+      const given = toHttps(r.fields.affiliate_link);
+      if (given && isTrackingLink(given)) {
+        r.fields.ps_shop_url = link;
+        r.fields.ps_affiliate_url = given;
+        r.fields.ps_external_id = externalIdFromUrl(link);
+        stats.linksGiven++;
+        continue;
+      }
       if (isTrackingLink(link)) {
         r.fields.ps_affiliate_url = link;
         // The shop URL is unknown: the tracking link doubles as the product URL.

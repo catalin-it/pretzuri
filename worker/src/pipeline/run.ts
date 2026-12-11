@@ -187,7 +187,7 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
       if (skippedInactive) notes.push(`${skippedInactive} inactive rows skipped`);
       if (brands.created) notes.push(`${brands.created} new brands`);
       if (psAdvertiser) {
-        notes.push(`api: ${apiStats.pages} pages, links ${apiStats.linksReused} reused / ${apiStats.linksCreated} created / ${apiStats.linksMissing} missing`);
+        notes.push(`api: ${apiStats.pages} pages, ${apiStats.duplicateLinks} rows with an already seen shop link skipped, links ${apiStats.linksGiven} from the API / ${apiStats.linksReused} reused / ${apiStats.linksCreated} created / ${apiStats.linksMissing} missing`);
         if (apiStats.linkError) notes.push(`tracking links not created: ${apiStats.linkError}`);
       }
 
