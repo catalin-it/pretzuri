@@ -59,6 +59,8 @@ unset PW SRK
 # Affiliate API credentials (set-profitshare-secret.sh); an empty file when not set yet.
 [ -f profitshare.secret.env ] || : > profitshare.secret.env
 chmod 600 profitshare.secret.env
+[ -f 2performant.secret.env ] || : > 2performant.secret.env
+chmod 600 2performant.secret.env
 
 docker compose -p '$PROJECT' --env-file worker.env up -d --force-recreate
 sleep 5
