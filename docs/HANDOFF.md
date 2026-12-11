@@ -174,17 +174,19 @@ Refreshed 2026-12-08 (0.39.0):
   already exist. Founder chose (A) on 2026-12-09: "Catalog demonstrativ" notice (0.46.0); set `NEXT_PUBLIC_DEMO_CATALOG=false` in
   web-<env>.env and redeploy web once real shop feeds are imported. "Despre noi" (`/despre-noi`, no personal data) is on DEV since 0.44.0; the founder reviews the text before PROD. The "real products without affiliate
   feeds" request was cancelled by the founder.
-- Profitshare (2026-12-11): website pretzuri.ro validated with the file above, contract approved. Worker API source
-  done (0.47.0, `docs/FEED-FORMAT.md` "Profitshare affiliate API", DECISIONS "Profitshare API"). **Blocked on the
-  founder:** `profitshare.secret.env` on DEV is still empty (0 bytes); the founder must run
-  `bash infra/nas/set-profitshare-secret.sh dev` in Git Bash and see "stored: 2 of 2", then `deploy-worker.sh dev`
-  (env_file is read when the container is created). Next: `docker exec pretzuri-dev-worker-worker-1 node
-  dist/tools/profitshare-probe.js` (shapes only), fix the field map, replace the fixture with an anonymized real page,
-  then per approved advertiser: merchant (`has_affiliate=true, affiliate_network='profitshare'`) + feed source
-  (`type='profitshare'`, url `https://api.profitshare.ro/affiliate-products/?filters[advertiser]=<id>`), import,
-  category mappings, matching report per shop/category. The founder must apply to advertisers in their account; the API
-  lists only those that accepted the account. The API key was visible in a screenshot (cannot be regenerated); never print it.
-  Legal: LEGAL-QUESTIONS #21 (/go redirect vs art. 4.12, naming Profitshare in the privacy page, images, Atom feed).
+- Profitshare (2026-12-11): site validated, contract approved, API credentials stored on DEV. Live format, signing
+  and limits: `docs/FEED-FORMAT.md` "Profitshare affiliate API"; DECISIONS "Profitshare API", "One offer per shop and
+  product", "First Profitshare category mapping". On DEV: 12 shops (feed sources `type='profitshare'`, url
+  `https://api.profitshare.ro/affiliate-products/?filters[advertiser]=<id>`, schedule 720 min), 8 034 offers, all with
+  affiliate links, 6 701 products categorized, 24 generic shop paths unmapped. 21 more advertisers have a catalog
+  (`docker exec pretzuri-dev-worker-worker-1 node dist/tools/profitshare-probe.js --scan`); the big ones (FashionDays
+  ~100k) wait for a decision on NAS disk / image cache. Legal: LEGAL-QUESTIONS #21 (incl. per-shop channel terms).
+  The API key was visible in a screenshot (cannot be regenerated); never print it.
+- 2Performant (2026-12-11): the founder has an account on businessleague.2performant.com (traffic source "Price
+  Comparison Services", pretzuri.ro) and is applying to merchants (evomag.ro gave a quicklink). Feed URLs go into
+  /admin/merchants by the founder (never through chat); then check the real columns against
+  `worker/src/adapters/twoperformant.ts` and import. Quicklink format:
+  `https://event.2performant.com/events/click?ad_type=quicklink&aff_code=<code>&unique=<id>&redirect_to=<url>`.
 - PROD plan for real offers (NOT applied; each step only on the founder's explicit go): (1) release 0.47.0 per
   COMPLIANCE §4 (backup, db-migrate prod, deploy-supabase prod up, deploy-worker prod, deploy-web prod); (2) founder
   runs `set-profitshare-secret.sh prod`, then `deploy-worker.sh prod --yes`; (3) create the Profitshare merchants +
