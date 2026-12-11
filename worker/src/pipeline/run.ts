@@ -1,4 +1,4 @@
-import { getAdapter, readOffers } from "../adapters/index.js";
+import { getAdapter, readOffers, type RowEvent } from "../adapters/index.js";
 import type { SourceOptions } from "../adapters/types.js";
 import type { Config } from "../config.js";
 import type { Db } from "../db/pool.js";
@@ -7,6 +7,8 @@ import { download } from "../download/download.js";
 import { errMessage, log } from "../log.js";
 import { Matcher } from "../matching/matcher.js";
 import { normalizeOffer } from "../normalize/offer.js";
+import { apiAdvertiserId, emptyApiStats, readProfitshareApi } from "../profitshare/api-source.js";
+import { ProfitshareClient } from "../profitshare/client.js";
 import { BrandResolver, CategoryResolver } from "../normalize/resolvers.js";
 import { emptyCounters, ErrorLog, sampleRss, type RunCounters } from "./report.js";
 import { BATCH_SIZE, writeBatch, type PreparedRow } from "./upsert.js";
@@ -68,15 +70,19 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
 
   try {
     const adapter = getAdapter(source.type);
-    const dl = await download(source.url, {
-      etag: source.etag,
-      lastModified: source.last_modified,
-      maxBytes: settings.feedMaxBytes,
-      timeoutMs: config.downloadTimeoutMs,
-      allowFixtures: config.allowFixtures,
-      fixturesDir: config.fixturesDir,
-      allowPrivateHosts: config.allowPrivateHosts,
-    });
+    const psAdvertiser = source.type === "profitshare" ? apiAdvertiserId(source.url) : null;
+    const apiStats = emptyApiStats();
+    const dl = psAdvertiser
+      ? ({ notModified: false, body: null, etag: null, lastModified: null } as const)
+      : await download(source.url, {
+          etag: source.etag,
+          lastModified: source.last_modified,
+          maxBytes: settings.feedMaxBytes,
+          timeoutMs: config.downloadTimeoutMs,
+          allowFixtures: config.allowFixtures,
+          fixturesDir: config.fixturesDir,
+          allowPrivateHosts: config.allowPrivateHosts,
+        });
     if (dl.notModified) {
       status = "not_modified";
       // Unchanged feed: its offers are still current, so keep them from being expired by expire_stale_offers().
@@ -95,6 +101,29 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
       let skippedInactive = 0;
       let batch: PreparedRow[] = [];
       const ctx = { merchantId: source.merchant_id, feedSourceId, runStartedAt: startedAt };
+      let events: AsyncIterable<RowEvent>;
+      if (psAdvertiser) {
+        if (!config.profitshare) throw new Error("Profitshare API credentials are not set in the worker env");
+        // Tracking links already stored for this source: created once per shop URL, reused on every run.
+        const known = new Map<string, string>();
+        const kl = await db.query<{ url: string; affiliate_url: string }>(
+          "select url, affiliate_url from public.offers where feed_source_id = $1 and affiliate_url is not null",
+          [feedSourceId],
+        );
+        for (const r of kl.rows) known.set(r.url, r.affiliate_url);
+        const opts = source.options ?? {};
+        events = readProfitshareApi(new ProfitshareClient(config.profitshare, { timeoutMs: config.downloadTimeoutMs }), psAdvertiser, opts, {
+          knownLinks: known,
+          createLinks: opts.create_links !== false,
+          linkBatch: opts.link_batch,
+          signal,
+          stats: apiStats,
+        });
+      } else if (dl.body) {
+        events = readOffers(adapter, dl.body, source.options ?? {});
+      } else {
+        throw new Error("download returned no body");
+      }
       const flush = async () => {
         const b = batch;
         batch = [];
@@ -114,7 +143,7 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
         sampleRss(counters);
       };
 
-      for await (const ev of readOffers(adapter, dl.body, source.options ?? {})) {
+      for await (const ev of events) {
         if (signal?.aborted) throw new Error("aborted (worker shutting down)");
         counters.rows_read++;
         if ("error" in ev) {
@@ -157,6 +186,10 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
       counters.categories_unmapped = cats.unmappedPaths.size;
       if (skippedInactive) notes.push(`${skippedInactive} inactive rows skipped`);
       if (brands.created) notes.push(`${brands.created} new brands`);
+      if (psAdvertiser) {
+        notes.push(`api: ${apiStats.pages} pages, links ${apiStats.linksReused} reused / ${apiStats.linksCreated} created / ${apiStats.linksMissing} missing`);
+        if (apiStats.linkError) notes.push(`tracking links not created: ${apiStats.linkError}`);
+      }
 
       // Expire offers of this source not seen in this run, unless the feed shrank suspiciously or is mostly invalid.
       const prev = source.last_row_count;

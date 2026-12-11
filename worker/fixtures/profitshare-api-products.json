@@ -1,0 +1,80 @@
+{
+  "_note": "Anonymized Profitshare affiliate-products pages in the documented shape (apidoc + go-profitshare fields). Shop and advertiser are fictitious.",
+  "pages": [
+    {
+      "result": {
+        "current_page": 1,
+        "total_pages": 2,
+        "records_per_page": 20,
+        "products": [
+          {
+            "advertiser_id": 41,
+            "advertiser_name": "magazin-test.ro",
+            "brand_name": "Lenovo",
+            "category_name": "Laptopuri",
+            "description": "Laptop Lenovo IdeaPad Slim 3 15IRH8, Intel Core i5-13420H, 16GB, 512GB SSD",
+            "free_shipping": 1,
+            "image": "https://static.profitshare.ro/thumbs/test/p1.jpg",
+            "image_original": "https://magazin-test.example.ro/img/p1.jpg",
+            "last_update": "2026-12-10 08:00:00",
+            "link": "https://magazin-test.example.ro/laptop-lenovo-ideapad-slim-3-p1.html",
+            "name": "Laptop Lenovo IdeaPad Slim 3 15IRH8 16GB 512GB SSD",
+            "part_number": "83EM00ABRM",
+            "price": 2520.17,
+            "price_discounted": "",
+            "price_vat": 2999.0
+          },
+          {
+            "advertiser_id": 41,
+            "advertiser_name": "magazin-test.ro",
+            "brand_name": "Samsung",
+            "category_name": "Telefoane mobile",
+            "description": "Telefon mobil Samsung Galaxy A55 5G, 128GB, 8GB RAM",
+            "free_shipping": 0,
+            "image": "https://static.profitshare.ro/thumbs/test/p2.jpg",
+            "image_original": "https://magazin-test.example.ro/img/p2.jpg",
+            "last_update": "2026-12-10 08:00:00",
+            "link": "https://magazin-test.example.ro/samsung-galaxy-a55-p2.html",
+            "name": "Samsung Galaxy A55 5G 128GB Awesome Navy",
+            "part_number": "SM-A556BZKAEUE",
+            "price": 1511.76,
+            "price_discounted": "",
+            "price_vat": 1799.0
+          }
+        ]
+      }
+    },
+    {
+      "result": {
+        "current_page": 2,
+        "total_pages": 2,
+        "records_per_page": 20,
+        "products": [
+          {
+            "advertiser_id": 41,
+            "advertiser_name": "magazin-test.ro",
+            "brand_name": "Philips",
+            "category_name": "Electrocasnice > Espressoare",
+            "description": "Espressor automat Philips Seria 2200",
+            "free_shipping": 1,
+            "image": "https://static.profitshare.ro/thumbs/test/p3.jpg",
+            "image_original": "",
+            "last_update": "2026-12-10 08:00:00",
+            "link": "https://l.profitshare.ro/l/abc123",
+            "name": "Espressor automat Philips Seria 2200 EP2220/10",
+            "part_number": "EP2220/10",
+            "price": 1176.47,
+            "price_discounted": "",
+            "price_vat": 1399.0
+          },
+          {
+            "advertiser_id": 41,
+            "advertiser_name": "magazin-test.ro",
+            "name": "Produs fara link",
+            "price_vat": 10
+          }
+        ]
+      }
+    }
+  ]
+}

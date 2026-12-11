@@ -38,6 +38,10 @@ export interface SourceOptions {
   item_tag?: string;
   /** Override of the adapter's default map, e.g. {"price": "pret_cu_tva"} or {"category": ["cat1","cat2"]}. */
   field_map?: Partial<Record<RawField, string | string[]>>;
+  /** Profitshare API sources: create missing tracking links with POST affiliate-links (default true). */
+  create_links?: boolean;
+  /** Profitshare API sources: URLs per affiliate-links call (1-100, default 50). */
+  link_batch?: number;
 }
 
 /** One parsed record before mapping: normalized keys -> trimmed text, plus <spec name=".."> pairs (XML). */
