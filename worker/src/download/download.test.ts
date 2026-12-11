@@ -93,6 +93,22 @@ describe("HTTP download", () => {
     if (r.notModified) throw new Error("unexpected");
     expect(await text(r.body)).toBe(BODY);
   });
+  it("does not pile up timeout listeners on reused keep-alive sockets", async () => {
+    const warnings: string[] = [];
+    const onWarning = (w: Error) => warnings.push(w.name);
+    process.on("warning", onWarning);
+    try {
+      for (let i = 0; i < 15; i++) {
+        const r = await download(`${base}/plain`, opts());
+        if (r.notModified) throw new Error("unexpected");
+        await text(r.body);
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    } finally {
+      process.off("warning", onWarning);
+    }
+    expect(warnings).not.toContain("MaxListenersExceededWarning");
+  });
   it("enforces the size limit", async () => {
     const r = await download(`${base}/big`, opts());
     if (r.notModified) throw new Error("unexpected");

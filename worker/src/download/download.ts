@@ -172,8 +172,13 @@ function request(u: URL, opts: DownloadOptions): Promise<http.IncomingMessage> {
         timeout: opts.timeoutMs,
       },
       (res) => {
-        // Idle timeout while streaming the body.
-        res.socket.setTimeout(opts.timeoutMs, () => res.destroy(new Error("download idle timeout")));
+        // Idle timeout while streaming the body. Keep-alive sockets are reused, so the listener is removed when
+        // the response closes (otherwise every request leaves one behind: MaxListenersExceededWarning, a leak).
+        // Only the listener: by then the socket may already serve the next request, whose timer must stay.
+        const socket = res.socket;
+        const onIdle = () => res.destroy(new Error("download idle timeout"));
+        socket.setTimeout(opts.timeoutMs, onIdle);
+        res.once("close", () => socket.removeListener("timeout", onIdle));
         resolve(res);
       },
     );

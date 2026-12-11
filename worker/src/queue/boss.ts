@@ -33,7 +33,7 @@ export async function startBoss(connectionString: string): Promise<PgBoss> {
     deleteAfterSeconds: 7 * 24 * 3600,
   });
   await boss.createQueue(IMAGE_QUEUE, {
-    policy: "singleton", // never two image jobs at once; extra sends while one runs/waits are dropped
+    policy: "singleton", // never two image jobs active at once; index.ts keeps at most one waiting
     expireInSeconds: 3600,
     retryLimit: 0,
     retentionSeconds: 24 * 3600,

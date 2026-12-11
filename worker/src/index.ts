@@ -15,10 +15,20 @@ async function main(): Promise<void> {
   const abort = new AbortController();
   log.info("worker started", { env: config.env, fixtures: config.allowFixtures, profitshareApi: config.profitshare !== null, twoPerformantApi: config.twoPerformant !== null });
 
-  let feedBusy = false;
-  const queueImages = () => boss.send(IMAGE_QUEUE, {}).catch((e: unknown) => log.warn("could not queue image job", { error: errMessage(e) }));
+  // At most one image job waiting: the queue's singleton policy only blocks a second *active* job.
+  const queueImages = async () => {
+    try {
+      const { rowCount } = await db.query(
+        "select 1 from pgboss.job where name = $1 and state in ('created', 'retry') limit 1",
+        [IMAGE_QUEUE],
+      );
+      if (!rowCount) await boss.send(IMAGE_QUEUE, {});
+    } catch (e) {
+      log.warn("could not queue image job", { error: errMessage(e) });
+    }
+  };
 
-  // One job at a time (low memory, low CPU on the shared NAS).
+  // One feed at a time (low memory, low CPU on the shared NAS).
   await boss.work<FeedJob>(FEED_QUEUE, { batchSize: 1, localConcurrency: 1, pollingIntervalSeconds: 5 }, async (jobs) => {
     for (const job of jobs) {
       const { requestId, feedSourceId } = job.data;
@@ -26,33 +36,23 @@ async function main(): Promise<void> {
         log.info("skipping job for a closed import request", { requestId });
         continue;
       }
-      feedBusy = true;
       try {
         await runFeed(db, config, feedSourceId, abort.signal);
       } catch (e) {
         log.error("feed run crashed", { feedSourceId, error: errMessage(e) });
       } finally {
-        feedBusy = false;
         await markRequestDone(db, requestId).catch(() => undefined);
       }
-      // Images between imports, in this same slot (still one heavy task at a time): the queued image job skips
-      // while a feed runs, so a long queue of feeds would leave new products without pictures for hours.
-      // One run is bounded (MAX_PAGES), so the next import waits a few minutes at most.
-      if (!abort.signal.aborted) {
-        try {
-          await runImageJob(db, config, abort.signal);
-        } catch (e) {
-          log.error("image job crashed", { error: errMessage(e) });
-        }
-      }
+      void queueImages();
     }
   });
 
-  // Image cache: low priority, never while a feed is importing (CPU/RAM on the shared NAS).
+  // Image cache runs next to the feed slot (one image job at a time, small pool, per-host politeness): running it
+  // between imports stalled a long feed queue for ~10 min per shop, skipping it during imports starved pictures.
+  // A run is bounded (MAX_PAGES); while it still caches pictures the job starts another run at once.
   await boss.work(IMAGE_QUEUE, { batchSize: 1, localConcurrency: 1, pollingIntervalSeconds: 30 }, async () => {
-    if (feedBusy) return;
     try {
-      await runImageJob(db, config, abort.signal);
+      while (!abort.signal.aborted && (await runImageJob(db, config, abort.signal)).cached > 0);
     } catch (e) {
       log.error("image job crashed", { error: errMessage(e) });
     }
