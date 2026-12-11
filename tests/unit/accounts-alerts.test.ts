@@ -385,10 +385,11 @@ describe("scheduled job health email", () => {
     id: 1, jobname: "pretzuri_refresh_price_drops", state: "bad" as const, detail: "failed",
     message: "ERROR: boom\nCONTEXT: x", created_at: "2026-12-09T00:00:00Z", ...o,
   });
-  it("one red job: short name, reason, error text on one line, dashboard link", () => {
+  it("one red job: short name, reason, no raw error text, dashboard link", () => {
     const m = jobHealthMessage([row({})], "https://example.test/");
     expect(m.subject).toBe("Pretzuri: sarcina programată refresh_price_drops are probleme");
-    expect(m.text).toContain("- refresh_price_drops: ultima rulare a eșuat\n  ERROR: boom CONTEXT: x");
+    expect(m.text).toContain("- refresh_price_drops: ultima rulare a eșuat (textul erorii: în panoul de administrare)");
+    expect(m.text).not.toContain("boom");
     expect(m.text).toContain("https://example.test/ro/admin");
   });
   it("several red, late without message, recoveries", () => {

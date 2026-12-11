@@ -442,8 +442,10 @@ export function jobHealthMessage(all: JobHealthPending[], siteUrl: string): { su
   const rows = [...newest.values()].sort((a, b) => a.id - b.id);
   const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   const name = (r: JobHealthPending) => clean(r.jobname.replace(/^pretzuri_/, ""));
+  // The raw pg_cron error text is not mailed: it can carry SQL details or row values (e.g. "Key (x)=(...)") and the
+  // mailbox is outside our control. The admin dashboard shows it to staff.
   const line = (r: JobHealthPending) =>
-    `- ${name(r)}: ${JOB_FLAG_RO[r.detail] ?? clean(r.detail)}${r.message ? `\n  ${clean(r.message).slice(0, 300)}` : ""}`;
+    `- ${name(r)}: ${JOB_FLAG_RO[r.detail] ?? clean(r.detail)}${r.message ? " (textul erorii: în panoul de administrare)" : ""}`;
   const bad = rows.filter((r) => r.state === "bad");
   const ok = rows.filter((r) => r.state === "ok");
   const subject = bad.length
