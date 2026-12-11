@@ -105,6 +105,8 @@ operator form (section 1) is settled.
 5. ⬜ Lawyer review of `/confidentialitate`, `/termeni`, `/cookie-uri`, `/informatii-legale` and LEGAL-QUESTIONS.
 6. ⬜ Affiliate networks: confirm in their terms that a price comparator, `/go/` redirects and a private individual (or the chosen form) are accepted.
 7. ✅ Turn indexing on (`NEXT_PUBLIC_NOINDEX=false`) only after 1–5.
+   **Founder's decision 2026-12-11:** indexing turned on with items 1–5 still open (risk accepted explicitly in
+   the session); items 1–5 stay to do, at the latest before the first affiliate payout.
 8. ✅ After a legal text change: bump `updated` in messages (both languages) and the version/changelog.
 
 ### PROD release 0.10.0 (done 2026-12-08 on the founder's go; keep this runbook as the template for the next release)

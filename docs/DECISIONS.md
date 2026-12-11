@@ -801,3 +801,12 @@ Follow-ups of the 0.39.1 release review (migration 0064).
 - evoMAG uses its "Produse in stoc magazin" feed (8 000 products) instead of the full 93 000 one; Ozone (160 000
   products, about 2.2 h at one call per second) waits until the job expiry or a larger page size allows it.
 - Profitshare advertisers whose API answers an empty catalog (Techstar, Perfect Bijoux) get no PROD source.
+
+## Indexing on PROD (2026-12-11, founder's decision)
+- `NEXT_PUBLIC_NOINDEX=false` on PROD once real affiliate offers were live, although COMPLIANCE §4 items 1–5
+  (operator form, lawyer answers, contact mailbox, Brevo DPA, legal page review) and LEGAL-QUESTIONS #20/#21 are
+  still open: the founder accepted the risk explicitly. Those items stay open and must be closed before the first
+  affiliate payout.
+- 2Performant programs: the agent applied in the founder's name (Claude in Chrome, founder's request) to Romanian
+  shops with a product feed that do not refuse comparators; Adult programs and adult-looking pages skipped; the
+  founder left intimax.ro (Adult). Joining accepts each merchant's own terms.
