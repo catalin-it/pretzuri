@@ -19,11 +19,15 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0074 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.46.0** plus the Profitshare website validation file
-  `public/2b2d473232be6ff16c67c96fbb4c479b.html` (web redeployed 2026-12-11 on the founder's go; keep the file) (released 2026-12-09: migrations 0001-0073, web, edge function, worker; backup `backups/20261209T171634Z`; "Catalog demonstrativ" notice on). Earlier: 0.39.1 (2026-12-08), 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
-  worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
-  only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
-  follows `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.47.0 with real shops** (released 2026-12-11 on the founder's
+  go: backup `backups/20261211T154049Z`, migration 0074, alerts-dispatch, worker, web). Demo merchants deleted,
+  `WORKER_ALLOW_FIXTURES=0`, `NEXT_PUBLIC_DEMO_CATALOG=false` ("Catalog demonstrativ" notice gone). Still
+  `NEXT_PUBLIC_NOINDEX=true` (separate decision). 48 shops (31 Profitshare, 17 2Performant; Dwyn from 2Performant)
+  with 121 category mappings copied from DEV; first imports queued 2026-12-11. Both affiliate secrets set on PROD
+  by the founder. Do not touch PROD without my explicit go in the current session; a release follows
+  `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
+- **DEV data emptied** on 2026-12-11 (founder: save space): real shops deleted; only the 3 demo merchants stay for
+  the E2E specs. Shop config lives on PROD (export: `merchants` + `feed_sources` + `category_mappings` by slug).
 - DNS at Cloudflare, every record "DNS only" for now (switching PROD to Proxied is my task). One Let's
   Encrypt cert in DSM covers all 5 hosts; DSM reverse-proxy rules exist for HTTP and HTTPS
   (`infra/nas/dsm-reverse-proxy.mjs`). The app does HTTP->HTTPS and www->apex in `src/proxy.ts`.
