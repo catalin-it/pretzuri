@@ -35,7 +35,16 @@ async function main(): Promise<void> {
         feedBusy = false;
         await markRequestDone(db, requestId).catch(() => undefined);
       }
-      void queueImages();
+      // Images between imports, in this same slot (still one heavy task at a time): the queued image job skips
+      // while a feed runs, so a long queue of feeds would leave new products without pictures for hours.
+      // One run is bounded (MAX_PAGES), so the next import waits a few minutes at most.
+      if (!abort.signal.aborted) {
+        try {
+          await runImageJob(db, config, abort.signal);
+        } catch (e) {
+          log.error("image job crashed", { error: errMessage(e) });
+        }
+      }
     }
   });
 
