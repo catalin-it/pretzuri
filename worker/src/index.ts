@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   await db.query("select 1");
   const boss = await startBoss(config.databaseUrl);
   const abort = new AbortController();
-  log.info("worker started", { env: config.env, fixtures: config.allowFixtures, profitshareApi: config.profitshare !== null });
+  log.info("worker started", { env: config.env, fixtures: config.allowFixtures, profitshareApi: config.profitshare !== null, twoPerformantApi: config.twoPerformant !== null });
 
   let feedBusy = false;
   const queueImages = () => boss.send(IMAGE_QUEUE, {}).catch((e: unknown) => log.warn("could not queue image job", { error: errMessage(e) }));

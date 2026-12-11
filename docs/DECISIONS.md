@@ -791,3 +791,13 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   /admin/categories: their products are still searchable. Debatable choices: "Paturi" (blankets) -> textile,
   "Boilere" -> instalatii-sanitare, Kärcher's single path -> casa-gradina, "Purificatoare/Dezumidificatoare" ->
   electrocasnice (no subcategory yet), Sole "Cosmetice" -> sanatate-frumusete.
+
+## 2Performant API and one network per shop (2026-12-11, agent; founder's go for PROD)
+- 2Performant programs are read from the affiliate API (see FEED-FORMAT), with quicklinks as affiliate URLs, so the
+  founder only applies to programs in the 2Performant UI; the agent creates the shops and sources.
+- A shop in both networks is imported from one network only (two sources would make two offers for one shop):
+  Dwyn from 2Performant (about 75 000 products against about 9 000 on Profitshare); Vonmag, Case-smart and CITGrup
+  stay on Profitshare (already imported there). Revisit when commissions or coverage differ.
+- evoMAG uses its "Produse in stoc magazin" feed (8 000 products) instead of the full 93 000 one; Ozone (160 000
+  products, about 2.2 h at one call per second) waits until the job expiry or a larger page size allows it.
+- Profitshare advertisers whose API answers an empty catalog (Techstar, Perfect Bijoux) get no PROD source.

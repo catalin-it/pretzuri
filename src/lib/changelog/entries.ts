@@ -14,10 +14,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       en: [
         "Offers from shops in the Profitshare affiliate network can now be imported; their links are marked \"Affiliate link\".",
         "A shop now appears at most once per product, with its cheapest variant.",
+        "Offers from shops in the 2Performant affiliate network can now be imported too, also marked \"Affiliate link\".",
       ],
       ro: [
         "Ofertele magazinelor din rețeaua de afiliere Profitshare pot fi importate acum; linkurile lor sunt marcate „Link afiliat”.",
         "Un magazin apare acum cel mult o dată pe pagina unui produs, cu varianta lui cea mai ieftină.",
+        "Pot fi importate acum și ofertele magazinelor din rețeaua de afiliere 2Performant, marcate tot „Link afiliat”.",
       ],
     },
   },

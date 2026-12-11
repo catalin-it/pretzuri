@@ -137,6 +137,9 @@ Changes on DEV since 0.46.0, to list here as they accumulate:
 - 0.47.0: migration 0074 (purge_cron_history keeps unnamed jobs); alerts-dispatch edge function (job email without the
   raw error text: `deploy-supabase.sh prod up` after db-migrate); worker (Profitshare API source; needs
   `set-profitshare-secret.sh prod` before any Profitshare feed source on PROD). Web: version/changelog only.
+  Also the 2Performant API source (needs `set-2performant-secret.sh prod`; both secrets set by the founder on
+  2026-12-11). With this release: demo merchants removed from PROD, `WORKER_ALLOW_FIXTURES=0`,
+  `NEXT_PUBLIC_DEMO_CATALOG=false`; `NEXT_PUBLIC_NOINDEX` stays true (separate decision).
 
 ### PROD release 0.46.0 (done 2026-12-09 on the founder's go)
 Released from 0.39.1; backup `backups/20261209T171634Z` taken before migrating. Migrations 0064-0073 applied; the

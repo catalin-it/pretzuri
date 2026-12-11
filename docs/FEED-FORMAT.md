@@ -128,3 +128,29 @@ If no tracking link can be had, the offer still imports without an affiliate URL
 `nofollow` link, and the run message says why. Shapes: `docker exec pretzuri-<env>-worker-worker-1 node
 dist/tools/profitshare-probe.js [advertiserId | --scan | --dups <id> | --raw-status | --sign-test]` (hosts only, no
 secrets).
+
+## 2Performant affiliate API (worker, since 0.47.0)
+A `2performant` feed source whose url is `https://api.2performant.com/affiliate/product_feeds/<feedId>/products?program=<programId>`
+is read from the affiliate API instead of a CSV download (no migration; any other url keeps the CSV adapter). The
+worker signs in with the account in `<env>/worker/2performant.secret.env` (written by
+`infra/nas/set-2performant-secret.sh <env>`, base64 values, never logged): `POST users/sign_in.json` with
+`{user:{email,password}}` and the optional `user-key` header; the session headers `access-token`, `client`, `uid`
+go on every call, the access token rotates on each answer, a 401 signs in again. One call per second, at most 20
+products per page (50/100 give HTTP 422), 429 waits 5 minutes. Before reading, the run checks that the feed belongs
+to the program (a wrong `program=` would put another shop's code in the links). A missing page count or an empty
+page inside the range fails the run (no expiry).
+
+| Field | API field |
+|---|---|
+| id | `prid`, else `id` |
+| title / brand / gtin / description | `title` / `brand` / `gtin` / `description` |
+| category | `category` > `subcategory` |
+| price / old price | `price` / `old_price` (JSON numbers rounded to 2 decimals) |
+| active | `active` (false rows are skipped) |
+| url | `url` (rows that repeat a product URL are variants and are skipped) |
+| affiliate URL | quicklink `https://event.2performant.com/events/click?ad_type=quicklink&aff_code=<user.unique_code>&unique=<program.unique_code>&redirect_to=<url>` |
+| image | first of `structured_image_urls` |
+
+Applying to programs is only possible in the 2Performant web UI (by the founder). Probe:
+`docker exec pretzuri-<env>-worker-worker-1 node dist/tools/twoperformant-probe.js [--programs | --apply-list | --shape <feed> [perpage] | --feed <id>]`
+(hosts and counts only).

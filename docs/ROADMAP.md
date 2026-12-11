@@ -38,6 +38,8 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Profitshare on DEV with real data: live format checked, 12 shops imported (~10k offers, all with affiliate links), 105 of 129 shop categories mapped (0.47.0)
 - [x] One offer per shop and product: cheapest variant kept (founder's decision, 0.47.0)
 - [ ] Profitshare: remaining 21 shops with a catalog (FashionDays ~100k, Vegis, CITGrup, Vonmag, ...) after a decision on NAS disk / image cache; manual mapping of the 24 generic shop categories
+- [x] 2Performant affiliate API source (sign-in session, quicklinks, paging checks, feed/program check; `worker/src/twoperformant/`) (0.47.0)
+- [ ] Real shops on PROD (Profitshare + 2Performant), demo catalog removed (0.47.0 release)
 
 ## Phase 3 — Public pages
 - [x] Layout, header search, home (categories, price drops)

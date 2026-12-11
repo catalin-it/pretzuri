@@ -9,6 +9,8 @@ import { Matcher } from "../matching/matcher.js";
 import { normalizeOffer } from "../normalize/offer.js";
 import { apiAdvertiserId, emptyApiStats, readProfitshareApi } from "../profitshare/api-source.js";
 import { ProfitshareClient } from "../profitshare/client.js";
+import { emptyTpStats, readTwoPerformantApi, tpApiSource } from "../twoperformant/api-source.js";
+import { TwoPerformantClient } from "../twoperformant/client.js";
 import { BrandResolver, CategoryResolver } from "../normalize/resolvers.js";
 import { emptyCounters, ErrorLog, sampleRss, type RunCounters } from "./report.js";
 import { BATCH_SIZE, newVariantState, writeBatch, type PreparedRow } from "./upsert.js";
@@ -72,7 +74,9 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
     const adapter = getAdapter(source.type);
     const psAdvertiser = source.type === "profitshare" ? apiAdvertiserId(source.url) : null;
     const apiStats = emptyApiStats();
-    const dl = psAdvertiser
+    const tpSource = source.type === "2performant" ? tpApiSource(source.url) : null;
+    const tpStats = emptyTpStats();
+    const dl = psAdvertiser || tpSource
       ? ({ notModified: false, body: null, etag: null, lastModified: null } as const)
       : await download(source.url, {
           etag: source.etag,
@@ -120,6 +124,16 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
           signal,
           stats: apiStats,
         });
+      } else if (tpSource) {
+        if (!config.twoPerformant) throw new Error("2Performant API credentials are not set in the worker env");
+        const tp = new TwoPerformantClient(config.twoPerformant, { timeoutMs: config.downloadTimeoutMs, signal });
+        await tp.signIn();
+        const programCode = await tp.programCode(tpSource.programId);
+        if (!tp.affCode || !programCode) throw new Error(`2Performant program ${tpSource.programId}: no affiliate or program code (not accepted?)`);
+        // A wrong ?program= would put another program's code in every quicklink (commission to the wrong shop).
+        const feedProgram = await tp.feedProgram(tpSource.feedId, tpSource.programId);
+        if (feedProgram !== tpSource.programId) throw new Error(`2Performant feed ${tpSource.feedId} does not belong to program ${tpSource.programId}`);
+        events = readTwoPerformantApi(tp, tpSource.feedId, { affCode: tp.affCode, programCode }, source.options ?? {}, { stats: tpStats, signal });
       } else if (dl.body) {
         events = readOffers(adapter, dl.body, source.options ?? {});
       } else {
@@ -199,6 +213,7 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
       counters.categories_unmapped = cats.unmappedPaths.size;
       if (skippedInactive) notes.push(`${skippedInactive} inactive rows skipped`);
       if (brands.created) notes.push(`${brands.created} new brands`);
+      if (tpSource) notes.push(`api: ${tpStats.pages} pages, ${tpStats.duplicateLinks} rows with an already seen product URL skipped`);
       if (psAdvertiser) {
         notes.push(`api: ${apiStats.pages} pages, ${apiStats.duplicateLinks} rows with an already seen shop link skipped, links ${apiStats.linksGiven} from the API / ${apiStats.linksReused} reused / ${apiStats.linksCreated} created / ${apiStats.linksMissing} missing`);
         if (apiStats.linkError) notes.push(`tracking links not created: ${apiStats.linkError}`);

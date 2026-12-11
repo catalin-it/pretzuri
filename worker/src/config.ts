@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { credentialsFromEnv, type ProfitshareCredentials } from "./profitshare/client.js";
+import { tpCredentialsFromEnv, type TwoPerformantCredentials } from "./twoperformant/client.js";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -22,6 +23,8 @@ export interface Config {
   storageKey: string | null;
   /** Profitshare affiliate API credentials (profitshare.secret.env); never logged. */
   profitshare: ProfitshareCredentials | null;
+  /** 2Performant affiliate credentials (2performant.secret.env); never logged. */
+  twoPerformant: TwoPerformantCredentials | null;
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -43,5 +46,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     storageUrl: (env.STORAGE_URL ?? "http://storage:5000").replace(/\/$/, ""),
     storageKey: env.STORAGE_SERVICE_KEY || null,
     profitshare: credentialsFromEnv(env),
+    twoPerformant: tpCredentialsFromEnv(env),
   };
 }
