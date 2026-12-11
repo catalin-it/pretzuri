@@ -13,6 +13,8 @@ services:
       - worker.env
       # DATABASE_URL, written on the NAS (mode 600) by deploy-worker.sh from FEED_WORKER_DB_PASSWORD; never committed.
       - worker.secret.env
+      # PROFITSHARE_API_USER / PROFITSHARE_API_KEY, written by infra/nas/set-profitshare-secret.sh (mode 600).
+      - profitshare.secret.env
     stop_grace_period: 30s
     networks: [supabase]
     logging:

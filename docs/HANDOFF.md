@@ -173,4 +173,7 @@ Refreshed 2026-12-08 (0.39.0):
   already exist. Founder chose (A) on 2026-12-09: "Catalog demonstrativ" notice (0.46.0); set `NEXT_PUBLIC_DEMO_CATALOG=false` in
   web-<env>.env and redeploy web once real shop feeds are imported. "Despre noi" (`/despre-noi`, no personal data) is on DEV since 0.44.0; the founder reviews the text before PROD. The "real products without affiliate
   feeds" request was cancelled by the founder.
+- Profitshare: the founder has an affiliate account (2026-12-09). API credentials are entered by the founder with
+  `bash infra/nas/set-profitshare-secret.sh dev` (hidden prompt) into `<env>/worker/profitshare.secret.env` (mode 600),
+  loaded by the worker as PROFITSHARE_API_USER / PROFITSHARE_API_KEY. Never print or log them.
 - Next PROD release: only on my explicit go (DEV changes accumulate; list new migrations in COMPLIANCE §4).

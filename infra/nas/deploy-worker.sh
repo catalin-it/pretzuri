@@ -56,6 +56,9 @@ printf 'DATABASE_URL=postgres://feed_worker:%s@db:%s/%s\n' "\$PW" "\$DBPORT" "\$
 if [ -n "\$SRK" ]; then printf 'STORAGE_SERVICE_KEY=%s\n' "\$SRK" >> worker.secret.env; else echo "warning: SERVICE_ROLE_KEY not found, the image cache stays off" >&2; fi
 chmod 600 worker.secret.env
 unset PW SRK
+# Affiliate API credentials (set-profitshare-secret.sh); an empty file when not set yet.
+[ -f profitshare.secret.env ] || : > profitshare.secret.env
+chmod 600 profitshare.secret.env
 
 docker compose -p '$PROJECT' --env-file worker.env up -d --force-recreate
 sleep 5
