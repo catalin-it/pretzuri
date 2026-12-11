@@ -75,3 +75,8 @@ removed (the texts are the operator's current version, pending lawyer review).
     do we need a documented balancing test (LIA)? Texts with digits, emails or URLs are dropped, but a person's name
     or a street address typed as a search could still be stored for up to 90 days. (c) Does the Atom feed of price
     drops (percentages, shop names, links) fit the 2Performant / Profitshare terms on republishing feed data?
+20. **Pre-PROD review 0.46.0 (2026-12-09):** (a) PROD shows a sample catalog (fictitious shops and prices, links to
+    `*-test.example.ro`) under a site-wide "Catalog demonstrativ" notice while affiliate networks review the site. Is
+    the notice enough to avoid a misleading commercial practice (Law 363/2007), or should the demo catalog be hidden
+    from the public? (b) "Run by a private individual", identity only on request through the contact form: does this
+    still satisfy Law 365/2002 art. 5 and DSA art. 11-12 once affiliate income starts (see #13, #15)?

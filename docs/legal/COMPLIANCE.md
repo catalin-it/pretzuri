@@ -131,7 +131,19 @@ questions in LEGAL-QUESTIONS #19. Same commands as the 0.10.0 runbook above. `CO
 on PROD, so contact and feed-health emails are not sent there (founder's task).
 
 ### Next PROD release (pending, only on the founder's go)
-Changes on DEV since 0.39.1, to list here as they accumulate:
+Changes on DEV since 0.46.0, to list here as they accumulate:
+- (none yet)
+
+### PROD release 0.46.0 (done 2026-12-09 on the founder's go)
+Released from 0.39.1; backup `backups/20261209T171634Z` taken before migrating. Migrations 0064-0073 applied; the
+alerts-dispatch edge function and the web app changed; the worker code did not change (redeployed with the release).
+Security/GDPR review before the release: no blocker; two low follow-ups (purge_cron_history and null job names; raw
+pg_cron error text in the operator email) and two legal questions (LEGAL-QUESTIONS #20). Same commands as the
+0.10.0 runbook. `NEXT_PUBLIC_DEMO_CATALOG=true` and `NEXT_PUBLIC_NOINDEX=true` on PROD. Demo offers link to
+`*-test.example.ro` hosts, not real shops.
+
+### Released in 0.46.0 (kept for reference)
+Changes on DEV between 0.39.1 and 0.46.0:
 - 0.39.2: migrations 0064-0066 (price_drop_set + pg_cron job `pretzuri_refresh_price_drops` every 15 min, fills the set
   once while migrating; rpc_throttle; record_search_miss / admin_search_misses / purge_search_misses /
   alert_current_price / alert_last_known_price replaced). Web only otherwise (types); worker and edge functions

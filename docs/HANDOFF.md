@@ -19,7 +19,7 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0073 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.39.1** (released 2026-12-08 evening: migrations 0001-0063, web, edge function, worker; backup `backups/20261208T183332Z`). Earlier: 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.46.0** (released 2026-12-09: migrations 0001-0073, web, edge function, worker; backup `backups/20261209T171634Z`; "Catalog demonstrativ" notice on). Earlier: 0.39.1 (2026-12-08), 0.10.0 (released 2026-12-08: migrations 0001-0041, web,
   worker, alerts-dispatch) and stays running. Still `NEXT_PUBLIC_NOINDEX=true` (robots disallow, empty sitemap) and
   only the sample-feed demo catalog. Do not touch PROD without my explicit go in the current session; a release
   follows `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
