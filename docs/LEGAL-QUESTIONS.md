@@ -93,4 +93,6 @@ removed (the texts are the operator's current version, pending lawyer review).
     cookies after the click; Pretzuri itself sets no Profitshare cookie. Must Profitshare be named as a recipient, and
     is a consent step needed before `/go` although the cookie is set on profitshare.ro, not on our domain? (e) product
     images: the API returns shop images and Profitshare thumbnails; we cache thumbnails in our storage. Allowed? (f)
-    #19c (Atom feed of price drops) is not covered by the terms either: ask Profitshare in writing.
+    #19c (Atom feed of price drops) is not covered by the terms either: ask Profitshare in writing. (g) art. 4.9 lets
+    each shop restrict promotion channels: the API does not say which shops allow price comparators. Before PROD, check
+    every advertiser's program terms in the account (or ask Profitshare for the list) and list only the allowed ones.

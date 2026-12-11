@@ -758,5 +758,12 @@ Follow-ups of the 0.39.1 release review (migration 0064).
   waits on shutdown; tracking parameters dropped from the id. Rejected: "30k products take ~3 h" (1 500 pages x
   1.1 s is ~27 min; the job limit is 3 h, about 200k products). Known limit: the reused-link map holds every
   (url, affiliate_url) of the source in memory (~30 MB at 100k offers).
+- Live data (2026-12-11, after the credentials were stored): the signed string differs from the PHP samples for
+  requests without a query (see FEED-FORMAT); products carry a ready `affiliate_link` (used unchanged, so no links are
+  created); `part_number` is the shop's own code, so it is no MPN by default (opt in per source); rows sharing one
+  shop link are imported once. First import on DEV: 12 medium shops of different categories (about 10k products);
+  the big catalogs (FashionDays ~100k, Vegis ~21k, CITGrup ~15k, Vonmag ~14k, ...) wait for a decision on NAS disk
+  and image cache size. Each advertiser's own terms on channels (art. 4.9) must be checked before PROD
+  (LEGAL-QUESTIONS #21).
 - The API key was visible in a screenshot shared in a session on 2026-12-11; Profitshare offers no way to generate a
   new one, so the founder keeps it. It is stored only in `profitshare.secret.env` on the NAS.

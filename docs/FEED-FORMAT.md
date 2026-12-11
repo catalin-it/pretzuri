@@ -91,30 +91,40 @@ A feed source of type `profitshare` whose URL is
 Profitshare API instead of being downloaded (`worker/src/profitshare/`). Credentials: `PROFITSHARE_API_USER` /
 `PROFITSHARE_API_KEY` from `<env>/worker/profitshare.secret.env` (`infra/nas/set-profitshare-secret.sh`), never logged.
 
-- Signing (apidoc https://doc.profitshare.com/affiliates/docs/): headers `Date` (RFC 1123 GMT, within 20 s of the
-  server clock), `X-PS-Client: <api user>`, `X-PS-Accept: json`, `X-PS-Auth: hex(HMAC-SHA1(api key, METHOD + route +
-  "/?" + query + "/" + api user + Date))`, route without leading slash, query with unencoded brackets.
-- Limits: 60 calls / 60 s for products and advertisers, 100 / 60 s for affiliate-links; 429 when exceeded. The
-  client keeps 1.1 s between calls, waits 61 s after a 429 and retries 5xx / network errors with backoff (3 times),
-  30-60 s timeout per call. 20 products per page: about 1 100 products per minute.
-- Documented product fields: `link`, `name`, `description`, `image`, `image_original`, `price` (without VAT),
-  `price_vat`, `price_discounted`, `brand_name`, `part_number`, `category_name`, `free_shipping`, `last_update`,
-  `advertiser_id`, `advertiser_name`. Not documented: product id, EAN, currency, availability.
+- Signing (checked against the live API on 2026-12-11; the apidoc samples disagree): headers `Date` (RFC 1123 GMT,
+  within 20 s), `X-PS-Client: <api user>`, `X-PS-Accept: json`, `X-PS-Auth: hex(HMAC-SHA1(api key, S))` with
+  S = METHOD + route + "/?" + query + "/" + user + Date when there is a query, and METHOD + route + "/" + user + Date
+  without one (route without slashes, query with unencoded brackets). `tools/profitshare-probe.ts --sign-test`
+  re-checks it.
+- Limits: 60 calls / 60 s for products and advertisers, 100 / 60 s for affiliate-links; 429 when exceeded. One
+  throttle per worker process (1.1 s between calls), 61 s wait after a 429, 3 retries on 5xx / network errors,
+  timeout per call. 20 products per page: about 1 100 products per minute.
+- Advertisers (live): `id, name, logo, category, url, advertiser_identifier, affiliate_identifier,
+  last_update_products, commissions[{type, value}]`. No `affiliate_statuses` (documented, absent). Only advertisers
+  with `last_update_products` have a catalog; a few of those still answer HTTP 400 on affiliate-products (account
+  not accepted there).
+- Products (live): `last_update, link, affiliate_link, name, description, image, image_original, price_vat, price,
+  price_discounted, advertiser_id, advertiser_name, category_name, brand_name, part_number, free_shipping`. No id,
+  EAN, currency or availability. `part_number` is the shop's own code (unique per row). Several rows can share one
+  `link` (shop duplicates, variants on one page).
 
 | Our field | API field (first non-empty wins) |
 |---|---|
-| id | `product_id`, `id`, `product_code`, `code`, else derived from the shop link (`u-<sha1>`) |
+| id | `product_id`, `id`, `product_code`, `code`, else derived from the shop link (`u-<sha1>`, tracking params dropped); later rows with an already seen link are skipped (counted in the run message) |
 | title / description | `name` / `description` |
-| gtin | `ean`, `gtin`, `product_ean`, `barcode` (none documented) |
-| brand / mpn | `brand_name` / `part_number`, `part_no`, `manufacturer_code`, `mpn`, `model` |
+| gtin | `ean`, `gtin`, `product_ean`, `barcode` (none sent today) |
+| brand | `brand_name` |
+| mpn | `manufacturer_code`, `mpn`, `model` (none sent today); `part_number` only with `options.field_map {"mpn": "part_number"}` for a shop that sends real manufacturer codes |
 | category | `category_name` |
-| price | `price_vat` (`price_discounted` ignored until the live data shows whether it includes VAT) |
+| price | `price_vat` (`price_discounted` ignored until it is clear whether it includes VAT; empty so far) |
 | currency | `currency`, else RON |
 | availability | `availability`, `stock` (else unknown) |
+| shipping_cost | `shipping_cost`; `free_shipping = 1` gives 0 lei, 0 says nothing |
 | url | `link` |
-| affiliate URL | `link` when it is already a `profitshare.ro` link, else created with POST `affiliate-links` (stored on the offer and reused on later runs; `options.create_links: false` turns creation off, `options.link_batch` sets URLs per call) |
+| affiliate URL | `affiliate_link` (protocol-relative `//app.profitshare.ro/lps/...`, kept unchanged, `https:` added); else `link` when it is a profitshare.ro link; else created with POST `affiliate-links` once per shop URL and reused (`options.create_links: false` turns creation off, `options.link_batch` sets URLs per call) |
 | image | `image_original`, `image` |
 
-If link creation fails (e.g. contract not finalized), the offers still import without an affiliate URL: no "Link
-afiliat" label and a plain `nofollow` link, and the run message says why. Field names are checked against the live API
-with `docker exec pretzuri-<env>-worker-worker-1 node dist/tools/profitshare-probe.js` (prints shapes, hosts only).
+If no tracking link can be had, the offer still imports without an affiliate URL: no "Link afiliat" label and a plain
+`nofollow` link, and the run message says why. Shapes: `docker exec pretzuri-<env>-worker-worker-1 node
+dist/tools/profitshare-probe.js [advertiserId | --scan | --dups <id> | --raw-status | --sign-test]` (hosts only, no
+secrets).
