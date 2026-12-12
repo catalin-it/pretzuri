@@ -133,8 +133,9 @@ Newest first within each section. Legal items should still be reviewed by a lawy
 
 ## Product image cache
 - Shop images are never hot-linked (CSP `img-src` allows only self + Supabase). A separate pg-boss queue
-  `image-cache` (singleton, low priority) runs after each feed job, every 15 min and 20 s after start; it skips
-  while a feed is importing. Products with `image_path` null and an active offer with `image_url` are processed
+  `image-cache` (singleton, low priority) is queued after each feed job, every 15 min and 20 s after start, and
+  runs alongside feed imports (0.48.1; between imports it stalled a long feed queue ~10 min per shop); a run that
+  still cached pictures starts the next one, and at most one image job waits in the queue. Products with `image_path` null and an active offer with `image_url` are processed
   in pages of `image_batch` (max 10 pages per run), 4 workers, per-host gate (`image_host_concurrency` 2,
   `image_host_delay_ms` 300). Download reuses the feed downloader (SSRF guard on every hop, redirects) with
   `image_max_bytes` 5 MB; the type is sniffed from the magic bytes (jpeg/png/webp/gif; SVG refused), decoded with
