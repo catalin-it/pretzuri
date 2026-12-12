@@ -170,6 +170,7 @@ Market: Romania · Model: free for users; affiliate/CPC later (disabled now) · 
 - [x] Compare page: share button (link with the cleaned product list) (0.37.0)
 - [x] Admin data-quality report `/admin/quality`: products without image, category, brand or GTIN/MPN; offers without shipping per shop (migrations 0055-0056) (0.32.0)
 - [x] Product page: price history of the period shown as CSV (built in the browser from the chart series) (0.29.0)
+- [x] Worker: image cache runs alongside feed imports (was ~10 min per shop between imports), at most one image job waiting; keep-alive socket timeout listener leak fixed (0.48.1)
 
 ## Later
 - [ ] Merchant portal (feed submission, click statistics)

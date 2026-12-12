@@ -13,19 +13,26 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-## 1. State (2026-12-11)
-- Version **0.47.0** on DEV (0.47.0 Profitshare API source + migration 0074 + job email without raw error text; 0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
+## 1. State (2026-12-12)
+- Version **0.48.1** on DEV and PROD (0.48.1 image cache alongside feed imports + socket listener leak fix; 0.48.0 Open Graph/Twitter + home SearchAction/Organization + paged canonicals; 0.47.1 facet checkboxes + images inline; migration 0075 search strict_hit materialized; 0.47.0 Profitshare API source + migration 0074 + job email without raw error text; 0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
   0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button, 0.23.0 feed health email alerts + migration 0048, 0.24.0 zero-result search counts + migration 0049, 0.25.0 phrase synonyms + migration 0050, 0.26.0 price alert variants + migration 0051, 0.27.0 Atom feed of price drops, 0.28.0 recently viewed on the home page, 0.29.0 admin click stats + price history CSV + migrations 0052-0053, 0.30.0 alerts page filter/sort, 0.31.0 favorites price change since added + migration 0054, 0.32.0 favorites sort + admin data quality + migrations 0055-0056, 0.33.0 offers freshness + category drops link, 0.34.0 brand pages + migration 0057, 0.35.0 favorites alert link, 0.36.0 merchant lowest-price share + migration 0058, 0.37.0 compare share + migration 0059, 0.38.0 rating distribution + home drop categories + migrations 0060-0061, 0.39.0 alert sparklines + compare-with + migration 0062, 0.39.1 price_drops_rows + migration 0063, 0.39.2 release review follow-ups + migrations 0064-0066, 0.40.0 localized 400 page + admin product category/brand + migrations 0067-0068, 0.41.0 admin scheduled jobs + migrations 0069-0070, 0.41.1 NUL in search params fix, 0.42.0 empty search suggestions, 0.43.0 job health emails + migrations 0071-0072, 0.44.0 Despre noi page, 0.45.0 contact partnership topic + migration 0073, 0.46.0 demo catalog notice), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
 - **DEV** (running): web `https://dev.pretzuri.ro`, API `https://api-dev.pretzuri.ro`, Mailpit
   `http://192.168.0.111:8425` (admin/admin). Migrations 0001-0074 applied on DEV.
-- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.47.0 with real shops** (released 2026-12-11 on the founder's
-  go: backup `backups/20261211T154049Z`, migration 0074, alerts-dispatch, worker, web). Demo merchants deleted,
-  `WORKER_ALLOW_FIXTURES=0`, `NEXT_PUBLIC_DEMO_CATALOG=false` ("Catalog demonstrativ" notice gone). Still
-  `NEXT_PUBLIC_NOINDEX=true` (separate decision). 48 shops (31 Profitshare, 17 2Performant; Dwyn from 2Performant)
-  with 121 category mappings copied from DEV; first imports queued 2026-12-11. Both affiliate secrets set on PROD
-  by the founder. Do not touch PROD without my explicit go in the current session; a release follows
-  `docs/legal/COMPLIANCE.md` §4 (backup first: `backup-prod.sh` is installed on the NAS).
+- **PROD** (`pretzuri.ro`, `api.pretzuri.ro`) **runs 0.48.1 with real shops, indexing ON** (`NEXT_PUBLIC_NOINDEX=false`,
+  founder's decision 2026-12-11, legal items 1-5 still open; see DECISIONS "Indexing on PROD"). Released on the
+  founder's go: backup `backups/20261211T154049Z`, migrations 0074-0075. Demo merchants deleted,
+  `WORKER_ALLOW_FIXTURES=0`, `NEXT_PUBLIC_DEMO_CATALOG=false`. 246 shops: 31 Profitshare + 215 2Performant (17 first,
+  then 198 more accepted programs with feeds <= 20k products, `schedule_minutes` 1440; adult programs skipped, giant
+  feeds deferred). Search Console domain property verified; sitemap resubmit + Bing import are the founder's steps.
+- **2Performant sign-in fails since 2026-12-11 23:49 UTC** ("Invalid login credentials", HTTP 401): the stored
+  password no longer works. Founder: check the login at businessleague.2performant.com, then run
+  `bash infra/nas/set-2performant-secret.sh prod` (and `dev`). Then requeue:
+  `update feed_sources set next_run_at = now() where url like 'https://api.2performant.com/%';` (PROD). Until then
+  the 2Performant sources are pushed 24 h ahead and their queued requests were cancelled (200), so the worker does
+  not hammer the sign-in (account lock risk). 16 2Performant shops imported before the failure keep their offers.
+  Profitshare imports continue. 4 Profitshare shops return no products (coffeepoint, decolandia, depozitsolar +1):
+  usually affiliation not approved yet.
 - **DEV data emptied** on 2026-12-11 (founder: save space): real shops deleted; only the 3 demo merchants stay for
   the E2E specs. Shop config lives on PROD (export: `merchants` + `feed_sources` + `category_mappings` by slug).
 - DNS at Cloudflare, every record "DNS only" for now (switching PROD to Proxied is my task). One Let's

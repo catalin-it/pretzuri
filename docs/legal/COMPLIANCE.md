@@ -144,6 +144,9 @@ Changes on DEV since 0.46.0, to list here as they accumulate:
   `NEXT_PUBLIC_DEMO_CATALOG=false`; `NEXT_PUBLIC_NOINDEX` stays true (separate decision).
 - Migration 0075 (search_products/search_facets: strict_hit materialized; searches took 4-5 s and hit the anon 3 s
   timeout = HTTP 500) applied on DEV and PROD 2026-12-11 (founder's session-wide go for PROD).
+- Also on PROD by 2026-12-12 (founder's session-wide go): 0.47.1 (facet checkboxes, image job after each feed),
+  `NEXT_PUBLIC_NOINDEX=false` (DECISIONS "Indexing on PROD"), 0.48.0 (Open Graph/Twitter, SearchAction, paged
+  canonicals), 0.48.1 (worker: image cache alongside feed imports, socket listener leak). Nothing pending.
 
 ### PROD release 0.46.0 (done 2026-12-09 on the founder's go)
 Released from 0.39.1; backup `backups/20261209T171634Z` taken before migrating. Migrations 0064-0073 applied; the
