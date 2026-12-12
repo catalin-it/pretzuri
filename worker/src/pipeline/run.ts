@@ -10,10 +10,13 @@ import { normalizeOffer } from "../normalize/offer.js";
 import { apiAdvertiserId, emptyApiStats, readProfitshareApi } from "../profitshare/api-source.js";
 import { ProfitshareClient } from "../profitshare/client.js";
 import { emptyTpStats, readTwoPerformantApi, tpApiSource } from "../twoperformant/api-source.js";
-import { TwoPerformantClient } from "../twoperformant/client.js";
+import { newTpSessionStore, TwoPerformantClient } from "../twoperformant/client.js";
 import { BrandResolver, CategoryResolver } from "../normalize/resolvers.js";
 import { emptyCounters, ErrorLog, sampleRss, type RunCounters } from "./report.js";
 import { BATCH_SIZE, newVariantState, writeBatch, type PreparedRow } from "./upsert.js";
+
+/** One 2Performant session for the whole worker process (a sign-in per run looked like abuse: the account was blocked on 2026-12-11). */
+const tpSessions = newTpSessionStore();
 
 interface SourceRow {
   id: number;
@@ -126,7 +129,7 @@ export async function runFeed(db: Db, config: Config, feedSourceId: number, sign
         });
       } else if (tpSource) {
         if (!config.twoPerformant) throw new Error("2Performant API credentials are not set in the worker env");
-        const tp = new TwoPerformantClient(config.twoPerformant, { timeoutMs: config.downloadTimeoutMs, signal });
+        const tp = new TwoPerformantClient(config.twoPerformant, { timeoutMs: config.downloadTimeoutMs, signal, sessionStore: tpSessions });
         await tp.signIn();
         const programCode = await tp.programCode(tpSource.programId);
         if (!tp.affCode || !programCode) throw new Error(`2Performant program ${tpSource.programId}: no affiliate or program code (not accepted?)`);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeOffer } from "../normalize/offer.js";
 import { emptyTpStats, readTwoPerformantApi, tpApiSource } from "./api-source.js";
-import { comparatorUsage, quicklink, tpCredentialsFromEnv, TwoPerformantClient } from "./client.js";
+import { comparatorUsage, newTpSessionStore, quicklink, SIGN_IN_COOLDOWN_MS, tpCredentialsFromEnv, TwoPerformantClient } from "./client.js";
 
 const creds = { email: "a@b.example", password: "pw-secret", userKey: "uk-secret" };
 
@@ -41,6 +41,41 @@ describe("2Performant client", () => {
       .signIn()
       .catch((e: Error) => e);
     expect(String(err)).toBe("TwoPerformantApiError: 2Performant POST users/sign_in: HTTP 401");
+  });
+
+  it("shares one sign-in between clients of the same store", async () => {
+    const { impl, calls } = mockFetch([
+      { status: 200, body: { user: { role: "affiliate", unique_code: "aff1" } }, headers: session("t1") },
+      { status: 200, body: { programs: [] }, headers: session("t2") },
+      { status: 200, body: { programs: [] } },
+    ]);
+    const store = newTpSessionStore();
+    const opts = { fetchImpl: impl, minIntervalMs: 0, sleep: async () => undefined, sessionStore: store };
+    const a = new TwoPerformantClient(creds, opts);
+    await a.signIn();
+    await a.programs(1);
+    const b = new TwoPerformantClient(creds, opts);
+    await b.signIn();
+    await b.programs(1);
+    expect(calls.filter((c) => c.url.includes("sign_in"))).toHaveLength(1);
+    expect(b.affCode).toBe("aff1");
+    expect((calls[2]!.init.headers as Record<string, string>)["access-token"]).toBe("t2");
+  });
+
+  it("does not retry a refused sign-in before the cooldown ends", async () => {
+    const { impl, calls } = mockFetch([
+      { status: 401, body: {} },
+      { status: 200, body: { user: { role: "affiliate", unique_code: "aff1" } }, headers: session("t1") },
+    ]);
+    let t = 1_000_000;
+    const store = newTpSessionStore();
+    const mk = () => new TwoPerformantClient(creds, { fetchImpl: impl, minIntervalMs: 0, maxRetries: 0, sleep: async () => undefined, sessionStore: store, now: () => t });
+    await expect(mk().signIn()).rejects.toThrow(/HTTP 401/);
+    await expect(mk().signIn()).rejects.toThrow(/refused earlier/);
+    expect(calls).toHaveLength(1);
+    t += SIGN_IN_COOLDOWN_MS;
+    await mk().signIn();
+    expect(calls).toHaveLength(2);
   });
 
   it("refuses a non-affiliate account", async () => {

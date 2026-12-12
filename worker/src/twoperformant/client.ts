@@ -21,7 +21,30 @@ export interface TpClientOptions {
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   /** Worker shutdown: ends requests and pauses early. */
   signal?: AbortSignal;
+  /** Shared between runs: one sign-in serves every feed, and a refused sign-in is not repeated for a while. */
+  sessionStore?: TpSessionStore;
+  now?: () => number;
 }
+
+export interface TpSession {
+  accessToken: string;
+  client: string;
+  uid: string;
+}
+
+export interface TpSessionStore {
+  session: TpSession | null;
+  affCode: string | null;
+  /** After a refused sign-in (HTTP 401) no new attempt before this time: repeated failed logins lock the account. */
+  signInBlockedUntil: number;
+}
+
+export function newTpSessionStore(): TpSessionStore {
+  return { session: null, affCode: null, signInBlockedUntil: 0 };
+}
+
+/** Pause after a refused sign-in. */
+export const SIGN_IN_COOLDOWN_MS = 60 * 60_000;
 
 export class TwoPerformantApiError extends Error {
   constructor(
@@ -97,10 +120,9 @@ export class TwoPerformantClient {
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
   private readonly signal: AbortSignal | undefined;
-  private session: { accessToken: string; client: string; uid: string } | null = null;
+  private readonly store: TpSessionStore;
+  private readonly now: () => number;
   private nextAt = 0;
-  /** Affiliate's own code (the `aff_code` of quicklinks), from the sign-in answer. */
-  affCode: string | null = null;
   requests = 0;
 
   constructor(
@@ -115,6 +137,13 @@ export class TwoPerformantClient {
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.sleep = opts.sleep ?? abortableSleep;
     this.signal = opts.signal;
+    this.store = opts.sessionStore ?? newTpSessionStore();
+    this.now = opts.now ?? Date.now;
+  }
+
+  /** Affiliate's own code (the `aff_code` of quicklinks), from the sign-in answer. */
+  get affCode(): string | null {
+    return this.store.affCode;
   }
 
   private async send(method: "GET" | "POST", path: string, query: URLSearchParams | null, body: unknown, auth: boolean) {
@@ -128,8 +157,9 @@ export class TwoPerformantClient {
       if (body !== undefined) headers["Content-Type"] = "application/json";
       if (!auth && this.creds.userKey) headers["user-key"] = this.creds.userKey;
       if (auth) {
-        if (!this.session) await this.signIn();
-        Object.assign(headers, { "access-token": this.session!.accessToken, client: this.session!.client, uid: this.session!.uid });
+        if (!this.store.session) await this.signIn();
+        const session = this.store.session!;
+        Object.assign(headers, { "access-token": session.accessToken, client: session.client, uid: session.uid });
       }
       let res: Response;
       let text: string;
@@ -154,13 +184,13 @@ export class TwoPerformantClient {
       }
       // devise_token_auth rotates the access token: keep the newest one.
       const tok = res.headers.get("access-token");
-      if (auth && tok && this.session) this.session.accessToken = tok;
+      if (auth && tok && this.store.session) this.store.session.accessToken = tok;
       if (res.status === 429 && attempt < this.maxRetries) {
         await this.sleep(5 * 60_000 + 5_000, this.signal);
         continue;
       }
       if (res.status === 401 && auth && attempt < this.maxRetries) {
-        this.session = null; // expired session: sign in again
+        this.store.session = null; // expired session: sign in again
         continue;
       }
       if (res.status >= 500 && attempt < this.maxRetries) {
@@ -178,16 +208,31 @@ export class TwoPerformantClient {
     }
   }
 
+  /** Signs in unless a session is already stored (shared store: one sign-in for many runs). */
   async signIn(): Promise<void> {
-    const { json, headers } = await this.send("POST", "users/sign_in", null, { user: { email: this.creds.email, password: this.creds.password } }, false);
+    if (this.store.session && this.store.affCode) return;
+    if (this.now() < this.store.signInBlockedUntil) {
+      throw new TwoPerformantApiError(
+        `2Performant sign-in refused earlier (HTTP 401); not retried before ${new Date(this.store.signInBlockedUntil).toISOString()}`,
+        401,
+      );
+    }
+    let answer: Awaited<ReturnType<TwoPerformantClient["send"]>>;
+    try {
+      answer = await this.send("POST", "users/sign_in", null, { user: { email: this.creds.email, password: this.creds.password } }, false);
+    } catch (e) {
+      if (e instanceof TwoPerformantApiError && e.status === 401) this.store.signInBlockedUntil = this.now() + SIGN_IN_COOLDOWN_MS;
+      throw e;
+    }
+    const { json, headers } = answer;
     const accessToken = headers.get("access-token");
     const client = headers.get("client");
     const uid = headers.get("uid");
     if (!accessToken || !client || !uid) throw new TwoPerformantApiError("2Performant sign-in: no session headers in the answer", null);
-    this.session = { accessToken, client, uid };
     const user = (json.user ?? {}) as Record<string, unknown>;
-    this.affCode = str(user.unique_code);
     if (user.role && user.role !== "affiliate") throw new TwoPerformantApiError(`2Performant sign-in: account role is ${String(user.role)}, not affiliate`, null);
+    this.store.session = { accessToken, client, uid };
+    this.store.affCode = str(user.unique_code);
   }
 
   async programs(page = 1, relation?: string, perpage = 50): Promise<TpPage<TpProgram>> {
