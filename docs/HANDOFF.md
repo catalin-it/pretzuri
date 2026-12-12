@@ -25,9 +25,11 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `WORKER_ALLOW_FIXTURES=0`, `NEXT_PUBLIC_DEMO_CATALOG=false`. 246 shops: 31 Profitshare + 215 2Performant (17 first,
   then 198 more accepted programs with feeds <= 20k products, `schedule_minutes` 1440; adult programs skipped, giant
   feeds deferred). Search Console domain property verified; sitemap resubmit + Bing import are the founder's steps.
-- **2Performant sign-in fails since 2026-12-11 23:49 UTC** ("Invalid login credentials", HTTP 401): the stored
-  password no longer works. Founder: check the login at businessleague.2performant.com, then run
-  `bash infra/nas/set-2performant-secret.sh prod` (and `dev`). Then requeue:
+- **2Performant account blocked since 2026-12-11 23:49 UTC** ("Invalid login credentials", HTTP 401, also on the
+  website after a password reset; likely triggered by one sign-in per feed run, fixed in the worker: one session
+  per process + 1 h pause after a refused sign-in). New password already stored on PROD and DEV (2026-12-12).
+  Founder asked 2Performant support to unblock; when unblocked, test one sign-in, then requeue. Credentials can be
+  set from `C:/Users/<you>/pretzuri-secrets/2performant.txt` with `set-2performant-secret.sh prod <file>`. Then requeue:
   `update feed_sources set next_run_at = now() where url like 'https://api.2performant.com/%';` (PROD). Until then
   the 2Performant sources are pushed 24 h ahead and their queued requests were cancelled (200), so the worker does
   not hammer the sign-in (account lock risk). 16 2Performant shops imported before the failure keep their offers.
