@@ -149,10 +149,52 @@ Pretzuri keeps exactly 4 images: `pretzuri-web:dev`, `pretzuri-web:prod`, `pretz
   `docker run --rm --network none --entrypoint sh <id> -c 'grep -m1 "\"name\"" /app/package.json'`.
 - Other projects' leftovers (licitatzii, kissorslap) are reported to the user, never removed without consent.
 
-## Backups (PROD, when deployed)
-`backup-prod.sh` runs on the NAS (DSM Task Scheduler, daily) → `/volume1/docker/pretzuri-prod/backups/<ts>/`
-(`db.dump`, `storage.tar.gz`), secrets copy in `keys-backup/`, 14-day retention. Back both folders up off the NAS
-(Hyper Backup, separate encrypted jobs).
+## Backups (PROD): daily, encrypted, on the NAS USB disk
+- **What runs:** compose project `pretzuri-prod-backup` (container `pretzuri-prod-backup-cron-1`, `docker:24.0.2-cli`,
+  user 1035, no network, 64 MB) runs `backup/backup-prod.sh` **every day at 01:40** (Romania time; licitatzii runs at
+  02:30). There is no DSM Task Scheduler task for Pretzuri. Install/update: `bash infra/nas/deploy-backup.sh`.
+- **What it does:** `pg_dump -Fc` of the PROD database and a copy of the secrets (`supabase/.env`, `web/*.env`,
+  `worker/*.env`), each packed into **one tar per run** and copied through rclone (`rclone/rclone:1.76.1`, throw-away
+  containers, no network) **encrypted** to `/volumeUSB1/usbshare1-2/BACKUP/pretzuri-prod/` (exFAT: no permissions,
+  so nothing in clear text goes there):
+  - `data` remote → `data/` (`<TS>.tar` with `db.dump`);
+  - `keys` remote → `keys/` (`<TS>.tar` with `supabase.env`, `web-web.env`, `worker-*.env`).
+  Two crypt remotes, **different random passwords**, `filename_encryption = standard`,
+  `directory_name_encryption = true`, no salt (`password2`).
+  **Product images are not backed up:** they are a cache the worker downloads again from the feeds. The script fails
+  if another storage bucket appears, so it gets added before it holds data. Never copy many small files to this
+  disk: exFAT with 8 MB clusters makes each file and folder take at least 8 MB (a per-file image mirror filled the
+  shared 19 TB disk on 2026-12-13).
+- **Encryption config:** `/volume1/docker/pretzuri-prod/backup-secrets/` (700): `rclone.conf`, `data.pass`,
+  `keys.pass` (600). Never on the USB disk. **Keep both passwords in a password manager**: without them the USB copy
+  cannot be read if /volume1 is lost. Show them (run it yourself, in your own terminal):
+  `ssh pretzuri-nas 'cd /volume1/docker/pretzuri-prod/backup-secrets && echo "data: $(cat data.pass)" && echo "keys: $(cat keys.pass)"'`
+- **Safety checks:** the script fails (exit ≠ 0) if the USB disk is not mounted as exFAT at its place or is not
+  writable (checked from a fresh container, `--mount` never creates an empty folder), on any dump/copy error, and
+  when `rclone cryptcheck` finds a difference. Plain-text files exist only in `backup-work/<TS>/` (700) during the
+  run. Retention on the USB disk: 90 days (`rclone delete --min-age 90d`, then `rmdirs --leave-root`).
+- **Monitoring:** `docker ps` shows the container `unhealthy` when the last good backup (`backup-state/last-ok`) is
+  older than 26 hours. Last run: `backup-state/last-run.log`; history: `docker logs pretzuri-prod-backup-cron-1`.
+- **Run by hand:** `ssh pretzuri-nas '/usr/local/bin/docker exec pretzuri-prod-backup-cron-1 sh /volume1/docker/pretzuri-prod/backup/backup-prod.sh'`
+- **Restore** (NAS alive, config present):
+  ```sh
+  R="docker run --rm -i --user 1035:100 --network none -e HOME=/tmp -v /volume1/docker/pretzuri-prod:/volume1/docker/pretzuri-prod \
+     -v /volume1/docker/pretzuri-prod/backup-secrets:/config/rclone:ro -v /volumeUSB1/usbshare1-2/BACKUP/pretzuri-prod:/volumeUSB1/usbshare1-2/BACKUP/pretzuri-prod \
+     rclone/rclone:1.76.1 --config /config/rclone/rclone.conf"
+  $R lsf data:                                     # list archives
+  mkdir -p /volume1/docker/pretzuri-prod/backup-work/restore
+  $R copy data:<TS>.tar /volume1/docker/pretzuri-prod/backup-work/restore   # decrypted archive
+  tar -C /volume1/docker/pretzuri-prod/backup-work/restore -xf /volume1/docker/pretzuri-prod/backup-work/restore/<TS>.tar
+  docker exec -i pretzuri-prod-db-1 pg_restore -U postgres -d postgres --clean --if-exists --no-owner \
+    < /volume1/docker/pretzuri-prod/backup-work/restore/db.dump
+  $R copy keys:<TS>.tar /volume1/docker/pretzuri-prod/backup-work/restore-keys   # secrets (tar)
+  ```
+  Product images come back by themselves: the worker re-downloads them from the feeds.
+  Delete `backup-work/restore*` afterwards. If /volume1 is lost: on any machine, `rclone config create data crypt
+  remote=<USB>/BACKUP/pretzuri-prod/data filename_encryption=standard directory_name_encryption=true
+  password=<data password> --obscure` (same for `keys`), then the same commands.
+- The former local backups (`backups/<ts>/`, `keys-backup/`, 14-day retention, no daily trigger) are no longer
+  written and were deleted from /volume1.
 
 ## Moving to a VPS later
 Everything is plain docker compose + env: copy `infra/supabase`, `infra/web`, the worker compose and the env files,

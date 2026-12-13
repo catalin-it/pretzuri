@@ -1,0 +1,27 @@
+# Daily encrypted PROD backup to the NAS USB disk (compose project pretzuri-prod-backup).
+# Deployed by infra/nas/deploy-backup.sh to /volume1/docker/pretzuri-prod/backup/. The container only schedules:
+# backup-prod.sh starts pg_dump in the db container and rclone in throw-away containers through the docker socket.
+services:
+  cron:
+    image: docker:24.0.2-cli # = the NAS daemon version; shared image, never removed by our cleanup
+    user: "${BACKUP_UID:-1035}:${BACKUP_GID:-100}"
+    group_add: ["${DOCKER_SOCKET_GID:-65536}"]
+    network_mode: none
+    mem_limit: 64m
+    restart: unless-stopped
+    environment:
+      TZ: "EET-2EEST,M3.5.0/3,M10.5.0/4" # the image has no tzdata; licitatzii runs at 02:30
+      BACKUP_AT: "01:40"
+      HOME: /tmp
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /volume1/docker/pretzuri-prod:/volume1/docker/pretzuri-prod
+    entrypoint: ["sh", "/volume1/docker/pretzuri-prod/backup/cron.sh"]
+    healthcheck:
+      # unhealthy when the last good backup is older than 26 hours
+      test: ["CMD-SHELL", "find /volume1/docker/pretzuri-prod/backup-state/last-ok -mmin -1560 | grep -q ."]
+      interval: 10m
+      timeout: 10s
+      start_period: 1m
+    labels:
+      org.pretzuri.project: "pretzuri"

@@ -13,7 +13,24 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-## 1. State (2026-12-12)
+## 1. State (2026-12-13)
+- **PROJECT PAUSED 2026-12-13 ~17:40 UTC on the founder's request: DEV and PROD are STOPPED** (`docker compose stop`,
+  containers and data kept; `pretzuri.ro` is offline). Restart only when the founder says so: DEV with
+  `bash infra/nas/dev-up.sh`; PROD with `docker compose -p <p> start` for `pretzuri-prod` (in
+  `/volume1/docker/pretzuri-prod/supabase`), then `pretzuri-prod-web`, `pretzuri-prod-worker`. At pause time: 447k
+  products, 453k active offers, 179 import requests still queued (they resume with the worker).
+- **Backup (unfinished):** the daily encrypted USB backup (`pretzuri-prod-backup`, 01:40) is STOPPED. Its first test
+  mirrored product images file by file and filled the shared 19 TB exFAT USB disk (8 MB clusters). The script now
+  writes one encrypted tar per run (`data:<TS>.tar` db dump, `keys:<TS>.tar` secrets) and skips product images
+  (cache), but it is NOT yet deployed or tested. To finish: (1) check the purge of the old partial copy ended
+  (`docker ps --filter name=pretzuri-prod-backup-purge`, `df -h /volumeUSB1/usbshare1-2`; if it is gone and
+  `rclone lsf data:` still lists `storage/`, rerun `rclone purge data:storage`); (2) `rclone purge data:db` (3 test
+  dumps in the old layout); (3) PROD db must be running: `bash infra/nas/deploy-backup.sh`, run once by hand
+  (README "Backups"), cryptcheck + restore test (decrypt `data:<TS>.tar`, `tar -x`, `pg_restore --list`, delete the
+  temp); (4) only then delete the old local backups `/volume1/docker/pretzuri-prod/backups/` and `keys-backup/`
+  (founder approved "sterge backupul vechi"; report paths, sizes, df before/after). The founder's copy of the
+  encryption passwords: `backup-secrets/PAROLE-pentru-keepass.txt` (the founder deletes it after KeePass; never
+  print it).
 - Version **0.48.1** on DEV and PROD (0.48.1 image cache alongside feed imports + socket listener leak fix; 0.48.0 Open Graph/Twitter + home SearchAction/Organization + paged canonicals; 0.47.1 facet checkboxes + images inline; migration 0075 search strict_hit materialized; 0.47.0 Profitshare API source + migration 0074 + job email without raw error text; 0.11.0 price drops page `/reduceri` + migration 0042, 0.12.0 search suggestions,
   0.13.0 compare differences, 0.14.0 merchant delivery info + migration 0043, 0.14.1 JSON-LD additions, 0.14.2 alert price input, 0.14.3 rating a11y + wrapping, 0.14.4 table scroll boxes, 0.15.0 category summary, 0.16.0 opt-in daily alert email digest + migration 0044, 0.16.1 sitemap index + 1000-row PostgREST cap fixes, 0.16.2 complete GDPR export past 1000 rows, 0.16.3 image loading priority + preconnect, 0.17.0 admin feed health, 0.18.0 search synonyms + migration 0045, 0.18.1 JSON-LD fixes, 0.18.2 accessibility pass, 0.19.0 availability filters + migration 0046, 0.20.0 shop products on merchant pages, 0.21.0 similar products + migration 0047, 0.22.0 share button, 0.23.0 feed health email alerts + migration 0048, 0.24.0 zero-result search counts + migration 0049, 0.25.0 phrase synonyms + migration 0050, 0.26.0 price alert variants + migration 0051, 0.27.0 Atom feed of price drops, 0.28.0 recently viewed on the home page, 0.29.0 admin click stats + price history CSV + migrations 0052-0053, 0.30.0 alerts page filter/sort, 0.31.0 favorites price change since added + migration 0054, 0.32.0 favorites sort + admin data quality + migrations 0055-0056, 0.33.0 offers freshness + category drops link, 0.34.0 brand pages + migration 0057, 0.35.0 favorites alert link, 0.36.0 merchant lowest-price share + migration 0058, 0.37.0 compare share + migration 0059, 0.38.0 rating distribution + home drop categories + migrations 0060-0061, 0.39.0 alert sparklines + compare-with + migration 0062, 0.39.1 price_drops_rows + migration 0063, 0.39.2 release review follow-ups + migrations 0064-0066, 0.40.0 localized 400 page + admin product category/brand + migrations 0067-0068, 0.41.0 admin scheduled jobs + migrations 0069-0070, 0.41.1 NUL in search params fix, 0.42.0 empty search suggestions, 0.43.0 job health emails + migrations 0071-0072, 0.44.0 Despre noi page, 0.45.0 contact partnership topic + migration 0073, 0.46.0 demo catalog notice), working tree clean, everything pushed to `origin/main` (`git@github-pretzuri:catalin-it/pretzuri.git`).
   Changes waiting for the next PROD release: `docs/legal/COMPLIANCE.md` "Next PROD release".
@@ -177,8 +194,8 @@ Refreshed 2026-12-08 (0.39.0):
   server-rendered 404 would need `global-not-found` (experimental) or a non-dynamic root layout. Not changed.
 - Lawyer review of the DSA email wording: LEGAL-QUESTIONS 17.
 - PROD (my tasks, by hand): `CONTACT_NOTIFY_EMAIL=...` in `/volume1/docker/pretzuri-prod/supabase/.env` (missing,
-  so contact requests only show in `/admin/contact`); DSM Task Scheduler daily job for
-  `/volume1/docker/pretzuri-prod/backup/backup-prod.sh` + Hyper Backup of `backups/` and `keys-backup/`; SPF/DKIM
+  so contact requests only show in `/admin/contact`); save the two backup encryption passwords in a password
+  manager (command in `infra/nas/README.md` "Backups"; the daily encrypted USB backup runs itself); SPF/DKIM
   for the mail sender on `pretzuri.ro`; Cloudflare Proxied for `pretzuri.ro` and `www`.
 - Affiliate network approval (asked 2026-12-08): legal pages, affiliate marking, feed import, matching, JSON-LD
   already exist. Founder chose (A) on 2026-12-09: "Catalog demonstrativ" notice (0.46.0); set `NEXT_PUBLIC_DEMO_CATALOG=false` in

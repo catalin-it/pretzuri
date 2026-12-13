@@ -55,7 +55,7 @@ Solo founder + AI agents.
    the public "How we rank" page and DECISIONS.
 8. Click tracking (`/go/<offer>`) stores no personal data beyond what is needed (no IP, no user id, no full UA).
 9. The NAS is shared with unrelated apps (kissorslap-*, jellyfin, …). Only touch compose projects `pretzuri-dev`,
-   `pretzuri-prod` and their `-web` / `-worker` projects under `/volume1/docker/pretzuri-*`. Never prune, never
+   `pretzuri-prod` and their `-web` / `-worker` / `-backup` projects under `/volume1/docker/pretzuri-*`. Never prune, never
    stop/rm containers without a project filter. The worker always runs with CPU/RAM limits. No unnecessary
    containers: HTTP→HTTPS redirect is done by Cloudflare ("Always Use HTTPS"), not by a container.
    Disk: Pretzuri keeps only its 4 images (`pretzuri-web:dev|prod`, `pretzuri-worker:dev|prod`). Every build stage
