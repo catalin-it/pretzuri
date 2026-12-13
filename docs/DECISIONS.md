@@ -811,3 +811,16 @@ Follow-ups of the 0.39.1 release review (migration 0064).
 - 2Performant programs: the agent applied in the founder's name (Claude in Chrome, founder's request) to Romanian
   shops with a product feed that do not refuse comparators; Adult programs and adult-looking pages skipped; the
   founder left intimax.ro (Adult). Joining accepts each merchant's own terms.
+
+## Bulk category mapping on PROD (2026-12-13, agent; review welcome)
+- The 1000 unmapped shop category paths with the most offers (83% of the unmapped offers) were reviewed by the
+  agent, with sample offer titles for unclear paths; 841 were mapped with the same effect as admin_map_categories
+  (most specific fitting category, never a guess). Generic, promo, seasonal, brand-only, mixed and adult paths stay
+  unmapped for /admin/categories. Products were updated in 20k-row batches so the worker is not blocked.
+- Debatable choices: a path name that contradicts its products follows the products (fashiondays "Bigudiuri
+  Electrice" -> ceasuri-bijuterii); printer consumables -> periferice; school bags and pencil cases -> papetarie;
+  watch straps and tablet accessories -> telefoane-tablete; nail polish -> sanatate-frumusete (not machiaj).
+- Missing tree branches (need the founder's choice): surveillance/security (CCTV, alarms, intercoms, ~3 000
+  offers), optics/eyeglasses (lensa, ~3 900), party/trophies, professional medical/dental/vet and salon supplies,
+  cleaning products, wine-making. Age-restricted goods (vapes, self-defense items and blades) stay unmapped until the
+  founder decides whether to list them at all.
