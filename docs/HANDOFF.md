@@ -184,6 +184,11 @@ Refreshed 2026-12-08 (0.39.0):
 - Deleting anything on the NAS that is not Pretzuri's.
 
 ## 7. Open items
+- **Import throughput (2026-12-14):** the PROD queue does not drain (155-158 queued; 3-8 runs/h for 246 daily
+  sources). The time goes to title matching, not the API: the `titleCandidates` query (`title_norm % ...` on the GIN
+  trgm index) takes ~350 ms per new row with 500k products (a common title yields ~9 000 index candidates). Options:
+  a GiST trgm index with `<->` KNN ordering, a higher per-session `pg_trgm.similarity_threshold`, or skipping title
+  matching when GTIN/MPN already decided. A matching change: needs tests on sample feeds + code-reviewer.
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
 - 0.39.1 release review follow-ups done in 0.39.2 (DECISIONS "RPC load and search-miss privacy"). Legal questions
   still open: LEGAL-QUESTIONS #19. Scheduled jobs: dashboard since 0.41.0, operator email on red / recovered since 0.43.0.
