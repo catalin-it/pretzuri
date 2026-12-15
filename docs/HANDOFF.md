@@ -189,6 +189,11 @@ Refreshed 2026-12-08 (0.39.0):
   trgm index) takes ~350 ms per new row with 500k products (a common title yields ~9 000 index candidates). Options:
   a GiST trgm index with `<->` KNN ordering, a higher per-session `pg_trgm.similarity_threshold`, or skipping title
   matching when GTIN/MPN already decided. A matching change: needs tests on sample feeds + code-reviewer.
+- **Duplicate feed-import jobs (2026-12-15):** `pollImportRequests` (worker/src/queue/poller.ts) treats a request
+  `queued` for 6 h as a lost job and sends it again; with a backlog longer than 6 h every queued request gets a new
+  pg-boss job every 6 h (884 created jobs for 302 requests on PROD). Harmless (the handler skips closed requests,
+  no double import) but noisy. Fix: requeue only when pg-boss has no created/active job for that request.
+  Also: a feed longer than `expireInSeconds` (3 h, e.g. fashiondays ~85k offers, 4 h) keeps running after expiry.
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
 - 0.39.1 release review follow-ups done in 0.39.2 (DECISIONS "RPC load and search-miss privacy"). Legal questions
   still open: LEGAL-QUESTIONS #19. Scheduled jobs: dashboard since 0.41.0, operator email on red / recovered since 0.43.0.
