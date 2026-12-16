@@ -28,9 +28,17 @@ function check<T>(res: { data: T; error: { message: string } | null }, what: str
 
 export type CategoryNode = Database["public"]["Functions"]["category_tree"]["Returns"][number];
 
-export const getCategoryTree = cache(async (): Promise<CategoryNode[]> => {
-  return check(await anon().rpc("category_tree"), "category_tree") ?? [];
-});
+/**
+ * The tree with product counts per category. category_tree() counts every categorized product (~1 s with 600k
+ * products) and product/category pages call it on each render, so the result is cached across requests for 10 min
+ * (public data, no request input; Cache Components are not enabled, hence unstable_cache).
+ */
+const categoryTreeCached = unstable_cache(
+  async (): Promise<CategoryNode[]> => check(await anon().rpc("category_tree"), "category_tree") ?? [],
+  ["category-tree"],
+  { revalidate: 600 },
+);
+export const getCategoryTree = cache(() => categoryTreeCached());
 
 /** Root categories for the header (cheap: no counts). Never throws: the header must render even if the DB is down. */
 export const getRootCategories = cache(async () => {
