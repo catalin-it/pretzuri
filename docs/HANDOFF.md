@@ -201,6 +201,12 @@ Refreshed 2026-12-08 (0.39.0):
   overall: the worker's title matching query (944k calls, 255 ms mean). `category_tree()` takes ~950 ms;
   commit 3580b2a caches it in the web app for 10 min: **not yet deployed to PROD** (needs `deploy-web.sh prod --yes`
   on the founder's go).
+- **Search is too slow for anon's 3 s statement_timeout (2026-12-16):** `search_products('telefon')` takes 7-11 s
+  under load, ~1 s idle. Cause: the `base` CTE filter ORs the FTS match with the typo branch
+  (`not h.v and q.norm <% p.title_norm`), so the planner cannot use the search_tsv index and seq-scans all 600k
+  products (583k rows removed by the join filter for "husa", which itself matches only 17.7k in 87 ms). Fix (migration,
+  same results): split into the FTS branch (index) and, only when `strict_hit` is false, the typo branch, e.g. in
+  plpgsql or as `union all` of two index-friendly selects; same for `search_facets`. Most web timeouts are this.
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
 - 0.39.1 release review follow-ups done in 0.39.2 (DECISIONS "RPC load and search-miss privacy"). Legal questions
   still open: LEGAL-QUESTIONS #19. Scheduled jobs: dashboard since 0.41.0, operator email on red / recovered since 0.43.0.
