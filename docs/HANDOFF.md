@@ -197,6 +197,10 @@ Refreshed 2026-12-08 (0.39.0):
 - **DB load spikes (2026-12-16):** pg_cron `pretzuri_refresh_price_drops` runs every 15 min and takes 1-3 min with
   600k offers (db at ~100% CPU); together with a big import (fashiondays) it caused 56 web statement timeouts in 3 h
   (category_tree 28, product_offers 9, ...). Options: refresh incrementally or every 30-60 min, cache category_tree.
+  2026-12-16 16:00 UTC: 139 timeouts in 3 h (search_products 106, category_tree 31), db at ~300% CPU. Top DB time
+  overall: the worker's title matching query (944k calls, 255 ms mean). `category_tree()` takes ~950 ms;
+  commit 3580b2a caches it in the web app for 10 min: **not yet deployed to PROD** (needs `deploy-web.sh prod --yes`
+  on the founder's go).
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
 - 0.39.1 release review follow-ups done in 0.39.2 (DECISIONS "RPC load and search-miss privacy"). Legal questions
   still open: LEGAL-QUESTIONS #19. Scheduled jobs: dashboard since 0.41.0, operator email on red / recovered since 0.43.0.
