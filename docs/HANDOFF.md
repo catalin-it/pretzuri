@@ -194,6 +194,9 @@ Refreshed 2026-12-08 (0.39.0):
   pg-boss job every 6 h (884 created jobs for 302 requests on PROD). Harmless (the handler skips closed requests,
   no double import) but noisy. Fix: requeue only when pg-boss has no created/active job for that request.
   Also: a feed longer than `expireInSeconds` (3 h, e.g. fashiondays ~85k offers, 4 h) keeps running after expiry.
+- **DB load spikes (2026-12-16):** pg_cron `pretzuri_refresh_price_drops` runs every 15 min and takes 1-3 min with
+  600k offers (db at ~100% CPU); together with a big import (fashiondays) it caused 56 web statement timeouts in 3 h
+  (category_tree 28, product_offers 9, ...). Options: refresh incrementally or every 30-60 min, cache category_tree.
 - `register_click` still takes `p_is_bot` from anon callers: fix before CPC (needs a server-only credential).
 - 0.39.1 release review follow-ups done in 0.39.2 (DECISIONS "RPC load and search-miss privacy"). Legal questions
   still open: LEGAL-QUESTIONS #19. Scheduled jobs: dashboard since 0.41.0, operator email on red / recovered since 0.43.0.
