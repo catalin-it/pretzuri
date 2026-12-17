@@ -13,7 +13,14 @@ allowed below. Reply to me in Romanian; code, comments, commits and docs in Engl
   `docs/DECISIONS.md`, `docs/legal/COMPLIANCE.md` §4, `infra/nas/README.md`, and this file.
 - Never read whole large files (`src/lib/database.types.ts`, `messages/*.json`, old migrations, `package-lock.json`).
 
-## 1. State (2026-12-13)
+## 1. State (2026-12-17)
+- **Paused 2026-12-17 ~12:30 UTC by the founder:** agent monitoring stopped (no import checks running). PROD keeps
+  running on its own (web, Supabase, worker, daily backup); **DEV STOPPED**. At the pause: 623 938 products,
+  620 346 active offers, 83 import requests still queued (the worker keeps working through them), no 2Performant
+  401 seen since 2026-12-13. NAS rebooted 2026-12-17 ~00:34 UTC (cause unknown, check the DSM log); PROD
+  recovered by itself, orphan run 697 closed as failed. Waiting for the founder: deploy web PROD (commit 3580b2a,
+  category_tree cache) and the search_products fix (§7 "Search too slow", ~95 anon timeouts per 3 h), then the
+  other §7 open items (matching throughput, duplicate import jobs, price drops refresh, category tree gaps).
 - **Resumed 2026-12-13 ~18:00 UTC after a short pause:** PROD runs (all containers healthy), **DEV stays STOPPED**
   (start it with `bash infra/nas/dev-up.sh` when needed). Imports continue from the queue (157 import requests
   queued at 21:00 UTC, about 8 runs/h; 2Performant sign-in OK, no 401). 500k products, 508k active offers,
